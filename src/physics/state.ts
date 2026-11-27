@@ -1,5 +1,5 @@
 import { IDENTITY, type Quat } from '../math/quat';
-import type { Vec3 } from '../math/vec3';
+import { vec3, type Vec3 } from '../math/vec3';
 
 export interface DroneState {
   pos: Vec3; // m, centre of the craft
@@ -14,11 +14,16 @@ export interface DroneState {
 export function restingAt(point: Vec3, radius: number, q: Quat = IDENTITY): DroneState {
   return {
     pos: { x: point.x, y: point.y + radius, z: point.z },
-    vel: { x: 0, y: 0, z: 0 },
+    vel: vec3(),
     q,
-    omega: { x: 0, y: 0, z: 0 },
+    omega: vec3(),
     landed: true,
     crashed: false,
     crashReason: null,
   };
+}
+
+/** A mid-air start (maneuver start or a practice segment taken from the demo). */
+export function airborneAt(pos: Vec3, q: Quat = IDENTITY, vel: Vec3 = vec3(), omega: Vec3 = vec3()): DroneState {
+  return { pos, vel, q, omega, landed: false, crashed: false, crashReason: null };
 }

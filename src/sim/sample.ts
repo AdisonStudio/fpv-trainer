@@ -1,3 +1,4 @@
+import type { PilotAxes } from '../fc/rates';
 import type { ControlFrame } from '../input/types';
 import type { Vec3 } from '../math/vec3';
 import type { DroneState } from '../physics/state';
@@ -9,5 +10,10 @@ export interface FlightSample {
   rateTarget: Vec3; // deg/s, body frame
   state: DroneState;
   thrust: number; // N
+  /**
+   * Body-axis rotation integrated every physics step since the last reset, deg, pilot sign
+   * (backflip = negative pitch). Not Euler angles, so it never jumps during a flip.
+   */
+  rotation: PilotAxes;
   phase: string;
 }

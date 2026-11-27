@@ -1,31 +1,37 @@
-import { thrustN, type DroneSpec, collisionRadiusM } from '../config/drone';
-import { rateTarget, type LinearRates } from '../fc/rates';
+import { collisionRadiusM, type DroneSpec } from '../config/drone';
+import { command, type FcSettings } from '../fc/command';
+import { pilotRates, type PilotAxes } from '../fc/rates';
 import type { ControlFrame } from '../input/types';
 import { DEG, scale } from '../math/vec3';
 import type { Arena } from '../physics/arena';
 import { restingAt, type DroneState } from '../physics/state';
 import { step, STEP_MS } from '../physics/step';
-import type { InputTimeline } from './input-timeline';
+import { NEUTRAL, type InputTimeline } from './input-timeline';
 import type { FlightSample } from './sample';
 
 export interface SimConfig {
   drone: DroneSpec;
   arena: Arena;
-  rates: LinearRates;
+  fc: FcSettings;
 }
+
+const ZERO_ROTATION: PilotAxes = { roll: 0, pitch: 0, yaw: 0 };
 
 /** Fixed-step simulation clock. Advancing in any chunk size gives identical results. */
 export class FlightSim {
   private time = 0;
   private state: DroneState;
+  private rotation: PilotAxes = ZERO_ROTATION;
   private sample: FlightSample;
+  /** While held the craft stays where it is (mid-air start); time and inputs still advance. */
+  held = false;
 
   constructor(
     private config: SimConfig,
     private readonly onSample: (s: FlightSample) => void = () => {},
   ) {
-    this.state = this.startState();
-    this.sample = this.makeSample(this.state, { t: 0, roll: 0, pitch: 0, yaw: 0, throttle: 0, arm: false, mode: 'acro' });
+    this.state = this.padState();
+    this.sample = this.makeSample(NEUTRAL);
   }
 
   get now(): number {
@@ -36,42 +42,52 @@ export class FlightSim {
     return this.sample;
   }
 
+  get settings(): SimConfig {
+    return this.config;
+  }
+
   /** Runs every whole step up to `until` ms using the inputs in effect at each step. */
   advanceTo(until: number, inputs: InputTimeline): void {
     while (this.time + STEP_MS <= until) {
       const input = inputs.at(this.time);
-      const target = rateTarget(input, this.config.rates);
-      const thrust = input.arm ? thrustN(this.config.drone, input.throttle) : 0;
-      this.state = step(this.state, { rateTarget: target, thrust }, this.config.drone, this.config.arena);
+      if (!this.held) {
+        this.state = step(this.state, command(input, this.config.fc, this.config.drone, this.state.q), this.config.drone, this.config.arena);
+        const r = pilotRates(this.state.omega);
+        const dt = STEP_MS / 1000;
+        this.rotation = { roll: this.rotation.roll + r.roll * dt, pitch: this.rotation.pitch + r.pitch * dt, yaw: this.rotation.yaw + r.yaw * dt };
+      }
       this.time += STEP_MS;
-      this.sample = this.makeSample(this.state, input);
+      this.sample = this.makeSample(input);
       this.onSample(this.sample);
     }
   }
 
-  /** Back to the start pad. Settings changes take effect here (and immediately for rates). */
-  reset(config: SimConfig = this.config): void {
+  /** Back to the start pad, or to `start` (e.g. mid-air for a maneuver). Time restarts at 0. */
+  reset(config: SimConfig = this.config, start?: DroneState): void {
     this.config = config;
     this.time = 0;
-    this.state = this.startState();
-    this.sample = this.makeSample(this.state, { ...this.sample.input, t: 0 });
+    this.state = start ?? this.padState();
+    this.rotation = ZERO_ROTATION;
+    this.sample = this.makeSample({ ...this.sample.input, t: 0 });
   }
 
-  setRates(rates: LinearRates): void {
-    this.config = { ...this.config, rates };
+  setFc(fc: FcSettings): void {
+    this.config = { ...this.config, fc };
   }
 
-  private startState(): DroneState {
+  private padState(): DroneState {
     return restingAt(this.config.arena.start, collisionRadiusM(this.config.drone));
   }
 
-  private makeSample(state: DroneState, input: ControlFrame): FlightSample {
+  private makeSample(input: ControlFrame): FlightSample {
+    const cmd = command(input, this.config.fc, this.config.drone, this.state.q);
     return {
       t: this.time,
       input,
-      rateTarget: scale(rateTarget(input, this.config.rates), 1 / DEG),
-      state,
-      thrust: input.arm ? thrustN(this.config.drone, input.throttle) : 0,
+      rateTarget: scale(cmd.rateTarget, 1 / DEG),
+      state: this.state,
+      thrust: this.held ? 0 : cmd.thrust,
+      rotation: this.rotation,
       phase: 'free',
     };
   }
