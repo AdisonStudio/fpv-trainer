@@ -11,15 +11,19 @@ export interface ScriptStep {
   arm?: boolean;
 }
 
+// Tuned for the default rates (Betaflight Actual, 670°/s at full stick): 537 ms of full back
+// stick ≈ 360°, since the rate lag at the start and at the release cancel out.
+// The idle start is long because the arm gate only sees the sticks once the page renders;
+// if the gate first saw "arm ON + throttle up" it would (correctly) refuse to arm.
 export const FLIGHT_SCRIPT: ScriptStep[] = [
-  { ms: 500 },
-  { ms: 500, arm: true },
-  { ms: 900, arm: true, throttle: 0.45 },
+  { ms: 2000 },
+  { ms: 600, arm: true },
+  { ms: 700, arm: true, throttle: 0.45 },
   { ms: 1500, arm: true, throttle: 0.33 },
-  { ms: 300, arm: true, throttle: 0.6 },
-  { ms: 600, arm: true, throttle: 0.12, pitch: -1 },
-  { ms: 2500, arm: true, throttle: 0.38 },
-  { ms: 100000, arm: true, throttle: 0.33 },
+  { ms: 200, arm: true, throttle: 0.6 },
+  { ms: 537, arm: true, throttle: 0.12, pitch: -1 },
+  { ms: 500, arm: true, throttle: 0.28 },
+  { ms: 100000, arm: true, throttle: 0.329 },
 ];
 
 const DEVICE: DeviceInfo = { id: 'dummy', name: 'Dummy flight script (no hardware)', axes: 4, buttons: 1 };

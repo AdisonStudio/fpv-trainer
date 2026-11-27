@@ -8,7 +8,9 @@ interface TrailPoint extends StickPoint {
   t: number;
 }
 
-function drawStick(canvas: HTMLCanvasElement, trail: TrailPoint[], now: number, live: boolean): void {
+const DEMO_COLOR = '#ff9800';
+
+function drawStick(canvas: HTMLCanvasElement, trail: TrailPoint[], now: number, live: boolean, demo: StickPoint | null): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context unavailable');
   const { width: w, height: hgt } = canvas;
@@ -32,6 +34,13 @@ function drawStick(canvas: HTMLCanvasElement, trail: TrailPoint[], now: number, 
     ctx.lineTo(...px(trail[i]!));
     ctx.stroke();
   }
+  if (demo) {
+    ctx.strokeStyle = DEMO_COLOR;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(...px(demo), 10, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   const last = trail[trail.length - 1];
   if (!last) return;
   ctx.fillStyle = live ? '#4fc3f7' : '#5f6368';
@@ -40,8 +49,8 @@ function drawStick(canvas: HTMLCanvasElement, trail: TrailPoint[], now: number, 
   ctx.fill();
 }
 
-/** Mode 2 virtual sticks with the last second of movement. */
-export function createStickView(): (frame: ControlFrame | null, armed: boolean, now: number) => void {
+/** Mode 2 virtual sticks with the last second of movement; the demo's sticks as an orange ring. */
+export function createStickView(): (frame: ControlFrame | null, armed: boolean, now: number, demo: ControlFrame | null) => void {
   const canvases = { left: byId<HTMLCanvasElement>('stick-left'), right: byId<HTMLCanvasElement>('stick-right') };
   const trails: Record<'left' | 'right', TrailPoint[]> = { left: [], right: [] };
   const readout = {
@@ -49,7 +58,8 @@ export function createStickView(): (frame: ControlFrame | null, armed: boolean, 
   };
   const arm = byId('v-arm');
 
-  return (frame, armed, now) => {
+  return (frame, armed, now, demo) => {
+    const demoPoints = demo ? stickPoints(demo) : null;
     if (frame) {
       const points = stickPoints(frame);
       for (const side of ['left', 'right'] as const) {
@@ -64,7 +74,7 @@ export function createStickView(): (frame: ControlFrame | null, armed: boolean, 
     }
     for (const side of ['left', 'right'] as const) {
       trails[side] = trails[side].filter((p) => now - p.t <= TRAIL_MS);
-      drawStick(canvases[side], trails[side], now, frame !== null);
+      drawStick(canvases[side], trails[side], now, frame !== null, demoPoints?.[side] ?? null);
     }
     setText(arm, armed ? 'ARMED' : 'DISARMED');
     arm.classList.toggle('armed', armed);

@@ -9,18 +9,22 @@
 <div id="app">
   <header class="topbar">
     <strong>FPV 動作教練</strong>
-    <span>招式 <b>自由飛行</b></span>
-    <span>模式 <b>Acro</b></span>
+    <label>招式 <select id="maneuver-select"></select></label>
+    <label id="mode-wrap">模式 <select id="mode-select"></select></label>
+    <label title="M 鍵切換">飛控 <select id="flight-mode"></select></label>
     <label>場地 <select id="arena-select"><option value="gym">室內體育館</option><option value="grass">空曠草地</option></select></label>
     <span id="dummy-banner" class="warn" hidden>DUMMY INPUT：假資料，沒有讀取遙控器</span>
+    <span id="input-source" class="muted"></span>
     <span class="spacer"></span>
+    <span id="sound-controls" class="sound"></span>
     <span id="fps" class="muted" title="畫面更新率（目標 60 fps）"></span>
     <span id="conn-pill" class="pill">Disconnected</span>
     <span id="conn-device" class="muted"></span>
   </header>
 
   <section class="ext panel">
-    <canvas id="ext-canvas"></canvas>
+    <canvas id="ext-canvas" title="拖曳：旋轉視角　滾輪：縮放　雙擊：回到預設角度"></canvas>
+    <canvas id="alt-ruler" width="96" height="300"></canvas>
     <div class="toolbar top-left">
       <span id="view-buttons" class="seg"></span>
       <button id="zoom-in" title="拉近（滾輪）">＋</button><button id="zoom-out" title="拉遠（滾輪）">－</button>
@@ -29,13 +33,20 @@
         <label>距離 <input id="chase-distance" type="number" min="0.5" max="20" step="0.5" value="3"> m</label>
         <label>高度 <input id="chase-height" type="number" min="-2" max="10" step="0.5" value="1"> m</label>
       </span>
+      <span class="sep"></span>
+      <label><input id="show-trail" type="checkbox" checked> 軌跡</label>
+      <button id="clear-trail" title="清除目前軌跡（不影響紀錄）">清除</button>
+      <label><input id="show-ghosts" type="checkbox" checked> Ghost</label>
+      <label title="原地翻轉時把 ghost 依時間水平展開"><input id="ghost-spread" type="checkbox"> 展開</label>
     </div>
+    <div id="key-help" class="key-help" hidden></div>
+    <div id="replay-badge" class="replay-badge" hidden></div>
     <dl id="ext-readout" class="readout"></dl>
     <div id="crash-overlay" class="overlay" hidden>
       <p id="crash-reason"></p>
       <button id="reset-btn">Reset（R）</button>
     </div>
-    <button id="reset-corner" class="corner" title="回到起飛點">Reset（R）</button>
+    <button id="reset-corner" class="corner" title="回到起始位置">Reset（R）</button>
   </section>
 
   <div class="right">
@@ -61,7 +72,11 @@
         <canvas id="stick-right" width="150" height="150"></canvas>
         <dl><dt>Pitch</dt><dd id="v-pitch"></dd><dt>Roll</dt><dd id="v-roll"></dd></dl>
       </div>
-      <div id="v-arm" class="arm-state">DISARMED</div>
+      <div class="stick-side">
+        <div id="v-arm" class="arm-state">DISARMED</div>
+        <label title="示範搖桿以橘色顯示"><input id="show-demo-stick" type="checkbox" checked> 示範對照</label>
+        <span class="legend"><i class="you"></i>你 <i class="demo"></i>示範</span>
+      </div>
     </section>
 
     <section class="causal panel">
@@ -70,11 +85,20 @@
     </section>
   </div>
 
-  <section class="phase panel"><h2>階段指示</h2><p class="muted">自由飛行：起飛、前進、轉向、降落。Backflip 四階段指示在 Phase 4 加入。</p></section>
-  <section class="timeline panel"><h2>時間軸</h2><p class="muted">pitch、throttle、旋轉角、高度曲線與回放在 Phase 3 加入。</p></section>
-  <section class="metrics panel"><h2>指標</h2><span class="muted">Phase 3–4</span></section>
+  <section class="phase panel" id="phase-panel"></section>
+  <section class="timeline panel" id="timeline-panel"></section>
+  <section class="metrics panel" id="metrics"></section>
 
-  <section class="controller panel" id="controller"></section>
+  <section class="bottom panel">
+    <nav class="tabs" id="tabs">
+      <button data-tab="controller" class="on">遙控器</button>
+      <button data-tab="settings-panel">控制設定</button>
+      <button data-tab="history-panel">紀錄</button>
+    </nav>
+    <div id="controller" class="tab-body controller"></div>
+    <div id="settings-panel" class="tab-body settings" hidden></div>
+    <div id="history-panel" class="tab-body history" hidden></div>
+  </section>
 </div>
 
 <dialog id="wizard"></dialog>

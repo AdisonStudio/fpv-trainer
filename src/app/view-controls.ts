@@ -1,6 +1,6 @@
-import { DEFAULT_DRONE } from '../config/drone';
+import type { CameraSettings } from '../config/settings';
 import { ARENAS, type ArenaId } from '../physics/arena';
-import { DEFAULT_RIG, EXTERNAL_VIEWS, VIEW_LABEL, ZOOM_RANGE, type RigSettings } from '../render/camera-rig';
+import { DEFAULT_RIG, EXTERNAL_VIEWS, orbitPitchRange, VIEW_LABEL, ZOOM_RANGE, type RigSettings } from '../render/camera-rig';
 import type { GoggleSettings } from '../render/scene-view';
 import { byId, h } from '../ui/dom';
 
@@ -14,15 +14,16 @@ export interface ViewCallbacks {
   onArena(id: ArenaId): void;
   onDroneScale(scale: number): void;
   onReset(): void;
+  onCamera(c: CameraSettings): void; // goggle uptilt/FOV changed (saved with the settings)
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Wires the camera/goggle/arena controls. Changing them never touches simulation state. */
-export function createViewControls(cb: ViewCallbacks): ViewSettings {
+export function createViewControls(camera: CameraSettings, cb: ViewCallbacks): ViewSettings {
   const settings: ViewSettings = {
     rig: { ...DEFAULT_RIG },
-    goggle: { uptiltDeg: DEFAULT_DRONE.cameraUptiltDeg, fovDeg: 120 },
+    goggle: { ...camera },
     droneScale: 2,
   };
   // Optional start-up choices, e.g. ?arena=grass&view=chase (bookmarkable).
@@ -34,10 +35,15 @@ export function createViewControls(cb: ViewCallbacks): ViewSettings {
   const buttons = EXTERNAL_VIEWS.map((view) => h('button', {
     onclick: () => {
       settings.rig.view = view;
+      resetOrbit();
       sync();
     },
   }, VIEW_LABEL[view]));
   viewButtons.append(...buttons);
+  const resetOrbit = () => {
+    settings.rig.orbitYawDeg = 0;
+    settings.rig.orbitPitchDeg = 0;
+  };
   const sync = () => {
     buttons.forEach((b, i) => b.classList.toggle('on', EXTERNAL_VIEWS[i] === settings.rig.view));
     chase.hidden = settings.rig.view !== 'chase';
@@ -53,6 +59,8 @@ export function createViewControls(cb: ViewCallbacks): ViewSettings {
     e.preventDefault();
     zoom(Math.exp(e.deltaY * 0.001));
   }, { passive: false });
+  dragToOrbit(byId('ext-canvas'), settings.rig);
+  byId('ext-canvas').addEventListener('dblclick', resetOrbit);
 
   const number = (id: string, apply: (v: number) => void) => {
     const el = byId<HTMLInputElement>(id);
@@ -74,8 +82,8 @@ export function createViewControls(cb: ViewCallbacks): ViewSettings {
       out.value = el.value;
     });
   };
-  slider('uptilt', settings.goggle.uptiltDeg, (v) => (settings.goggle.uptiltDeg = v));
-  slider('fov', settings.goggle.fovDeg, (v) => (settings.goggle.fovDeg = v));
+  slider('uptilt', settings.goggle.uptiltDeg, (v) => cb.onCamera({ ...settings.goggle, uptiltDeg: (settings.goggle.uptiltDeg = v) }));
+  slider('fov', settings.goggle.fovDeg, (v) => cb.onCamera({ ...settings.goggle, fovDeg: (settings.goggle.fovDeg = v) }));
 
   const scale = byId<HTMLSelectElement>('drone-scale');
   scale.addEventListener('change', () => {
@@ -91,8 +99,52 @@ export function createViewControls(cb: ViewCallbacks): ViewSettings {
   }
   for (const id of ['reset-btn', 'reset-corner']) byId(id).addEventListener('click', () => cb.onReset());
   window.addEventListener('keydown', (e) => {
-    const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
-    if (!typing && (e.key === 'r' || e.key === 'R')) cb.onReset();
+    if (isTyping(e) || e.repeat) return;
+    if (e.code === 'KeyR') cb.onReset();
+    if (e.code === 'KeyC') {
+      settings.rig.view = EXTERNAL_VIEWS[(EXTERNAL_VIEWS.indexOf(settings.rig.view) + 1) % EXTERNAL_VIEWS.length]!;
+      resetOrbit();
+      sync();
+    }
   });
   return settings;
+}
+
+/** Keys typed into a form field are not shortcuts. */
+export const isTyping = (e: KeyboardEvent): boolean =>
+  e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement;
+
+const ORBIT_DEG_PER_PX = 0.3;
+
+/** Left-drag on the external view rotates the camera around the craft (grab-the-scene feel). */
+function dragToOrbit(canvas: HTMLElement, rig: RigSettings): void {
+  let last: { x: number; y: number } | null = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    last = { x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!last) return;
+    rig.orbitYawDeg = (rig.orbitYawDeg - (e.clientX - last.x) * ORBIT_DEG_PER_PX) % 360;
+    const [lo, hi] = orbitPitchRange(rig);
+    rig.orbitPitchDeg = clamp(rig.orbitPitchDeg + (e.clientY - last.y) * ORBIT_DEG_PER_PX, lo, hi);
+    last = { x: e.clientX, y: e.clientY };
+  });
+  const end = () => {
+    last = null;
+    canvas.classList.remove('dragging');
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+}
+
+/** Applies camera settings that changed elsewhere (import, reset to defaults) to the goggle and its sliders. */
+export function syncCamera(view: ViewSettings, c: CameraSettings): void {
+  view.goggle = { ...c };
+  for (const [id, v] of [['uptilt', c.uptiltDeg], ['fov', c.fovDeg]] as const) {
+    byId<HTMLInputElement>(id).value = String(v);
+    byId<HTMLOutputElement>(`${id}-v`).value = String(v);
+  }
 }

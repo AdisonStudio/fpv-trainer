@@ -1,5 +1,4 @@
 import type { InputController, InputSnapshot } from '../app/input-controller';
-import type { LinearRates } from '../fc/rates';
 import { MAX_DEADZONE, type ArmBinding } from '../input/profile';
 import { SLOW_INTERVAL_MS } from '../input/rate-meter';
 import { STICK_CHANNELS } from '../input/types';
@@ -23,7 +22,7 @@ function bar(value: number): HTMLElement {
   return h('div', { class: 'bar' }, i);
 }
 
-export function createControllerPanel(input: InputController, onRates: (r: LinearRates) => void, initialRates: LinearRates) {
+export function createControllerPanel(input: InputController) {
   const root = byId('controller');
   let flash: { text: string; until: number } | null = null;
   const report = (text: string) => (flash = { text, until: performance.now() + 8000 });
@@ -42,15 +41,6 @@ export function createControllerPanel(input: InputController, onRates: (r: Linea
   deadzone.addEventListener('change', () => run(() => input.setDeadzone(Number(deadzone.value))));
   const msg = h('div', { class: 'msg' });
 
-  const rateInputs = Object.fromEntries(
-    (['roll', 'pitch', 'yaw'] as const).map((k) => [k, h('input', { type: 'number', min: 50, max: 1800, step: 10, value: initialRates[k] })]),
-  ) as Record<keyof LinearRates, HTMLInputElement>;
-  for (const el of Object.values(rateInputs)) {
-    el.addEventListener('change', () => run(() => onRates({
-      roll: Number(rateInputs.roll.value), pitch: Number(rateInputs.pitch.value), yaw: Number(rateInputs.yaw.value),
-    })));
-  }
-
   const selects = Object.fromEntries(STICK_CHANNELS.map((n) => [n, h('select')])) as Record<string, HTMLSelectElement>;
   const inverts = Object.fromEntries(STICK_CHANNELS.map((n) => [n, h('input', { type: 'checkbox' })])) as Record<string, HTMLInputElement>;
   for (const n of STICK_CHANNELS) {
@@ -63,7 +53,6 @@ export function createControllerPanel(input: InputController, onRates: (r: Linea
     h('div', {}, h('h2', {}, '遙控器'), device, h('div', {}, '狀態 ', conn), h('div', {}, '更新頻率 ', rate), h('div', {}, 'Arm ', armInfo), h('div', {}, calibrate, ' ', clear)),
     h('div', { class: 'raw' }, h('h2', {}, 'Raw 讀數'), axes, buttons),
     h('div', {}, h('h2', {}, '通道指派'), mapping, h('label', {}, 'Deadzone ', deadzone)),
-    h('div', {}, h('h2', {}, 'Rates（線性，°/s）'), ...(['roll', 'pitch', 'yaw'] as const).map((k) => h('label', {}, `${k} `, rateInputs[k]))),
     msg,
   );
 

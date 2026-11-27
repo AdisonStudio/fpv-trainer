@@ -17,7 +17,7 @@ const input = dummy
 byId('dummy-banner').hidden = !dummy;
 
 try {
-  startApp(input);
+  startApp(input, dummy ? null : localStorage); // dummy mode never touches saved settings
 } catch (error) {
   const fatal = byId('fatal');
   fatal.hidden = false;

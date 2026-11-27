@@ -1,4 +1,5 @@
-import { DEFAULT_DRONE, GRAVITY } from '../config/drone';
+import { collisionRadiusM, DEFAULT_DRONE, GRAVITY } from '../config/drone';
+import type { Arena } from '../physics/arena';
 import { pilotRates } from '../fc/rates';
 import { rotate, tiltDeg } from '../math/quat';
 import { DEG, length, scale, vec3 } from '../math/vec3';
@@ -43,13 +44,14 @@ export function createFlightPanels() {
     h('tr', {}, h('th', {}, '傾角'), tilt),
     h('tr', {}, h('th', {}, '推力垂直分量'), vertical),
   );
-  const items = ['高度', '速度', '爬升', '傾角', '推力'].map((k) => {
+  const items = ['高度', '速度', '爬升', '傾角', '推力', '對地', '對頂'].map((k) => {
     const dd = h('dd');
     readout.append(h('dt', {}, k), dd);
     return dd;
   });
 
-  return (s: FlightSample, armed: boolean): void => {
+  /** `rotation0`: pitch integral at the attempt start, so the OSD shows how far into the flip we are. */
+  return (s: FlightSample, armed: boolean, rotation0: number, arena: Arena): void => {
     const r = readings(s);
     const sticks = [s.input.pitch * 100, s.input.roll * 100, s.input.yaw * 100];
     const target = [r.targetRates.pitch, r.targetRates.roll, r.targetRates.yaw];
@@ -59,7 +61,10 @@ export function createFlightPanels() {
     setText(vertical, `${fmt(r.thrustVertical, 1)} N（重量 ${fmt(r.weight, 1)} N）${r.thrustVertical < 0 ? ' ↓ 推力把機體往下推' : ''}`);
     vertical.classList.toggle('down', r.thrustVertical < 0);
 
-    const [alt, speed, climb, tiltEl, thrust] = items as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+    const [alt, speed, climb, tiltEl, thrust, ground, roof] = items as HTMLElement[] as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+    const radius = collisionRadiusM(DEFAULT_DRONE);
+    setText(ground, `${fmt(r.altitude - radius, 1)} m`);
+    setText(roof, arena.ceiling === null ? '—' : `${fmt(arena.ceiling - r.altitude - radius, 1)} m`);
     setText(alt, `${fmt(r.altitude, 2)} m`);
     setText(speed, `${fmt(r.speed, 1)} m/s`);
     setText(climb, `${fmt(r.climb, 1)} m/s`);
@@ -68,8 +73,8 @@ export function createFlightPanels() {
 
     setText(osd.throttle, `THR ${fmt(s.input.throttle * 100)}%`);
     setText(osd.alt, `ALT ${fmt(r.altitude, 1)} m`);
-    setText(osd.arm, armed ? 'ARMED' : 'DISARMED');
-    setText(osd.rot, `TILT ${fmt(r.tilt)}°`);
+    setText(osd.arm, `${armed ? 'ARMED' : 'DISARMED'} · ${s.input.mode.toUpperCase()}`);
+    setText(osd.rot, `ROT ${fmt(Math.abs(s.rotation.pitch - rotation0))}°  TILT ${fmt(r.tilt)}°`);
     setText(osd.time, `${(s.t / 1000).toFixed(1)} s`);
 
     overlay.hidden = !s.state.crashed;

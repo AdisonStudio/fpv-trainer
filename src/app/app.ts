@@ -1,57 +1,119 @@
-import { DEFAULT_DRONE } from '../config/drone';
-import { DEFAULT_RATES, validRates, type LinearRates } from '../fc/rates';
+import { collisionRadiusM, DEFAULT_DRONE } from '../config/drone';
+import { activeFc, DEFAULT_SETTINGS, type UserSettings } from '../config/settings';
+import { loadSettings, saveSettings } from '../config/settings-store';
+import type { KeyValueStore } from '../input/profile-store';
 import { ARENAS, type ArenaId } from '../physics/arena';
 import { SceneView } from '../render/scene-view';
-import { FlightSim } from '../sim/flight-sim';
-import { InputTimeline, NEUTRAL } from '../sim/input-timeline';
+import { createAltitudeRuler } from '../ui/altitude-ruler';
 import { createControllerPanel } from '../ui/controller-panel';
-import { byId, setText } from '../ui/dom';
+import { byId, errorText, setText } from '../ui/dom';
+import { toast } from '../ui/toast';
 import { createFlightPanels } from '../ui/flight-panels';
+import { createHistoryPanel } from '../ui/history-panel';
+import { createKeyHelp } from '../ui/key-help';
+import { createMetricsBar } from '../ui/metrics-bar';
+import { createPhasePanel, type PhaseOptions } from '../ui/phase-panel';
+import { createSettingsPanel } from '../ui/settings-panel';
 import { createStickView } from '../ui/stick-view';
+import { createTimeline } from '../ui/timeline';
+import { createFlightModeControl, createFpsCounter } from '../ui/top-controls';
 import { createWizardDialog } from '../ui/wizard-dialog';
+import { Display } from './display';
 import type { InputController } from './input-controller';
-import { createViewControls } from './view-controls';
+import { createKeyboardInput } from './keyboard-input';
+import { createSoundDriver } from './sound-driver';
+import { Session } from './session';
+import { createTrainingControls } from './training-controls';
+import { createViewControls, syncCamera } from './view-controls';
 
-const MAX_FRAME_MS = 100; // a long stall (tab switch, debugger) must not fast-forward physics
+const MAX_FRAME_MS = 250; // a long stall (debugger) must not fast-forward physics; hidden tabs pause anyway
 const INPUT_POLL_MS = 4; // same as tools/usb-test.html; browsers clamp timers to ≥ 4 ms
-const KEEP_INPUT_MS = 5000;
 
-/** Wires input → simulation → panels. Every panel reads the same FlightSample each frame. */
-export function startApp(input: InputController): void {
-  let arena = ARENAS.gym;
-  let rates: LinearRates = { ...DEFAULT_RATES };
-  let timeline = new InputTimeline();
-  const sim = new FlightSim({ drone: DEFAULT_DRONE, arena, rates });
-  const scene = new SceneView(byId<HTMLCanvasElement>('ext-canvas'), byId<HTMLCanvasElement>('goggle-canvas'));
-
-  const reset = () => {
-    sim.reset({ drone: DEFAULT_DRONE, arena, rates });
-    timeline = new InputTimeline();
+/** Wires input → session → panels. Every panel reads the same displayed FlightSample each frame. */
+export function startApp(input: InputController, storage: KeyValueStore | null): void {
+  const loaded = storage ? loadSettings(storage) : { settings: DEFAULT_SETTINGS, problem: null };
+  let settings: UserSettings = loaded.settings;
+  const notice = toast();
+  if (loaded.problem) notice(loaded.problem);
+  const save = (s: UserSettings) => {
+    settings = s;
+    if (storage) saveSettings(storage, s);
   };
-  const view = createViewControls({
-    onArena: (id: ArenaId) => {
-      arena = ARENAS[id];
-      scene.setArena(id);
-      reset();
-    },
+  const scene = new SceneView(byId<HTMLCanvasElement>('ext-canvas'), byId<HTMLCanvasElement>('goggle-canvas'));
+  const display = new Display();
+  const options: PhaseOptions = { segment: 'prep', speed: 0.5, startAltitude: 10, punchThrottle: 0.6, passStreak: 3 };
+  const choice = createTrainingControls((c) => configure({ maneuver: c.maneuver, mode: c.mode }));
+  const session = new Session({
+    drone: DEFAULT_DRONE, arena: ARENAS.gym, fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
+    segment: options.segment, speed: options.speed, startAltitude: options.startAltitude, passStreak: options.passStreak, demo: null,
+  });
+  /** Any change of maneuver/mode/arena/options restarts the attempt; errors are shown, not thrown. */
+  function configure(change: Parameters<Session['configure']>[0]): void {
+    try {
+      display.live();
+      session.configure(change);
+    } catch (e) {
+      notice(errorText(e));
+    }
+  }
+  let sceneArena: ArenaId = 'gym';
+  const view = createViewControls(settings.camera, {
+    onArena: (id: ArenaId) => configure({ arena: ARENAS[id] }),
     onDroneScale: (s) => scene.setDroneScale(s),
-    onReset: reset,
+    onReset: () => configure({}),
+    onCamera: (camera) => {
+      save({ ...settings, camera });
+      renderSettings(settings); // keep the settings panel's copy current
+    },
   });
   scene.setDroneScale(view.droneScale);
-  const controller = createControllerPanel(input, (next) => {
-    if (!validRates(next)) throw new Error('Rates 需介於 1–1800 °/s');
-    rates = next;
-    sim.setRates(rates);
-  }, rates);
+  const renderSettings = createSettingsPanel(settings, (next) => {
+    save(next);
+    renderSettings(next);
+    syncCamera(view, next.camera);
+    if (session.config.maneuver) configure({ fc: activeFc(next) }); // the demo depends on the rates
+    else session.setFc(activeFc(next));
+  });
+  const phasePanel = createPhasePanel((o) => {
+    Object.assign(options, o);
+    const m = session.config.maneuver;
+    const { punchThrottle: _punch, ...rest } = o;
+    configure({ ...rest, demo: m ? { ...m.demo, punchThrottle: options.punchThrottle } : null });
+  });
+  const timeline = createTimeline({
+    seek: (t) => display.seek(t, session),
+    playPause: () => display.playback?.togglePlay(),
+    restart: () => display.playback?.restart(),
+    speed: (s) => display.playback && (display.playback.speed = s),
+    live: () => display.live(),
+    replayLast: () => session.log.last && display.replay(session.log.last),
+  });
+  const history = createHistoryPanel((a) => display.replay(a));
+  byId('clear-trail').addEventListener('click', () => (display.trailClearedAt = session.latest.t));
+  for (const tab of byId('tabs').querySelectorAll('button')) {
+    tab.addEventListener('click', () => {
+      for (const other of byId('tabs').querySelectorAll('button')) {
+        other.classList.toggle('on', other === tab);
+        byId(other.dataset.tab!).hidden = other !== tab;
+      }
+    });
+  }
+  const toggles = { trail: byId<HTMLInputElement>('show-trail'), ghosts: byId<HTMLInputElement>('show-ghosts'), spread: byId<HTMLInputElement>('ghost-spread'), demo: byId<HTMLInputElement>('show-demo-stick') };
+  const controller = createControllerPanel(input);
   const wizard = createWizardDialog(input);
   const sticks = createStickView();
   const panels = createFlightPanels();
-  const pill = byId('conn-pill');
-  const deviceName = byId('conn-device');
-
-  const fps = byId('fps');
-  let frames = 0;
-  let fpsSince = performance.now();
+  const ruler = createAltitudeRuler();
+  const metrics = createMetricsBar();
+  const keyHelp = createKeyHelp();
+  const keyboard = createKeyboardInput();
+  const [pill, deviceName, source, badge] = ['conn-pill', 'conn-device', 'input-source', 'replay-badge'].map((id) => byId(id)) as
+    [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+  const fps = createFpsCounter();
+  const flightMode = createFlightModeControl();
+  const sound = createSoundDriver(storage, notice);
+  const radius = collisionRadiusM(DEFAULT_DRONE);
+  let controllerWasReady = false;
   let last = performance.now();
   const poller = setInterval(() => {
     try {
@@ -65,32 +127,60 @@ export function startApp(input: InputController): void {
   const leave = () => input.tick(performance.now(), false);
   document.addEventListener('visibilitychange', () => document.hidden && leave());
   window.addEventListener('blur', leave);
+
   const frame = (now: number) => {
     try {
-      const dt = Math.min(now - last, MAX_FRAME_MS);
+      const gap = Math.max(1e-6, now - last);
+      const dt = Math.min(gap, MAX_FRAME_MS);
+      const frameStart = last;
       last = now;
       const pageActive = document.visibilityState === 'visible' && document.hasFocus();
       const snap = input.tick(now, pageActive);
-      if (!snap.gate.paused && !snap.wizard) {
-        timeline.push({ ...(snap.flight ?? NEUTRAL), t: sim.now });
-        sim.advanceTo(sim.now + dt, timeline);
-        timeline.trimBefore(sim.now - KEEP_INPUT_MS);
-      }
+      controllerWasReady ||= snap.connection === 'Ready';
+      const canUseKeys = snap.connection !== 'Ready' && !snap.wizard;
+      const keys = keyboard(now, pageActive, canUseKeys, controllerWasReady);
+      const gate = keys?.gate ?? snap.gate;
+      const mode = flightMode(); // recorded in every frame, so replay flies the same mode
+      const flight = keys?.flight ?? snap.flight;
+      const live = { frame: keys?.frame ?? snap.frame, flight: flight && { ...flight, mode }, armed: gate.armed };
+      // Every 4 ms poll lands in the simulation at its own time (scaled if this frame was clamped).
+      const polled = input.takeFlightFrames().map((p) => ({ ...p.frame, mode, t: Math.max(0, Math.min(dt, ((p.now - frameStart) * dt) / gap)) }));
+      const advancing = !gate.paused && !snap.wizard && !display.replaying;
+      if (advancing) session.advance(dt, live.flight, live.armed, keys ? [] : polled);
+      display.tick(dt);
+      const maneuver = session.config.maneuver;
+      const f = display.frame(session, maneuver);
+      const arena = f.replaying && f.attempt ? f.attempt.arena : session.config.arena; // replay shows where it was flown
+      if (arena.id !== sceneArena) scene.setArena((sceneArena = arena.id));
+
       setText(pill, snap.connection);
       pill.className = `pill ${snap.connection}`;
       setText(deviceName, snap.selected ?? '');
+      setText(source, keys ? `輸入：鍵盤${keys.gate.message ? `｜${keys.gate.message}` : ''}` : canUseKeys ? '輸入：遙控器已斷線（按任一鍵盤操作鍵改用鍵盤）' : '輸入：遙控器');
+      keyHelp(canUseKeys);
       controller(snap, now);
       wizard(snap);
-      sticks(snap.frame, snap.gate.armed, now);
-      frames++;
-      if (now - fpsSince >= 1000) {
-        setText(fps, `${Math.round((frames * 1000) / (now - fpsSince))} fps`);
-        frames = 0;
-        fpsSince = now;
-      }
-      const sample = sim.latest;
-      panels(sample, snap.gate.armed);
-      scene.render(sample, view.rig, view.goggle, arena);
+      const shownSticks = f.replaying ? f.sample.input : live.frame;
+      sticks(shownSticks, f.replaying ? f.sample.input.arm : live.armed, now, toggles.demo.checked ? f.demo : null);
+      panels(f.sample, f.replaying ? f.sample.input.arm : live.armed, f.rotation0, arena);
+      ruler(f.upTo, f.sample, arena, radius);
+      phasePanel({
+        maneuver, mode: session.config.mode, tracker: f.tracker, held: session.held && !f.replaying, armed: live.armed,
+        releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options,
+      });
+      timeline({
+        samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? false,
+        speed: display.playback?.speed ?? 1, label: f.label, canReplay: session.log.last !== null,
+      });
+      metrics(f.attempt, session.log.streak, session.log.last ? '完成一次嘗試後顯示指標；上一次結果可按「回放上一次」或在「紀錄」查看' : maneuver ? `${maneuver.name}：${maneuver.description}` : null);
+      history(session.log.all, display.selected);
+      sound(f, f.sample.input.arm, f.replaying ? (display.playback?.playing ?? false) : advancing); // arm as simulated (demo, gate)
+      badge.hidden = !f.replaying;
+      setText(badge, f.label);
+      scene.render(f.sample, view.rig, view.goggle, arena, {
+        trail: f.upTo, ended: f.ended, ghosts: f.ghosts, showTrail: toggles.trail.checked, showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked,
+      });
+      fps(now);
       requestAnimationFrame(frame);
     } catch (error) {
       clearInterval(poller);
