@@ -4,6 +4,7 @@ import { DEFAULT_DRONE } from '../config/drone';
 import type { ArenaId, Arena } from '../physics/arena';
 import type { FlightSample } from '../sim/sample';
 import { buildGrass } from './arena-grass';
+import { buildDome } from './arena-dome';
 import { buildGym } from './arena-gym';
 import { externalPose, gogglePose, HeadingTracker, verticalFov, type RigSettings } from './camera-rig';
 import { buildDrone, DRONE_LAYER } from './drone-mesh';
@@ -26,7 +27,7 @@ export interface Overlays {
   spread: boolean;
 }
 
-const BACKGROUND: Record<ArenaId, string> = { gym: '#2a2d33', grass: '#a9cde8' };
+const BACKGROUND: Record<ArenaId, string> = { gym: '#2a2d33', dome: '#2a2d33', grass: '#a9cde8' };
 
 function renderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
   let r: THREE.WebGLRenderer;
@@ -67,8 +68,8 @@ export class SceneView {
   constructor(extCanvas: HTMLCanvasElement, goggleCanvas: HTMLCanvasElement) {
     this.ext = renderer(extCanvas);
     this.goggle = renderer(goggleCanvas);
-    this.arenas = { gym: buildGym(), grass: buildGrass() };
-    this.scene.add(this.arenas.gym, this.arenas.grass, this.drone, this.trail.group, this.ghosts.group, this.thrust.arrow);
+    this.arenas = { gym: buildGym(), dome: buildDome(), grass: buildGrass() };
+    this.scene.add(this.arenas.gym, this.arenas.dome, this.arenas.grass, this.drone, this.trail.group, this.ghosts.group, this.thrust.arrow);
     this.scene.add(new THREE.HemisphereLight('#ffffff', '#9a9a9a', 1.6), new THREE.AmbientLight('#ffffff', 0.9));
     const sun = new THREE.DirectionalLight('#ffffff', 1.4);
     sun.position.set(30, 80, 20);

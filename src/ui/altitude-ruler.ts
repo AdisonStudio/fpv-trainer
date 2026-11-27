@@ -1,4 +1,4 @@
-import type { Arena } from '../physics/arena';
+import { ceilingAt, type Arena } from '../physics/arena';
 import type { FlightSample } from '../sim/sample';
 import { byId } from './dom';
 
@@ -37,7 +37,8 @@ export function createAltitudeRuler(): (samples: readonly FlightSample[], curren
       max: alts.length ? Math.max(...alts) : current.state.pos.y,
       min: alts.length ? Math.min(...alts) : current.state.pos.y,
     };
-    const { hi, step } = rulerRange(Math.max(values.max, values.current), arena.ceiling);
+    const roof = ceilingAt(arena, current.state.pos.x, current.state.pos.z); // the dome roof curves
+    const { hi, step } = rulerRange(Math.max(values.max, values.current), roof);
     const top = 8;
     const bottom = canvas.height - 34;
     const y = (alt: number) => bottom - (Math.max(0, Math.min(hi, alt)) / hi) * (bottom - top);
@@ -56,7 +57,7 @@ export function createAltitudeRuler(): (samples: readonly FlightSample[], curren
       ctx.fillText(`${a}`, 2, y(a) + 3);
     }
     ctx.stroke();
-    if (arena.ceiling !== null && hi >= arena.ceiling) {
+    if (roof !== null && hi >= roof) {
       ctx.fillStyle = '#ef5350';
       ctx.fillRect(10, top - 2, canvas.width - 14, 2);
     }
@@ -76,6 +77,6 @@ export function createAltitudeRuler(): (samples: readonly FlightSample[], curren
     }
     ctx.fillStyle = '#e8eaed';
     ctx.fillText(`對地 ${(values.current - radius).toFixed(1)} m`, 2, canvas.height - 20);
-    if (arena.ceiling !== null) ctx.fillText(`對頂 ${(arena.ceiling - values.current - radius).toFixed(1)} m`, 2, canvas.height - 6);
+    if (roof !== null) ctx.fillText(`對頂 ${(roof - values.current - radius).toFixed(1)} m`, 2, canvas.height - 6);
   };
 }

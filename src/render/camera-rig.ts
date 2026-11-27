@@ -1,6 +1,6 @@
 import { fromAxisAngle, multiply, rotate, type Quat } from '../math/quat';
 import { add, DEG, length, scale, vec3, type Vec3 } from '../math/vec3';
-import type { Arena } from '../physics/arena';
+import { domeRoof, type Arena } from '../physics/arena';
 
 export const EXTERNAL_VIEWS = ['side', 'three-quarter', 'chase', 'top-side', 'los'] as const;
 export type ExternalView = (typeof EXTERNAL_VIEWS)[number];
@@ -113,6 +113,14 @@ function orbit(v: Vec3, yawDeg: number, pitchDeg: number): Vec3 {
 /** Indoors the camera stays inside the room so walls never block the view. */
 function keepInside(c: Vec3, arena: Arena): Vec3 {
   const clamp = (v: number, lim: number) => Math.max(-lim, Math.min(lim, v));
+  if (arena.dome) {
+    // Over the stands is fine; stay inside the outer wall and under the curved roof.
+    const r = Math.hypot(c.x, c.z);
+    const k = r > arena.dome.outerRadius - 1 ? (arena.dome.outerRadius - 1) / r : 1;
+    const x = c.x * k;
+    const z = c.z * k;
+    return { x, y: Math.max(0.3, Math.min(c.y, domeRoof(arena.dome, Math.hypot(x, z)) - 0.3)), z };
+  }
   const y = Math.max(0.3, arena.ceiling === null ? c.y : Math.min(c.y, arena.ceiling - 0.3));
   if (arena.ceiling === null) return { ...c, y };
   return { x: clamp(c.x, arena.halfX + 3), y, z: clamp(c.z, arena.halfZ - 0.3) };

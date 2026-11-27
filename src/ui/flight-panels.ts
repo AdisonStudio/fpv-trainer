@@ -1,5 +1,5 @@
 import { collisionRadiusM, DEFAULT_DRONE, GRAVITY } from '../config/drone';
-import type { Arena } from '../physics/arena';
+import { ceilingAt, type Arena } from '../physics/arena';
 import { pilotRates } from '../fc/rates';
 import { rotate, tiltDeg } from '../math/quat';
 import { DEG, length, scale, vec3 } from '../math/vec3';
@@ -64,7 +64,8 @@ export function createFlightPanels() {
     const [alt, speed, climb, tiltEl, thrust, ground, roof] = items as HTMLElement[] as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
     const radius = collisionRadiusM(DEFAULT_DRONE);
     setText(ground, `${fmt(r.altitude - radius, 1)} m`);
-    setText(roof, arena.ceiling === null ? '—' : `${fmt(arena.ceiling - r.altitude - radius, 1)} m`);
+    const top = ceilingAt(arena, s.state.pos.x, s.state.pos.z);
+    setText(roof, top === null ? '—' : `${fmt(top - r.altitude - radius, 1)} m`);
     setText(alt, `${fmt(r.altitude, 2)} m`);
     setText(speed, `${fmt(r.speed, 1)} m/s`);
     setText(climb, `${fmt(r.climb, 1)} m/s`);
