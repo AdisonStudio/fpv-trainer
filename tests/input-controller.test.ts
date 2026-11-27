@@ -111,4 +111,26 @@ describe('InputController', () => {
     expect(bench.run(bench.controller(), { roll: 1 }, 10).frame?.roll).toBe(-1);
     expect(() => c.editChannel('roll', { index: 0 })).toThrow(/share one axis/);
   });
+
+  it('hands every 4 ms poll to the simulation, gated by the arm switch', () => {
+    const bench = new Bench();
+    const c = bench.controller();
+    bench.run(c, {}, 10);
+    c.startCalibration();
+    bench.calibrate(c);
+    bench.run(c, {}, 20);
+    expect(bench.run(c, { arm: true }, 20).gate.armed).toBe(true);
+    c.takeFlightFrames();
+    bench.sticks = { ...REST, arm: true, throttle: 0.5, pitch: -1 };
+    for (let i = 0; i < 5; i++) c.poll((bench.now += 4)); // five polls between two display frames
+    const frames = c.takeFlightFrames();
+    expect(frames).toHaveLength(5);
+    expect(frames.map((f) => f.now)).toEqual([4, 8, 12, 16, 20].map((d) => bench.now - 20 + d));
+    expect(frames[0]!.frame).toMatchObject({ arm: true, pitch: -1 });
+    expect(frames[0]!.frame.throttle).toBeCloseTo(0.5, 1);
+    expect(c.takeFlightFrames()).toEqual([]); // drained
+    bench.sticks = { ...REST, arm: false, throttle: 0.5 };
+    c.poll((bench.now += 4));
+    expect(c.takeFlightFrames()[0]!.frame).toMatchObject({ arm: false, throttle: 0 }); // switch OFF = no thrust at once
+  });
 });

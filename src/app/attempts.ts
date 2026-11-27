@@ -1,0 +1,80 @@
+import { analyzeAltitudeLoss, withNotableLoss, type LossReport } from '../analysis/altitude-loss';
+import { computeMetrics, DEFAULT_RECOVERY, type Metrics } from '../analysis/metrics';
+import type { DemoRun } from '../maneuvers/demo';
+import { collisionRadiusM, type DroneSpec } from '../config/drone';
+import { evaluate, type Evaluation } from '../maneuvers/evaluate';
+import type { ManeuverDef, PhaseId } from '../maneuvers/types';
+import type { Arena } from '../physics/arena';
+import { durationMs, type Recording } from '../record/recording';
+
+export type TrainingMode = 'demo' | 'segment' | 'practice';
+export const MODE_LABEL: Record<TrainingMode, string> = { demo: '示範', segment: '分段跟做', practice: '自由練習' };
+export const HISTORY_LIMIT = 20;
+
+export interface Attempt {
+  id: number;
+  label: string;
+  maneuver: ManeuverDef | null;
+  mode: TrainingMode | null;
+  segment: PhaseId | null; // segment practice starting phase
+  recording: Recording;
+  releasedT: number; // sim time the craft was released (attempt start)
+  demoOffset: number | null; // demo time = sample time − releasedT + demoOffset
+  evaluation: Evaluation | null; // maneuvers only
+  metrics: Metrics; // free flight: auto-detected flip; maneuvers: same as evaluation.metrics
+  loss: LossReport; // free flight: from the flip start (if any) to its recovery or the end
+  demo: DemoRun | null;
+  arena: Arena;
+}
+
+export interface AttemptInput {
+  maneuver: ManeuverDef | null;
+  mode: TrainingMode | null;
+  segment: PhaseId | null;
+  recording: Recording;
+  releasedT: number;
+  demoOffset: number | null;
+  demo: DemoRun | null;
+  completed: boolean;
+  drone: DroneSpec;
+  arena: Arena;
+}
+
+/** Keeps the last attempts and the clean-attempt streak (spec: 通過條件預設連續 3 次達標). */
+export class AttemptLog {
+  private list: Attempt[] = [];
+  private nextId = 1;
+  streak = 0;
+
+  get all(): readonly Attempt[] {
+    return this.list;
+  }
+
+  get last(): Attempt | null {
+    return this.list[this.list.length - 1] ?? null;
+  }
+
+  add(a: AttemptInput): Attempt {
+    const samples = a.recording.samples;
+    const evaluation = a.maneuver ? evaluate(a.maneuver, samples, a.completed, a.drone, a.arena) : null;
+    const metrics = evaluation?.metrics ?? computeMetrics(samples, {
+      startRateDps: 100, doneDeg: 350, radius: collisionRadiusM(a.drone), ceiling: a.arena.ceiling, recovery: DEFAULT_RECOVERY,
+    });
+    const from = metrics.rotationStartT ?? -Infinity;
+    const to = metrics.recoveredT ?? Infinity;
+    const window = samples.filter((s) => s.t >= from && s.t <= to);
+    const loss = evaluation?.loss ?? withNotableLoss(analyzeAltitudeLoss(window.length > 1 ? window : samples, a.drone), metrics.maxLoss);
+    const id = this.nextId++;
+    const what = a.maneuver ? `${a.maneuver.name}・${a.mode ? MODE_LABEL[a.mode] : ''}` : '自由飛行';
+    const verdict = evaluation ? `${evaluation.status}${evaluation.flags.length ? `（${evaluation.flags.join('、')}）` : ''}` : `${(durationMs(a.recording) / 1000).toFixed(0)} s`;
+    const attempt: Attempt = { ...a, id, label: `#${id} ${what} ${verdict}`, evaluation, metrics, loss };
+    // Only full practice runs count toward passing; demos and segments are for learning.
+    if (a.maneuver && a.mode === 'practice') this.streak = evaluation?.passed ? this.streak + 1 : 0;
+    this.list = [...this.list, attempt].slice(-HISTORY_LIMIT);
+    return attempt;
+  }
+
+  resetStreak(): void {
+    this.streak = 0;
+  }
+}

@@ -34,6 +34,9 @@ export class InputController {
   private error: string | null = null;
   private readonly rate = new RateMeter();
   private readonly gate = new ArmGate();
+  private lastGate: GateState = { armed: false, message: null, paused: true };
+  private frameOk = false; // last tick converted the raw sample with the profile
+  private recent: { now: number; raw: RawSample }[] = []; // polls since takeFlightFrames()
 
   constructor(
     private readonly source: InputSource,
@@ -107,8 +110,26 @@ export class InputController {
       this.everConnected = true;
       this.rate.observe(raw.t, now);
       this.wizard?.feed(raw, now);
+      this.recent.push({ now, raw });
+      if (this.recent.length > 256) this.recent.shift();
     }
     return raw;
+  }
+
+  /**
+   * Gated stick frames for every poll since the last call (≈ 4 ms apart), oldest first, so the
+   * simulation sees stick timing finer than one display frame. Uses the arm gate's latest decision;
+   * a switch already OFF in a sample counts as disarmed from that sample on.
+   */
+  takeFlightFrames(): { now: number; frame: ControlFrame }[] {
+    const polled = this.recent;
+    this.recent = [];
+    if (!this.profile || this.wizard || !this.frameOk) return [];
+    const profile = this.profile;
+    return polled.map(({ now, raw }) => {
+      const f = toControlFrame(raw, profile, now);
+      return { now, frame: this.lastGate.armed && f.arm ? { ...f, arm: true } : { ...f, arm: false, throttle: 0 } };
+    });
   }
 
   tick(now: number, pageActive: boolean): InputSnapshot {
@@ -142,6 +163,8 @@ export class InputController {
       : frameError || this.error ? 'Error'
       : frame ? 'Ready' : 'Connected';
     const gate = this.gate.update({ frame, connected: raw !== null, calibrated: frame !== null && !this.wizard, pageActive });
+    this.lastGate = gate;
+    this.frameOk = frame !== null && !frameError && !this.wizard;
     return {
       connection, devices, raw, frame, gate,
       selected: this.selected,
