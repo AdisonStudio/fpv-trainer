@@ -1,13 +1,16 @@
 # FPV 動作教練
 
-規格：`docs/spec.md`（唯一依據）。目前階段：Phase 1–2 程式完成，**待 Pocket 實機驗收**（見 README「驗收狀態」）。
+規格：`docs/spec.md`（唯一依據）。目前階段：Phase 1–4 程式完成，**待 Pocket 實機驗收與新手測試**（見 README「驗收狀態」）。
 
 ## 現況
-- 輸入：`GamepadInputSource`、校正精靈（`input/wizard*.ts`）、profile 保存、更新頻率、`ArmGate` 都已完成；上層只依賴 `InputSource` 介面。
-- 模擬：`physics/step.ts` 固定 2 ms 步長；`sim/flight-sim.ts` 以模擬時間查 `InputTimeline`，與畫面更新率無關。
-- 畫面：`render/scene-view.ts` 兩個 renderer 共用同一場景，所有面板讀同一筆 `FlightSample`。
-- `DummyInputSource`、`ScriptedInputSource` 是假資料（`?input=dummy`、`?input=dummy-flight`），只供版面檢查。
-- 下一步：Pocket 實測 Phase 1 → 依結果調門檻；再進 Phase 3（軌跡、ghost、時間軸、replay、Actual rates）。
+- 輸入：`GamepadInputSource`、校正精靈、profile、更新頻率、`ArmGate`；沒有已校正遙控器時用 `KeyboardSticks`（`app/keyboard-input.ts`，同樣經過 arm gate；遙控器使用中斷線時維持暫停，按鍵才改用鍵盤）。
+- 飛控：`fc/command.ts` = rates（Actual／線性、3 組 profile）＋ throttle 曲線 → 角速度目標與推力；`fc/level.ts` 為 Angle／Horizon 自穩（Phase 5 提前做）。飛控模式記在 `ControlFrame.mode`。
+- 模擬：`physics/step.ts` 固定 2 ms；`sim/flight-sim.ts` 每步積分機體軸旋轉（`FlightSample.rotation`），可 `held`（空中起始）。
+- `app/session.ts`：模擬＋招式狀態機＋紀錄＋嘗試記錄；`app/display.ts`：live／replay，所有面板讀同一筆 `Frame.sample`。
+- 招式只是資料（`maneuvers/backflip.ts`）；`tracker.ts` 階段、`evaluate.ts` 評估、`demo.ts` 以閉迴路腳本產生示範輸入。
+- 分析：`analysis/metrics.ts`、`altitude-loss.ts`、`ghosts.ts`，皆為純函式。
+- `DummyInputSource`、`ScriptedInputSource` 是假資料，只供版面檢查。
+- 下一步：Pocket 實測 → 依結果調門檻與示範參數；新手首堂課測試；再進 Phase 5。
 - 通道對應依 `tools/usb-test.html` 的實測報告驗證，不可猜測通道順序。
 
 ## 程式規則
