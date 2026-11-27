@@ -1,14 +1,29 @@
 import * as THREE from 'three';
+import type { Ghost } from '../analysis/ghosts';
+import { DEFAULT_DRONE } from '../config/drone';
 import type { ArenaId, Arena } from '../physics/arena';
 import type { FlightSample } from '../sim/sample';
 import { buildGrass } from './arena-grass';
 import { buildGym } from './arena-gym';
 import { externalPose, gogglePose, HeadingTracker, verticalFov, type RigSettings } from './camera-rig';
 import { buildDrone, DRONE_LAYER } from './drone-mesh';
+import { GhostView } from './ghosts';
+import { ThrustArrow } from './thrust-arrow';
+import { TrailView } from './trail';
 
 export interface GoggleSettings {
   uptiltDeg: number; // 0..60
   fovDeg: number; // horizontal
+}
+
+/** Analysis layers drawn in the external view only (spec: 軌跡、ghost、推力箭頭). */
+export interface Overlays {
+  trail: readonly FlightSample[]; // up to the displayed time
+  ended: boolean; // show the end marker
+  ghosts: readonly Ghost[];
+  showTrail: boolean;
+  showGhosts: boolean;
+  spread: boolean;
 }
 
 const BACKGROUND: Record<ArenaId, string> = { gym: '#2a2d33', grass: '#a9cde8' };
@@ -44,12 +59,16 @@ export class SceneView {
   private readonly extCam = new THREE.PerspectiveCamera(50, 1, 0.05, 2000);
   private readonly gogCam = new THREE.PerspectiveCamera(90, 4 / 3, 0.02, 2000);
   private readonly heading = new HeadingTracker();
+  private readonly trail = new TrailView();
+  private readonly ghosts = new GhostView();
+  private readonly thrust = new ThrustArrow(DEFAULT_DRONE);
+  private droneScale = 1;
 
   constructor(extCanvas: HTMLCanvasElement, goggleCanvas: HTMLCanvasElement) {
     this.ext = renderer(extCanvas);
     this.goggle = renderer(goggleCanvas);
     this.arenas = { gym: buildGym(), grass: buildGrass() };
-    this.scene.add(this.arenas.gym, this.arenas.grass, this.drone);
+    this.scene.add(this.arenas.gym, this.arenas.grass, this.drone, this.trail.group, this.ghosts.group, this.thrust.arrow);
     this.scene.add(new THREE.HemisphereLight('#ffffff', '#9a9a9a', 1.6), new THREE.AmbientLight('#ffffff', 0.9));
     const sun = new THREE.DirectionalLight('#ffffff', 1.4);
     sun.position.set(30, 80, 20);
@@ -69,16 +88,24 @@ export class SceneView {
   /** Display-only scale (1–4×); collision and physics are unchanged. */
   setDroneScale(scale: number): void {
     this.drone.scale.setScalar(scale);
+    this.droneScale = scale;
   }
 
-  render(sample: FlightSample, rig: RigSettings, goggle: GoggleSettings, arena: Arena): void {
+  render(sample: FlightSample, rig: RigSettings, goggle: GoggleSettings, arena: Arena, o: Overlays): void {
     const { pos, q } = sample.state;
     this.drone.position.set(pos.x, pos.y, pos.z);
     this.drone.quaternion.set(q.x, q.y, q.z, q.w);
+    const heading = this.heading.update(q);
+    const along = new THREE.Vector3(-Math.sin(heading), 0, -Math.cos(heading));
+    this.trail.group.visible = o.showTrail;
+    if (o.showTrail) this.trail.update(o.trail, o.ended, this.droneScale);
+    this.ghosts.update(o.ghosts, o.showGhosts, o.spread, along, this.droneScale);
+    this.thrust.update(sample, this.droneScale);
 
-    const pose = externalPose(pos, this.heading.update(q), rig, arena);
+    const pose = externalPose(pos, heading, rig, arena);
     this.extCam.position.set(pose.position.x, pose.position.y, pose.position.z);
     this.extCam.lookAt(pose.target.x, pose.target.y, pose.target.z);
+    this.extCam.fov = pose.fovDeg;
     this.extCam.aspect = fit(this.ext, this.extCam);
     this.extCam.updateProjectionMatrix();
     this.ext.render(this.scene, this.extCam);
