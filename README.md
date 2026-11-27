@@ -31,6 +31,7 @@ npm run build
 | ↑ ↓ ← → | Pitch / Roll（250 ms 到滿桿，放開回中） |
 | Space | Arm / Disarm（一樣要油門 < 5% 才能 arm） |
 | R | Reset |
+| P | 暫停／繼續（回放時為播放／暫停；遙控器使用中也有效） |
 | C | 切換外部視角 |
 | M | 飛控模式 Acro → Angle → Horizon |
 | 1 / 2 / 3 | 示範／分段跟做／自由練習 |

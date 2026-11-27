@@ -21,6 +21,7 @@ import { createWizardDialog } from '../ui/wizard-dialog';
 import { Display } from './display';
 import type { InputController } from './input-controller';
 import { createKeyboardInput } from './keyboard-input';
+import { createPauseKey } from './pause-key';
 import { createSoundDriver } from './sound-driver';
 import { Session } from './session';
 import { createTrainingControls } from './training-controls';
@@ -111,6 +112,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
   const fps = createFpsCounter();
   const flightMode = createFlightModeControl();
+  const pause = createPauseKey(display);
   const sound = createSoundDriver(storage, notice);
   const radius = collisionRadiusM(DEFAULT_DRONE);
   let controllerWasReady = false;
@@ -145,7 +147,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       const live = { frame: keys?.frame ?? snap.frame, flight: flight && { ...flight, mode }, armed: gate.armed };
       // Every 4 ms poll lands in the simulation at its own time (scaled if this frame was clamped).
       const polled = input.takeFlightFrames().map((p) => ({ ...p.frame, mode, t: Math.max(0, Math.min(dt, ((p.now - frameStart) * dt) / gap)) }));
-      const advancing = !gate.paused && !snap.wizard && !display.replaying;
+      const advancing = !gate.paused && !snap.wizard && !display.replaying && !pause.paused;
       if (advancing) session.advance(dt, live.flight, live.armed, keys ? [] : polled);
       display.tick(dt);
       const maneuver = session.config.maneuver;
@@ -175,8 +177,8 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       metrics(f.attempt, session.log.streak, session.log.last ? '完成一次嘗試後顯示指標；上一次結果可按「回放上一次」或在「紀錄」查看' : maneuver ? `${maneuver.name}：${maneuver.description}` : null);
       history(session.log.all, display.selected);
       sound(f, f.sample.input.arm, f.replaying ? (display.playback?.playing ?? false) : advancing); // arm as simulated (demo, gate)
-      badge.hidden = !f.replaying;
-      setText(badge, f.label);
+      badge.hidden = !f.replaying && !pause.paused;
+      setText(badge, f.replaying ? f.label : '已暫停（P 繼續）');
       scene.render(f.sample, view.rig, view.goggle, arena, {
         trail: f.upTo, ended: f.ended, ghosts: f.ghosts, showTrail: toggles.trail.checked, showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked,
       });
