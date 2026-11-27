@@ -1,7 +1,7 @@
 import { analyzeAltitudeLoss, withNotableLoss, type LossReport } from '../analysis/altitude-loss';
 import { computeMetrics, type Metrics } from '../analysis/metrics';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
-import type { Arena } from '../physics/arena';
+import { ceilingAt, type Arena } from '../physics/arena';
 import type { FlightSample } from '../sim/sample';
 import type { ManeuverDef } from './types';
 
@@ -20,7 +20,7 @@ export interface Evaluation {
 export function evaluate(def: ManeuverDef, samples: readonly FlightSample[], completed: boolean, drone: DroneSpec, arena: Arena): Evaluation {
   const m = computeMetrics(samples, {
     direction: def.direction, startRateDps: def.startRateDps, doneDeg: def.doneDeg,
-    radius: collisionRadiusM(drone), ceiling: arena.ceiling, recovery: def.recovery,
+    radius: collisionRadiusM(drone), ceilingAt: (x, z) => ceilingAt(arena, x, z), recovery: def.recovery,
   });
   const th = def.thresholds;
   const crashed = samples.some((s) => s.state.crashed);

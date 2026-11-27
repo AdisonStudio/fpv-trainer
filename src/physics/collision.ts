@@ -1,6 +1,6 @@
 import { length } from '../math/vec3';
 import { tiltDeg, yawOnly } from '../math/quat';
-import type { Arena } from './arena';
+import { ceilingAt, type Arena } from './arena';
 import type { DroneState } from './state';
 
 export const CRASH_SPEED = 3; // m/s into a surface [GUESS]
@@ -26,11 +26,25 @@ export function resolveCollisions(s: DroneState, arena: Arena, radius: number): 
     if (into > CRASH_SPEED) hit.push(`撞到${name}（${into.toFixed(1)} m/s）`);
     if (into > 0) vel = { ...vel, [axis]: 0 };
   };
-  wall('x', arena.halfX, arena.ceiling === null ? '邊界' : '側牆');
-  wall('z', arena.halfZ, arena.ceiling === null ? '邊界' : '端牆');
-  if (arena.ceiling !== null && pos.y > arena.ceiling - radius) {
+  if (arena.dome) {
+    // Round wall at the front of the stands: push back along the radius.
+    const r = Math.hypot(pos.x, pos.z);
+    const limit = arena.dome.flyRadius - radius;
+    if (r > limit) {
+      const n = { x: pos.x / r, z: pos.z / r };
+      const into = vel.x * n.x + vel.z * n.z;
+      pos = { ...pos, x: n.x * limit, z: n.z * limit };
+      if (into > CRASH_SPEED) hit.push(`撞到看台（${into.toFixed(1)} m/s）`);
+      if (into > 0) vel = { ...vel, x: vel.x - into * n.x, z: vel.z - into * n.z };
+    }
+  } else {
+    wall('x', arena.halfX, arena.ceiling === null ? '邊界' : '側牆');
+    wall('z', arena.halfZ, arena.ceiling === null ? '邊界' : '端牆');
+  }
+  const roof = ceilingAt(arena, pos.x, pos.z);
+  if (roof !== null && pos.y > roof - radius) {
     if (vel.y > CRASH_SPEED) hit.push(`撞到天花板（${vel.y.toFixed(1)} m/s）`);
-    pos = { ...pos, y: arena.ceiling - radius };
+    pos = { ...pos, y: roof - radius };
     vel = { ...vel, y: Math.min(0, vel.y) };
   }
   let next: DroneState = { ...s, pos, vel };

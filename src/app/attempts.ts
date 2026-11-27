@@ -4,7 +4,7 @@ import type { DemoRun } from '../maneuvers/demo';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
 import { evaluate, type Evaluation } from '../maneuvers/evaluate';
 import type { ManeuverDef, PhaseId } from '../maneuvers/types';
-import type { Arena } from '../physics/arena';
+import { ceilingAt, type Arena } from '../physics/arena';
 import { durationMs, type Recording } from '../record/recording';
 
 export type TrainingMode = 'demo' | 'segment' | 'practice';
@@ -58,7 +58,7 @@ export class AttemptLog {
     const samples = a.recording.samples;
     const evaluation = a.maneuver ? evaluate(a.maneuver, samples, a.completed, a.drone, a.arena) : null;
     const metrics = evaluation?.metrics ?? computeMetrics(samples, {
-      startRateDps: 100, doneDeg: 350, radius: collisionRadiusM(a.drone), ceiling: a.arena.ceiling, recovery: DEFAULT_RECOVERY,
+      startRateDps: 100, doneDeg: 350, radius: collisionRadiusM(a.drone), ceilingAt: (x, z) => ceilingAt(a.arena, x, z), recovery: DEFAULT_RECOVERY,
     });
     const from = metrics.rotationStartT ?? -Infinity;
     const to = metrics.recoveredT ?? Infinity;

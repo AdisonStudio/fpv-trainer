@@ -17,7 +17,7 @@ export interface MetricOptions {
   startRateDps: number; // rotation starts when the pitch rate passes this [GUESS 100]
   doneDeg: number; // rotation counts as complete here [GUESS 350]
   radius: number; // collision radius, m
-  ceiling: number | null;
+  ceilingAt: (x: number, z: number) => number | null; // ceiling above a point; null = open sky
   recovery: RecoveryRule;
 }
 
@@ -87,7 +87,7 @@ export function computeMetrics(samples: readonly FlightSample[], o: MetricOption
     maxLoss: first.state.pos.y - minAlt,
     endDiff: last.state.pos.y - first.state.pos.y,
     groundClearance: minAlt - o.radius,
-    ceilingClearance: o.ceiling === null ? null : o.ceiling - maxAlt - o.radius,
+    ceilingClearance: ceilingClearance(samples, o),
     recoveredT: recovered,
     recoveryTimeMs: recovered !== null && done ? recovered - done.t : null,
     wobbleDeg: done ? wobble(samples.slice(doneIdx), recovered) : null,
@@ -118,4 +118,15 @@ function wobble(samples: readonly FlightSample[], until: number | null): number 
     worst = Math.max(worst, tiltDeg(s.state.q));
   }
   return worst;
+}
+
+/** Smallest gap to the ceiling along the path (the roof may curve, so not just at the highest point). */
+function ceilingClearance(samples: readonly FlightSample[], o: MetricOptions): number | null {
+  let least: number | null = null;
+  for (const s of samples) {
+    const roof = o.ceilingAt(s.state.pos.x, s.state.pos.z);
+    if (roof === null) return null;
+    least = Math.min(least ?? Infinity, roof - s.state.pos.y - o.radius);
+  }
+  return least;
 }
