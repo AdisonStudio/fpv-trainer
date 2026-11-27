@@ -5,7 +5,7 @@ export interface ControlFrame {
   yaw: number; // -1..1, + = stick right
   throttle: number; // 0..1
   arm: boolean;
-  mode: 'acro' | 'angle';
+  mode: 'acro' | 'angle' | 'horizon'; // flight mode in effect for this frame (recorded, so replay matches)
 }
 
 export interface DeviceInfo {

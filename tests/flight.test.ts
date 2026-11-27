@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_DRONE, hoverThrottle } from '../src/config/drone';
-import { DEFAULT_RATES, pilotRates } from '../src/fc/rates';
+import { LINEAR_PHASE2, pilotRates } from '../src/fc/rates';
+import { DEFAULT_THROTTLE } from '../src/fc/throttle';
 import type { ControlFrame } from '../src/input/types';
 import { rotate, tiltDeg } from '../src/math/quat';
 import { vec3 } from '../src/math/vec3';
@@ -10,6 +11,8 @@ import { InputTimeline } from '../src/sim/input-timeline';
 
 type Seg = [ms: number, sticks: Partial<ControlFrame>];
 const HOVER = hoverThrottle(DEFAULT_DRONE);
+const FC = { rates: LINEAR_PHASE2, throttle: DEFAULT_THROTTLE };
+const PITCH_RATE = LINEAR_PHASE2.pitch.max;
 
 /** Scripted flight: each segment holds its sticks for `ms`. Armed unless stated. */
 function script(segments: Seg[], every = 5): InputTimeline {
@@ -26,7 +29,7 @@ function script(segments: Seg[], every = 5): InputTimeline {
 function fly(segments: Seg[], arena = ARENAS.grass, chunkMs = 1000 / 60) {
   const inputs = script(segments);
   const total = segments.reduce((s, [ms]) => s + ms, 0);
-  const sim = new FlightSim({ drone: DEFAULT_DRONE, arena, rates: DEFAULT_RATES });
+  const sim = new FlightSim({ drone: DEFAULT_DRONE, arena, fc: FC });
   for (let t = chunkMs; t < total + chunkMs; t += chunkMs) sim.advanceTo(Math.min(t, total), inputs);
   return sim.latest;
 }
@@ -60,12 +63,12 @@ describe('flight model', () => {
 
   it('follows the linear rate target', () => {
     const sample = fly([climb, [300, { throttle: HOVER, pitch: -0.5 }]]);
-    expect(sample.rateTarget.x).toBeCloseTo(DEFAULT_RATES.pitch * 0.5);
-    expect(pilotRates(sample.state.omega).pitch).toBeCloseTo(-DEFAULT_RATES.pitch * 0.5, 0);
+    expect(sample.rateTarget.x).toBeCloseTo(PITCH_RATE * 0.5);
+    expect(pilotRates(sample.state.omega).pitch).toBeCloseTo(-PITCH_RATE * 0.5, 0);
   });
 
   it('completes a backflip (pitch back for one turn) and ends level', () => {
-    const turnMs = (360 / DEFAULT_RATES.pitch) * 1000; // lag at start and release cancel out
+    const turnMs = (360 / PITCH_RATE) * 1000; // lag at start and release cancel out
     const s = fly([climb, [turnMs, { throttle: 0.15, pitch: -1 }], [300, { throttle: HOVER }]]).state;
     expect(tiltDeg(s.q)).toBeLessThan(15);
     expect(s.crashed).toBe(false);
