@@ -1,0 +1,39 @@
+import { analyzeAltitudeLoss, withNotableLoss, type LossReport } from '../analysis/altitude-loss';
+import { computeMetrics, type Metrics } from '../analysis/metrics';
+import { collisionRadiusM, type DroneSpec } from '../config/drone';
+import type { Arena } from '../physics/arena';
+import type { FlightSample } from '../sim/sample';
+import type { ManeuverDef } from './types';
+
+export type MainStatus = '未完成' | '完成' | '墜毀';
+export type Flag = '方向錯誤' | '掉高過大' | '不穩定' | '偏軸過大' | '改出逾時' | '放桿過晚';
+
+export interface Evaluation {
+  status: MainStatus;
+  flags: Flag[];
+  passed: boolean; // completed with no flags
+  metrics: Metrics;
+  loss: LossReport;
+}
+
+/** Same samples → same result (spec 評估). Samples run from release to the end of the attempt. */
+export function evaluate(def: ManeuverDef, samples: readonly FlightSample[], completed: boolean, drone: DroneSpec, arena: Arena): Evaluation {
+  const m = computeMetrics(samples, {
+    direction: def.direction, startRateDps: def.startRateDps, doneDeg: def.doneDeg,
+    radius: collisionRadiusM(drone), ceiling: arena.ceiling, recovery: def.recovery,
+  });
+  const th = def.thresholds;
+  const crashed = samples.some((s) => s.state.crashed);
+  const status: MainStatus = crashed ? '墜毀' : completed ? '完成' : '未完成';
+  const flags: Flag[] = [];
+  if (m.reverseRotationDeg > th.wrongWayDeg) flags.push('方向錯誤');
+  if (m.maxLoss > th.maxLossM) flags.push('掉高過大');
+  if (m.wobbleDeg !== null && m.wobbleDeg > th.wobbleDeg) flags.push('不穩定');
+  if (Math.max(m.offAxisDeg.roll, m.offAxisDeg.yaw) > th.offAxisDeg) flags.push('偏軸過大');
+  if (m.rotationDoneT !== null && (m.recoveryTimeMs === null || m.recoveryTimeMs > th.recoveryMs)) flags.push('改出逾時');
+  if (m.releaseAngleDeg !== null && m.releaseAngleDeg > th.releaseLateDeg) flags.push('放桿過晚');
+  const from = m.rotationStartT ?? samples[0]!.t;
+  const to = m.recoveredT ?? samples[samples.length - 1]!.t;
+  const window = samples.filter((s) => s.t >= from && s.t <= to);
+  return { status, flags, passed: status === '完成' && flags.length === 0, metrics: m, loss: withNotableLoss(analyzeAltitudeLoss(window.length > 1 ? window : samples, drone), m.maxLoss) };
+}
