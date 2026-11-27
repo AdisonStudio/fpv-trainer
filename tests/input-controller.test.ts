@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import { InputController } from '../src/app/input-controller';
+import { GamepadInputSource, type GamepadLike } from '../src/input/gamepad-source';
+import { ProfileStore, profileKey } from '../src/input/profile-store';
+import { REST, scrambledRadio, type Sticks } from './fake-radio';
+
+class MemoryStore {
+  data = new Map<string, string>();
+  getItem = (k: string) => this.data.get(k) ?? null;
+  setItem = (k: string, v: string) => void this.data.set(k, v);
+  removeItem = (k: string) => void this.data.delete(k);
+}
+
+/** A browser-like pad list driven by fake-radio stick positions. */
+class Bench {
+  sticks: Sticks = { ...REST };
+  plugged = true;
+  now = 0;
+  readonly store = new MemoryStore();
+
+  pads = (): GamepadLike[] => {
+    if (!this.plugged) return [];
+    const raw = scrambledRadio(this.sticks, this.now);
+    return [{ id: 'test-radio', index: 0, connected: true, timestamp: this.now, axes: raw.axes, buttons: raw.buttons.map((pressed) => ({ pressed })) }];
+  };
+
+  controller(): InputController {
+    return new InputController(new GamepadInputSource(this.pads), new ProfileStore(this.store));
+  }
+
+  run(c: InputController, sticks: Partial<Sticks>, ms: number, pageActive = true) {
+    this.sticks = { ...REST, ...sticks };
+    let snap = c.tick(this.now, pageActive);
+    for (const end = this.now + ms; this.now < end; ) {
+      this.now += 4;
+      snap = c.tick(this.now, pageActive);
+    }
+    return snap;
+  }
+
+  calibrate(c: InputController): void {
+    for (const s of [{ throttle: 1 }, { yaw: 1 }, { yaw: -1 }, { pitch: 1 }, { pitch: -1 }, { roll: 1 }, { roll: -1 }, {}]) this.run(c, s, 60);
+    c.wizardNext();
+    this.run(c, {}, 600);
+    c.wizardNext();
+    for (const s of [{ throttle: 1 }, { yaw: 1 }, { pitch: 1 }, { roll: 1 }]) {
+      this.run(c, s, 500);
+      this.run(c, {}, 40);
+      c.wizardNext();
+    }
+    this.run(c, {}, 40);
+    this.run(c, { arm: true }, 350);
+    this.run(c, {}, 350);
+    c.wizardNext();
+    c.saveCalibration();
+  }
+}
+
+describe('InputController', () => {
+  it('auto-selects a single device and asks for calibration', () => {
+    const bench = new Bench();
+    const snap = bench.run(bench.controller(), {}, 10);
+    expect(snap).toMatchObject({ connection: 'Connected', selected: 'test-radio', frame: null });
+  });
+
+  it('calibrates, becomes Ready, and re-applies the profile after a reload', () => {
+    const bench = new Bench();
+    const first = bench.controller();
+    bench.run(first, {}, 10);
+    first.startCalibration();
+    expect(bench.run(first, {}, 10).connection).toBe('Calibrating');
+    bench.calibrate(first);
+    expect(bench.run(first, { pitch: 1 }, 10)).toMatchObject({ connection: 'Ready', frame: { pitch: 1 } });
+
+    const reloaded = bench.controller();
+    expect(bench.run(reloaded, { roll: -1 }, 10)).toMatchObject({ connection: 'Ready', frame: { roll: -1 } });
+  });
+
+  it('arms, then disarms and pauses when the cable is pulled', () => {
+    const bench = new Bench();
+    const c = bench.controller();
+    bench.run(c, {}, 10);
+    c.startCalibration();
+    bench.calibrate(c);
+    bench.run(c, {}, 20);
+    expect(bench.run(c, { arm: true }, 20).gate.armed).toBe(true);
+    expect(bench.run(c, { arm: true, throttle: 0.5 }, 20).flight?.throttle).toBeCloseTo(0.5);
+    bench.plugged = false;
+    const snap = bench.run(c, { arm: true }, 20);
+    expect(snap).toMatchObject({ connection: 'Disconnected', flight: null, gate: { armed: false, paused: true } });
+    bench.plugged = true;
+    expect(bench.run(c, { arm: true }, 20).gate.armed).toBe(false); // needs a fresh flip
+  });
+
+  it('reports a corrupt profile as an error and keeps the original', () => {
+    const bench = new Bench();
+    bench.store.setItem(profileKey('test-radio'), '{broken');
+    const snap = bench.run(bench.controller(), {}, 10);
+    expect(snap.connection).toBe('Error');
+    expect(snap.error).toMatch(/重新校正/);
+    expect(bench.store.getItem(`${profileKey('test-radio')}.invalid`)).toBe('{broken');
+  });
+
+  it('lets the user flip a channel and persists the edit', () => {
+    const bench = new Bench();
+    const c = bench.controller();
+    bench.run(c, {}, 10);
+    c.startCalibration();
+    bench.calibrate(c);
+    c.editChannel('roll', { inverted: true });
+    expect(bench.run(bench.controller(), { roll: 1 }, 10).frame?.roll).toBe(-1);
+    expect(() => c.editChannel('roll', { index: 0 })).toThrow(/share one axis/);
+  });
+});

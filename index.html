@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPV 動作教練</title>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <strong>FPV 動作教練</strong>
+    <span>招式 <b>自由飛行</b></span>
+    <span>模式 <b>Acro</b></span>
+    <label>場地 <select id="arena-select"><option value="gym">室內體育館</option><option value="grass">空曠草地</option></select></label>
+    <span id="dummy-banner" class="warn" hidden>DUMMY INPUT：假資料，沒有讀取遙控器</span>
+    <span class="spacer"></span>
+    <span id="fps" class="muted" title="畫面更新率（目標 60 fps）"></span>
+    <span id="conn-pill" class="pill">Disconnected</span>
+    <span id="conn-device" class="muted"></span>
+  </header>
+
+  <section class="ext panel">
+    <canvas id="ext-canvas"></canvas>
+    <div class="toolbar top-left">
+      <span id="view-buttons" class="seg"></span>
+      <button id="zoom-in" title="拉近（滾輪）">＋</button><button id="zoom-out" title="拉遠（滾輪）">－</button>
+      <label>機體 <select id="drone-scale"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>×</label>
+      <span id="chase-settings" hidden>
+        <label>距離 <input id="chase-distance" type="number" min="0.5" max="20" step="0.5" value="3"> m</label>
+        <label>高度 <input id="chase-height" type="number" min="-2" max="10" step="0.5" value="1"> m</label>
+      </span>
+    </div>
+    <dl id="ext-readout" class="readout"></dl>
+    <div id="crash-overlay" class="overlay" hidden>
+      <p id="crash-reason"></p>
+      <button id="reset-btn">Reset（R）</button>
+    </div>
+    <button id="reset-corner" class="corner" title="回到起飛點">Reset（R）</button>
+  </section>
+
+  <div class="right">
+    <section class="goggle panel">
+      <canvas id="goggle-canvas"></canvas>
+      <div class="osd">
+        <span id="osd-throttle" class="tl"></span><span id="osd-alt" class="tr"></span>
+        <span id="osd-arm" class="tc"></span><span class="crosshair">+</span>
+        <span id="osd-rot" class="bl"></span><span id="osd-time" class="br"></span>
+      </div>
+      <div class="toolbar bottom">
+        <label>鏡頭角度 <input id="uptilt" type="range" min="0" max="60" step="1"> <output id="uptilt-v"></output>°</label>
+        <label>FOV <input id="fov" type="range" min="70" max="150" step="1"> <output id="fov-v"></output>°</label>
+      </div>
+    </section>
+
+    <section class="sticks panel">
+      <div class="stick-col">
+        <canvas id="stick-left" width="150" height="150"></canvas>
+        <dl><dt>Throttle</dt><dd id="v-throttle"></dd><dt>Yaw</dt><dd id="v-yaw"></dd></dl>
+      </div>
+      <div class="stick-col">
+        <canvas id="stick-right" width="150" height="150"></canvas>
+        <dl><dt>Pitch</dt><dd id="v-pitch"></dd><dt>Roll</dt><dd id="v-roll"></dd></dl>
+      </div>
+      <div id="v-arm" class="arm-state">DISARMED</div>
+    </section>
+
+    <section class="causal panel">
+      <h2>因果：搖桿 → 角速度 → 姿態 → 推力</h2>
+      <table id="causal"></table>
+    </section>
+  </div>
+
+  <section class="phase panel"><h2>階段指示</h2><p class="muted">自由飛行：起飛、前進、轉向、降落。Backflip 四階段指示在 Phase 4 加入。</p></section>
+  <section class="timeline panel"><h2>時間軸</h2><p class="muted">pitch、throttle、旋轉角、高度曲線與回放在 Phase 3 加入。</p></section>
+  <section class="metrics panel"><h2>指標</h2><span class="muted">Phase 3–4</span></section>
+
+  <section class="controller panel" id="controller"></section>
+</div>
+
+<dialog id="wizard"></dialog>
+<div id="fatal" class="fatal" hidden></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
