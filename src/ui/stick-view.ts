@@ -1,4 +1,6 @@
+import { t } from '../i18n/i18n';
 import type { ControlFrame } from '../input/types';
+import type { SticksBy } from '../app/display';
 import { byId, setText } from './dom';
 import { percent, stickPoints, type StickPoint } from './stick-model';
 
@@ -50,16 +52,24 @@ function drawStick(canvas: HTMLCanvasElement, trail: TrailPoint[], now: number, 
 }
 
 /** Mode 2 virtual sticks with the last second of movement; the demo's sticks as an orange ring. */
-export function createStickView(): (frame: ControlFrame | null, armed: boolean, now: number, demo: ControlFrame | null) => void {
+/**
+ * `by`: who flew `frame`. A correct demo shows no overlay (it would sit on the same spot); a mistake
+ * demo shows the correct sticks as the overlay. The legend names both.
+ */
+export function createStickView(): (frame: ControlFrame | null, armed: boolean, now: number, demo: ControlFrame | null, by: SticksBy) => void {
   const canvases = { left: byId<HTMLCanvasElement>('stick-left'), right: byId<HTMLCanvasElement>('stick-right') };
   const trails: Record<'left' | 'right', TrailPoint[]> = { left: [], right: [] };
   const readout = {
     throttle: byId('v-throttle'), yaw: byId('v-yaw'), pitch: byId('v-pitch'), roll: byId('v-roll'),
   };
   const arm = byId('v-arm');
+  const legend = { main: byId('legend-main'), overlay: byId('legend-overlay'), overlayWrap: byId('legend-overlay-wrap') };
 
-  return (frame, armed, now, demo) => {
-    const demoPoints = demo ? stickPoints(demo) : null;
+  return (frame, armed, now, demo, by) => {
+    const demoPoints = demo && by !== 'demo' ? stickPoints(demo) : null;
+    setText(legend.main, t(by === 'pilot' ? 'sticks.you' : by === 'demo' ? 'sticks.demoLegend' : 'sticks.mistake'));
+    setText(legend.overlay, t(by === 'mistake' ? 'sticks.correct' : 'sticks.demoLegend'));
+    legend.overlayWrap.hidden = by === 'demo';
     if (frame) {
       const points = stickPoints(frame);
       for (const side of ['left', 'right'] as const) {

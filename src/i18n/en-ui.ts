@@ -260,4 +260,6 @@ export const EN_UI: UiTable = {
   'mistake.correct': "Correct move",
   'phase.mistakeDemo': "Mistake demo: {name}. Orange dots = the correct sticks; the pale path and craft = the correct move. R replays",
   'tl.speedFixed': "Practice and free flight always run in real time; replays can change speed",
+  'sticks.mistake': "Mistake",
+  'sticks.correct': "Correct",
 };

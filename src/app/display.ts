@@ -27,8 +27,13 @@ export interface Frame {
   demo: ControlFrame | null; // the correct demo's sticks at this moment
   reference: readonly FlightSample[] | null; // a mistake demo: the correct demo's path so far
   mistake: MistakeDef | null;
+  /** Who flew the sticks shown: the pilot, the demo, or a mistake demo (then `demo` is the correct one). */
+  sticksBy: SticksBy;
   label: string;
 }
+
+export type SticksBy = 'pilot' | 'demo' | 'mistake';
+const sticksBy = (demoMode: boolean, mistake: MistakeDef | null): SticksBy => (mistake ? 'mistake' : demoMode ? 'demo' : 'pilot');
 
 const PHASES: readonly string[] = ['prep', 'entry', 'rotate', 'recover'];
 
@@ -111,6 +116,7 @@ export class Display {
         sample, replaying: false, samples: all, upTo: all, cursorT: sample.t, ended: false, ghosts: g(all), loss: null,
         tracker: session.trackerView, attempt: session.result, rotation0: all[0]?.rotation.pitch ?? sample.rotation.pitch,
         demo: session.demoFrame(sample.t), reference: session.reference(sample.t), mistake: session.mistake, label: t('disp.live'),
+        sticksBy: sticksBy(!!maneuver && session.config.mode === 'demo', session.mistake),
       };
     }
     const rec = this.player.recording;
@@ -125,7 +131,7 @@ export class Display {
     return {
       sample, replaying: true, samples: rec.samples, upTo: rec.samples.slice(0, indexAt(rec.samples, sample.t) + 1),
       cursorT: sample.t, ended: true, ghosts: this.ghostCache.ghosts.filter((x) => x.sample.t <= sample.t || !this.player!.playing),
-      loss: a?.loss ?? null, tracker: replayTracker(sample), attempt: a, rotation0: rec.samples[0]!.rotation.pitch, demo, reference, mistake,
+      loss: a?.loss ?? null, tracker: replayTracker(sample), attempt: a, rotation0: rec.samples[0]!.rotation.pitch, demo, reference, mistake, sticksBy: sticksBy(a?.mode === 'demo', mistake),
       label: a ? t('disp.replay', { label: a.label }) : t('disp.replayCurrent'),
     };
   }

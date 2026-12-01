@@ -155,14 +155,14 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       const arena = f.replaying && f.attempt ? f.attempt.arena : session.config.arena; // replay shows where it was flown
       if (arena.id !== sceneArena) scene.setArena((sceneArena = arena.id));
       // Replay and demo show the arm state they flew with; live shows the gate (a paused sample can be stale).
-      const shownArmed = f.replaying || (maneuver && session.config.mode === 'demo') ? f.sample.input.arm : live.armed;
+      const flown = f.replaying || f.sticksBy !== 'pilot'; // replay and demo show the inputs they flew with, not the idle pilot's
+      const shownArmed = flown ? f.sample.input.arm : live.armed;
       connection(snap.connection, snap.selected);
       setText(source, keys ? `${t('app.inputKeys')}${keys.gate.message ? ` | ${keys.gate.message}` : ''}` : t(canUseKeys ? 'app.inputLost' : 'app.inputRadio'));
       keyHelp(canUseKeys);
       controller(snap, now);
       wizard(snap);
-      const shownSticks = f.replaying ? f.sample.input : live.frame;
-      sticks(shownSticks, shownArmed, now, toggles.demo.checked ? f.demo : null);
+      sticks(flown ? f.sample.input : live.frame, shownArmed, now, toggles.demo.checked ? f.demo : null, f.sticksBy);
       panels(f.sample, shownArmed, f.rotation0, arena, view.goggle);
       ruler(f.upTo, f.sample, arena, collisionRadiusM(DEFAULT_DRONE));
       phasePanel({

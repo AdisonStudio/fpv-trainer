@@ -259,4 +259,6 @@ export const ZH_UI = {
   'mistake.correct': "正確動作",
   'phase.mistakeDemo': "錯誤示範：{name}。橘點＝正確的搖桿，淡色軌跡與機體＝正確動作；按 R 重播",
   'tl.speedFixed': "自由練習與自由飛行固定為真實速度；回放時可調速",
+  'sticks.mistake': "錯誤示範",
+  'sticks.correct': "正確",
 } as const;

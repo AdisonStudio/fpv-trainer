@@ -260,4 +260,6 @@ export const JA_UI: UiTable = {
   'mistake.correct': "正しい動作",
   'phase.mistakeDemo': "失敗例：{name}。オレンジの点＝正しいスティック、淡い軌跡と機体＝正しい動作。R で再生",
   'tl.speedFixed': "通し練習と自由飛行は常に実時間。再生時は速度を変更可",
+  'sticks.mistake': "失敗例",
+  'sticks.correct': "正しい操作",
 };
