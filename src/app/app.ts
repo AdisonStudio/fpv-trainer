@@ -11,6 +11,7 @@ import { toast } from '../ui/toast';
 import { createFlightPanels } from '../ui/flight-panels';
 import { createHistoryPanel } from '../ui/history-panel';
 import { createKeyHelp } from '../ui/key-help';
+import { createLayoutControl } from '../ui/layout';
 import { createMetricsBar } from '../ui/metrics-bar';
 import { createPhasePanel, type PhaseOptions } from '../ui/phase-panel';
 import { createSettingsPanel } from '../ui/settings-panel';
@@ -105,6 +106,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
   const fps = createFpsCounter();
   const flightMode = createFlightModeControl();
+  createLayoutControl(storage);
   const pause = createPauseKey(display);
   const sound = createSoundDriver(storage, notice);
   const radius = collisionRadiusM(DEFAULT_DRONE);

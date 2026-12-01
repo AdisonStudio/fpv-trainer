@@ -10,6 +10,7 @@ export const KEY_HELP: readonly [keys: string, action: string][] = [
   ['P', '暫停／繼續（回放時為播放／暫停）'],
   ['C', '切換外部視角'],
   ['M', '飛控模式 Acro／Angle／Horizon'],
+  ['L', '切換版面（Goggle 主視角）'],
   ['1–3', '示範／分段／自由練習'],
 ];
 
