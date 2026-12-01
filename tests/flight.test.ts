@@ -35,6 +35,7 @@ function fly(segments: Seg[], arena = ARENAS.grass, chunkMs = 1000 / 60) {
 }
 
 const climb: Seg = [600, { throttle: 0.45 }];
+const START = ARENAS.grass.start; // positions below are measured from the takeoff pad
 
 describe('flight model', () => {
   it('stays on the pad when disarmed or below hover throttle', () => {
@@ -51,12 +52,12 @@ describe('flight model', () => {
 
   it('moves forward (−Z) after pitching forward', () => {
     const s = fly([climb, [100, { throttle: 0.45, pitch: 0.5 }], [1500, { throttle: 0.45 }]]).state;
-    expect(s.pos.z).toBeLessThan(-3);
-    expect(Math.abs(s.pos.x)).toBeLessThan(0.1);
+    expect(s.pos.z - START.z).toBeLessThan(-3);
+    expect(Math.abs(s.pos.x - START.x)).toBeLessThan(0.1);
   });
 
   it('drifts right after rolling right, and yaw right turns the nose right', () => {
-    expect(fly([climb, [100, { throttle: 0.45, roll: 0.5 }], [1500, { throttle: 0.45 }]]).state.pos.x).toBeGreaterThan(3);
+    expect(fly([climb, [100, { throttle: 0.45, roll: 0.5 }], [1500, { throttle: 0.45 }]]).state.pos.x - START.x).toBeGreaterThan(3);
     const s = fly([climb, [250, { throttle: HOVER, yaw: 0.9 }]]).state;
     expect(rotate(s.q, vec3(0, 0, -1)).x).toBeGreaterThan(0.5);
   });

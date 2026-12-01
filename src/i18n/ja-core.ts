@@ -53,6 +53,9 @@ export const JA_CORE: CoreTable = {
   'crash.boundary': '境界',
   'crash.stands': '観客席',
   'crash.ceiling': '天井',
+  'crash.tree': "木",
+  'crash.balloon': "熱気球",
+  'crash.drum': "ドラム",
   'crash.ground': '地面に衝突（{speed} m/s）',
   'crash.landTilt': '着地時の傾き {tilt}°',
 

@@ -1,4 +1,5 @@
 import type { Vec3 } from '../math/vec3';
+import { DOME_OBSTACLES, GRASS_OBSTACLES, GRASS_START, type Obstacle } from './obstacles';
 
 export type ArenaId = 'gym' | 'dome' | 'grass';
 
@@ -22,6 +23,7 @@ export interface Arena {
   ceiling: number | null; // m above floor, highest point; null = open sky
   start: Vec3; // takeoff point on the floor (y = 0)
   dome?: DomeShape;
+  obstacles: readonly Obstacle[]; // trees, balloons, drums (collide like walls)
 }
 
 /** Generic dome stadium (no real venue). 156 m flyable circle, roof 65 m high at the centre. [GUESS] */
@@ -30,11 +32,11 @@ export const DOME: DomeShape = { flyRadius: 78, outerRadius: 100, roofHeight: 65
 export const ARENAS: Record<ArenaId, Arena> = {
   // 100 × 50 m floor, 15 m clear height [GUESS]. Seating (3.5 m deep) lines both long walls,
   // so the flyable width is 43 m. Start 20 m from one end, facing the door wall (−Z).
-  gym: { id: 'gym', name: 'Indoor gym', halfX: 21.5, halfZ: 50, ceiling: 15, start: { x: 0, y: 0, z: 30 } },
+  gym: { id: 'gym', name: 'Indoor gym', halfX: 21.5, halfZ: 50, ceiling: 15, start: { x: 0, y: 0, z: 30 }, obstacles: [] },
   // Start 20 m behind the centre, facing the big screen at the −Z end.
-  dome: { id: 'dome', name: 'Dome stadium', halfX: DOME.flyRadius, halfZ: DOME.flyRadius, ceiling: DOME.roofHeight, start: { x: 0, y: 0, z: 20 }, dome: DOME },
-  // 200 × 200 m flyable [GUESS], takeoff pad at the origin.
-  grass: { id: 'grass', name: 'Open field', halfX: 100, halfZ: 100, ceiling: null, start: { x: 0, y: 0, z: 0 } },
+  dome: { id: 'dome', name: 'Dome stadium', halfX: DOME.flyRadius, halfZ: DOME.flyRadius, ceiling: DOME.roofHeight, start: { x: 0, y: 0, z: 20 }, dome: DOME, obstacles: DOME_OBSTACLES },
+  // 200 × 200 m flyable [GUESS]; a cross of coloured trees in the middle, pad 45 m behind it.
+  grass: { id: 'grass', name: 'Open field', halfX: 100, halfZ: 100, ceiling: null, start: GRASS_START, obstacles: GRASS_OBSTACLES },
 };
 
 /** Roof height of a dome at distance r from the centre (spherical cap through both heights). */

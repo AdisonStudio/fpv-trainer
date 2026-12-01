@@ -1,5 +1,6 @@
 import { t } from '../i18n/i18n';
-import { length } from '../math/vec3';
+import { add, dot, length, scale } from '../math/vec3';
+import { contact } from './obstacle-collision';
 import { tiltDeg, yawOnly } from '../math/quat';
 import { ceilingAt, type Arena } from './arena';
 import type { DroneState } from './state';
@@ -41,6 +42,14 @@ export function resolveCollisions(s: DroneState, arena: Arena, radius: number): 
   } else {
     wall('x', arena.halfX, t(arena.ceiling === null ? 'crash.boundary' : 'crash.sideWall'));
     wall('z', arena.halfZ, t(arena.ceiling === null ? 'crash.boundary' : 'crash.endWall'));
+  }
+  for (const o of arena.obstacles) {
+    const c = contact(pos, radius, o);
+    if (!c) continue;
+    const into = -dot(vel, c.normal); // speed toward the surface
+    pos = c.pos;
+    if (into > CRASH_SPEED) hit.push(t('crash.hit', { what: t(`crash.${o.name}` as const), speed: into.toFixed(1) }));
+    if (into > 0) vel = add(vel, scale(c.normal, into)); // slide along it
   }
   const roof = ceilingAt(arena, pos.x, pos.z);
   if (roof !== null && pos.y > roof - radius) {

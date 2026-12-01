@@ -53,6 +53,9 @@ export const EN_CORE: CoreTable = {
   'crash.boundary': 'boundary',
   'crash.stands': 'stands',
   'crash.ceiling': 'ceiling',
+  'crash.tree': "a tree",
+  'crash.balloon': "a balloon",
+  'crash.drum': "a drum",
   'crash.ground': 'Hit the ground ({speed} m/s)',
   'crash.landTilt': 'Landed at {tilt}° tilt',
 

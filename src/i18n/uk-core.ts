@@ -53,6 +53,9 @@ export const UK_CORE: CoreTable = {
   'crash.boundary': 'межу',
   'crash.stands': 'трибуну',
   'crash.ceiling': 'стелю',
+  'crash.tree': "дерево",
+  'crash.balloon': "повітряну кулю",
+  'crash.drum': "барабан",
   'crash.ground': 'Удар об землю ({speed} m/s)',
   'crash.landTilt': 'Нахил при посадці {tilt}°',
 
