@@ -211,4 +211,11 @@ export const EN_UI: UiTable = {
   'wiz.travel': 'Travel {v}',
   'wiz.inverted': ' inverted',
   'wiz.confirmNote': '  (values above are calibrated: right and up should be positive)',
+
+  'about.title': "About & disclaimer",
+  'about.disclaimer': "This is a tool for understanding and practising FPV tricks, not a flight simulator. The physics is simplified and most parameters are estimates; altitude margins, feel and scores here do not represent a real craft and must not be used to judge real-flight safety. Follow local regulations when flying.",
+  'about.data': "All settings and calibration stay in your browser and are never uploaded; flight records live in memory only and are cleared on reload.",
+  'about.license': "© 2026 Adison Wu, MIT License.",
+  'about.licenses': "Full licence texts (incl. three.js)",
+  'about.close': "Close",
 };

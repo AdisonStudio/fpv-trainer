@@ -210,4 +210,11 @@ export const ZH_UI = {
   'wiz.travel': '行程 {v}',
   'wiz.inverted': ' 反向',
   'wiz.confirmNote': '　（上方為校正後讀數：推右、推上應為正值）',
+
+  'about.title': "關於與聲明",
+  'about.disclaimer': "這是 FPV 動作的理解與練習工具，不是飛行模擬器。物理是簡化模型，多數參數是估計值；模擬中的高度餘裕、手感與評估都不代表實機，不能作為實飛安全的依據。實飛請遵守當地法規。",
+  'about.data': "所有設定與校正只存在你的瀏覽器，不會上傳；飛行紀錄只在記憶體中，重新整理就會清空。",
+  'about.license': "© 2026 Adison Wu，MIT 授權。",
+  'about.licenses': "授權全文（含 three.js）",
+  'about.close': "關閉",
 } as const;

@@ -5,6 +5,7 @@ import { GamepadInputSource } from './input/gamepad-source';
 import { ProfileStore } from './input/profile-store';
 import { ScriptedInputSource } from './input/scripted-source';
 import { applyStatic, detectLang, setLang, t } from './i18n/i18n';
+import { createAbout } from './ui/about';
 import { byId } from './ui/dom';
 import { LANG_KEY } from './ui/lang-control';
 import './style.css';
@@ -18,6 +19,7 @@ try {
 }
 setLang(detectLang(saved, new URLSearchParams(location.search).get('lang'), navigator.languages));
 applyStatic(document);
+createAbout();
 
 // ?input=dummy / dummy-flight run scripted fake sticks (no hardware) for layout checks only.
 const mode = new URLSearchParams(location.search).get('input');
