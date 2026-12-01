@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { DEFAULT_DRONE } from '../config/drone';
 import { rotate } from '../math/quat';
-import { dot, vec3 } from '../math/vec3';
+import { dot, vec3, type Vec3 } from '../math/vec3';
 import { HEADING_COLOR } from './heading-ticks';
 import type { FlightSample } from '../sim/sample';
 import { DRONE_LAYER } from './drone-mesh';
@@ -10,7 +10,8 @@ import { TubeTrail } from './tube-trail';
 
 export { PHASE_COLOR } from './trail-color';
 
-const PIPE_RADIUS_M = 0.035; // × drone display scale
+const PIPE_RADIUS_M = 0.0175; // × drone display scale: thin, so it does not crowd a flip
+const NOSE_RADIUS_M = 0.035; // the yellow nose arc stands out at the old, wider radius
 const NOSE_QUARTER = Math.SQRT1_2; // within ±45° of the nose = the front quarter of the pipe
 const NOSE = new THREE.Color(HEADING_COLOR);
 const MARKER_RADIUS_M = 0.12;
@@ -25,11 +26,11 @@ function marker(color: string): THREE.Mesh {
 
 /**
  * Centre of the flight path as a shaded pipe (coloured by the chosen variable) plus start/end discs.
- * The quarter of the pipe facing the craft's nose is yellow, so the heading shows without arrows.
+ * The quarter facing the craft's nose is a wider yellow arc, so the heading shows without arrows.
  */
 export class TrailView {
   readonly group = new THREE.Group();
-  private readonly pipe = new TubeTrail(16, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  private readonly pipe = new TubeTrail(24, new THREE.MeshLambertMaterial({ vertexColors: true }));
   private readonly start = marker('#66bb6a');
   private readonly end = marker('#ef5350');
   private first: FlightSample | null = null;
@@ -43,12 +44,10 @@ export class TrailView {
   update(samples: readonly FlightSample[], ended: boolean, scale: number, colorBy: TrailColorBy): void {
     if (samples[0] !== this.first) this.generation++; // a different recording: rebuild
     this.first = samples[0] ?? null;
-    this.pipe.update(samples.length, (i) => samples[i]!.state.pos, PIPE_RADIUS_M * scale, `${this.generation}:${colorBy}:${scale}`,
-      (i, dir, out) => {
-        const s = samples[i]!;
-        if (dot(dir, rotate(s.state.q, vec3(0, 0, -1))) > NOSE_QUARTER) out.copy(NOSE);
-        else trailColor(s, colorBy, DEFAULT_DRONE, out);
-      });
+    const front = (i: number, dir: Vec3) => dot(dir, rotate(samples[i]!.state.q, vec3(0, 0, -1))) > NOSE_QUARTER;
+    this.pipe.update(samples.length, (i) => samples[i]!.state.pos, (i, dir) => (front(i, dir) ? NOSE_RADIUS_M : PIPE_RADIUS_M) * scale,
+      `${this.generation}:${colorBy}:${scale}`,
+      (i, dir, out) => (front(i, dir) ? out.copy(NOSE) : trailColor(samples[i]!, colorBy, DEFAULT_DRONE, out)));
     const a = samples[0];
     const b = samples[samples.length - 1];
     this.start.visible = !!a;

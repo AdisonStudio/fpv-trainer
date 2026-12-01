@@ -34,10 +34,11 @@ export class TubeTrail {
 
   /**
    * `n` points from `point(i)`; `key` changes (new recording, colour or size) rebuild from scratch.
+   * `radius` may depend on the vertex direction (e.g. a wider arc on one side).
    * `color(i, dir, out)` fills a per-vertex colour (dir = outward direction of that vertex) when the
    * material uses vertex colours.
    */
-  update(n: number, point: (i: number) => Vec3, radius: number, key: string, color?: (i: number, dir: Vec3, out: THREE.Color) => void): void {
+  update(n: number, point: (i: number) => Vec3, radius: number | ((i: number, dir: Vec3) => number), key: string, color?: (i: number, dir: Vec3, out: THREE.Color) => void): void {
     n = Math.min(n, this.maxPoints);
     if (key !== this.key || n < this.count) {
       this.count = 0;
@@ -53,8 +54,9 @@ export class TubeTrail {
         const a = (k / this.sides) * Math.PI * 2;
         const dir = add(scale(ring.n, Math.cos(a)), scale(ring.b, Math.sin(a)));
         color?.(i, dir, c);
+        const r = typeof radius === 'number' ? radius : radius(i, dir);
         const o = (i * this.sides + k) * 3;
-        this.positions.set([p.x + dir.x * radius, p.y + dir.y * radius, p.z + dir.z * radius], o);
+        this.positions.set([p.x + dir.x * r, p.y + dir.y * r, p.z + dir.z * r], o);
         this.normals.set([dir.x, dir.y, dir.z], o);
         this.colors.set([c.r, c.g, c.b], o);
         if (i > 0) {
