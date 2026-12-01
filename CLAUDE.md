@@ -20,4 +20,5 @@
 - 測行為，不測實作。完成前執行 `npm test` 與 `npm run build`。
 - 取捨順序：可測試性 → 可讀性 → 簡單 → 可還原。
 - 不可靜默吞掉例外。
+- 介面文字一律用 `t('key')`：先加到 `src/i18n/zh-core.ts` 或 `zh-ui.ts`，再補 `en`／`ja`／`uk` 同一個 key（漏翻譯會編譯失敗）。FPV 慣用詞（Acro、Throttle、Yaw、FOV 等）可保留英文。狀態與旗標用英文 id，顯示時才翻譯。
 - 不複製 GPL、非商用或無授權專案的程式碼。

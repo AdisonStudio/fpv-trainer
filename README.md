@@ -18,6 +18,7 @@ npm run build
 | `?view=side` / `three-quarter` / `chase` / `top-side` / `los` | 起始外部視角 |
 | `?maneuver=backflip&mode=demo` / `segment` / `practice` | 直接進入 Backflip 示範／分段跟做／自由練習 |
 | `?flight=angle` / `horizon` / `acro` | 起始飛控模式 |
+| `?lang=zh-TW` / `en` / `ja` / `uk` | 介面語言（也會記住上次的選擇；未指定時依瀏覽器語言，其他語言用英文） |
 | `?layout=goggle` / `external` | 版面：Goggle 主視角／外部主視角（也會記住上次的選擇） |
 | `?input=dummy` | 假搖桿逐軸擺動（DUMMY，不讀硬體），只看版面 |
 | `?input=dummy-flight` | 假搖桿腳本：arm → 起飛 → 懸停 → 一次 backflip（DUMMY） |
@@ -64,6 +65,7 @@ npm run build
 | 指標、評估旗標、掉高原因分解、歷史清單（最多 20 筆，可選取回放） | Phase 4，已做 |
 | 飛控模式 Acro／Angle／Horizon（標題列選單或 M 鍵；OSD 顯示目前模式；模式記在每筆輸入，replay 一致） | Phase 5 項目，提前做 |
 | 巨蛋場地：可飛直徑 156 m 圓形、圓頂中央 65 m；看台、草皮、大螢幕地標；碰撞、淨空、指標依所在位置的屋頂高度計算 | 額外，已做 |
+| 介面語言：繁體中文、English、日本語、Українська（標題列「語言」；切換會重新載入，有紀錄時先確認）；FPV 慣用詞（Acro、Throttle、Yaw、FOV…）保留英文 | 額外，已做 |
 | 版面切換：Goggle 主視角（置中、維持 4:3）／外部主視角；切換不中斷飛行 | 額外，已做 |
 | 鍵盤備援操作 | 額外，已做 |
 | 音效（Web Audio 即時合成，無音檔）：馬達聲（音高 ∝ √推力）、風切聲、arm／disarm、放開機體、每 90°、階段切換、完成／失敗／撞擊；可靜音與調音量；replay 時同步 | 額外，已做 |
@@ -127,4 +129,5 @@ Phase 1、2 的實機項目（Pocket 讀取、更新頻率、60 fps）仍未驗�
 - `src/analysis/` 指標、掉高分解、ghost；`src/maneuvers/` 招式資料、狀態機、評估、示範產生器
 - `src/record/` 紀錄與播放；`src/app/` session（模擬＋招式＋紀錄）、live／replay 顯示、主迴圈
 - `src/render/` Three.js 場景、相機、軌跡、ghost、推力箭頭；`src/ui/` 面板
+- `src/i18n/` 介面文字：`zh-*.ts` 為原文，`en`／`ja`／`uk` 必須翻譯每個 key（漏翻譯會編譯失敗）
 - `tests/` 行為測試；`docs/spec.md` 規格；`tools/usb-test.html` Pocket USB 測試頁
