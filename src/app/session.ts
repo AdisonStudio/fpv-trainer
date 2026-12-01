@@ -71,6 +71,8 @@ export class Session {
   /** Throttle stick that releases a held craft (hover, or the demo's throttle at a segment start). */
   get releaseAt(): number { return this.releaseThrottle; }
   get drill(): DrillRun | null { return this.drillRun; }
+  /** A demo whose attempt is over: nothing more to show, so the simulation stops until a reset (R). */
+  get demoOver(): boolean { return this.finished && this.cfg.mode === 'demo' && (this.cfg.maneuver !== null || this.drillRun !== null); }
   /** The mistake being demonstrated (demo mode only). */
   get mistake(): MistakeDef | null {
     if (this.drillRun) return this.cfg.mode === 'demo' ? drillMistake(this.drillRun.def.id, this.cfg.mistake) : null;

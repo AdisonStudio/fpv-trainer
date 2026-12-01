@@ -147,7 +147,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       const live = { frame: keys?.frame ?? snap.frame, flight: flight && { ...flight, mode }, armed: gate.armed };
       // Every 4 ms poll lands in the simulation at its own time (scaled if this frame was clamped).
       const polled = input.takeFlightFrames().map((p) => ({ ...p.frame, mode, t: Math.max(0, Math.min(dt, ((p.now - frameStart) * dt) / gap)) }));
-      const advancing = !gate.paused && !snap.wizard && !display.replaying && !pause.paused;
+      const advancing = !gate.paused && !snap.wizard && !display.replaying && !pause.paused && !session.demoOver; // a finished demo stops (time, motor sound)
       if (advancing) session.advance(dt, live.flight, live.armed, keys ? [] : polled);
       display.tick(dt);
       const maneuver = session.config.maneuver;

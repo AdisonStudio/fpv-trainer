@@ -70,6 +70,7 @@ describe('modes', () => {
     s.reset();
     expect(s.result).toBeNull(); // …until reset (spec: reset clears the metrics)
     expect(s.log.last).toBe(a); // history keeps it
+
     const slow = new Session({ ...base, mode: 'demo', speed: 0.25 });
     run(slow, 1000, {}, false);
     expect(Math.abs(slow.latest.t - 250)).toBeLessThanOrEqual(2); // no drift from frame/step rounding
@@ -141,6 +142,17 @@ describe('Level 1 drills in the session', () => {
     expect(a?.drillResult?.done).toBe(true);
     expect(a?.drillResult?.checks.find((c) => c.id === 'drift')?.ok).toBe(true); // hands off at hover: stays put
     expect(a?.label).toMatch(/懸停定點/);
+  });
+});
+
+describe('a finished demo', () => {
+  it('stops: no more simulation time after its attempt is logged, until a reset', () => {
+    const s = new Session({ ...base, mode: 'demo' });
+    for (let i = 0; i < 400 && !s.demoOver; i++) s.advance(1000 / 60, { ...NEUTRAL }, false);
+    expect(s.demoOver).toBe(true);
+    expect(s.log.all.length).toBe(1);
+    s.reset();
+    expect(s.demoOver).toBe(false);
   });
 });
 
