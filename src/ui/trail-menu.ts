@@ -6,14 +6,14 @@ import { byId, h } from './dom';
 
 export interface TrailOptions {
   showTrail: boolean;
-  trailStyle: 'line' | 'ribbon' | 'ribbon-nose';
+  trailStyle: 'line' | 'ribbon';
   colorBy: TrailColorBy;
   thrustTicks: boolean;
   strobe: boolean;
 }
 
 const KEY = 'fpv-trainer.trail';
-const DEFAULTS: TrailOptions = { showTrail: true, trailStyle: 'ribbon-nose', colorBy: 'phase', thrustTicks: false, strobe: false };
+const DEFAULTS: TrailOptions = { showTrail: true, trailStyle: 'ribbon', colorBy: 'phase', thrustTicks: false, strobe: false };
 const HINT: Record<TrailColorBy, 'trail.belly' | 'trail.rampHint' | 'trail.thrustHint'> = { phase: 'trail.belly', speed: 'trail.rampHint', throttle: 'trail.rampHint', thrust: 'trail.thrustHint' };
 
 /** "Trail ▾" menu in the external toolbar. Features switched off in config/features.ts show no control. */
@@ -24,6 +24,7 @@ export function createTrailMenu(storage: KeyValueStore | null, onClear: () => vo
   } catch (e) {
     console.warn('Saved trail options unreadable; using defaults.', e);
   }
+  if (o.trailStyle !== 'line') o.trailStyle = 'ribbon'; // older saved styles (e.g. the nose-axis ribbon) map to the flat one
   const save = () => storage?.setItem(KEY, JSON.stringify(o));
   const menu = byId<HTMLDetailsElement>('trail-menu');
   const check = (key: 'showTrail' | 'thrustTicks' | 'strobe', label: string) => {
@@ -40,12 +41,16 @@ export function createTrailMenu(storage: KeyValueStore | null, onClear: () => vo
   };
   const hint = h('p', { class: 'muted' });
   const items: HTMLElement[] = [check('showTrail', t('trail.show')), h('button', { onclick: onClear, title: t('ext.clearTitle') }, t('ext.clear'))];
-  if (FEATURES.ribbonTrail) items.push(h('label', {}, `${t('trail.style')} `, select('trailStyle', ['line', 'ribbon-nose', 'ribbon'] as const, (v) => t(`trail.${v}` as const))));
-  if (FEATURES.trailColorBy) items.push(h('label', {}, `${t('trail.colorBy')} `, select('colorBy', TRAIL_COLOR_BY, (v) => t(`trail.color.${v}` as const))));
+  if (FEATURES.ribbonTrail) items.push(h('label', {}, `${t('trail.style')} `, select('trailStyle', ['line', 'ribbon'] as const, (v) => t(`trail.${v}` as const))));
+  const colorSel = select('colorBy', TRAIL_COLOR_BY, (v) => t(`trail.color.${v}` as const));
+  if (FEATURES.trailColorBy) items.push(h('label', {}, `${t('trail.colorBy')} `, colorSel));
   if (FEATURES.thrustTicks) items.push(check('thrustTicks', t('trail.ticks')));
   if (FEATURES.strobeGhosts) items.push(check('strobe', t('trail.strobe')));
   const sync = () => {
-    const key = o.colorBy === 'phase' && o.trailStyle === 'line' ? null : HINT[o.colorBy]; // the belly note matters for both ribbons
+    // The ribbon has fixed colours (legend shown); "colour by" only applies to the line.
+    const ribbon = FEATURES.ribbonTrail && o.trailStyle === 'ribbon';
+    colorSel.disabled = ribbon;
+    const key = ribbon ? 'trail.belly' : o.colorBy === 'phase' ? null : HINT[o.colorBy];
     hint.textContent = key ? t(key) : '';
     hint.hidden = !key;
   };

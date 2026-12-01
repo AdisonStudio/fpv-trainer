@@ -3,7 +3,7 @@
  * not drawn. No other code needs to change.
  */
 export const FEATURES = {
-  /** A. Trail as a ribbon whose width is the craft's left–right axis (twists with attitude; purple back = belly up). */
+  /** A. Flat ribbon trail in the craft's plane: cyan top, purple belly, red left edge, green right edge. */
   ribbonTrail: true,
   /** B. Hover the trail to see the state at that point; click to jump there (replay). */
   trailInspect: true,

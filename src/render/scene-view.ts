@@ -29,7 +29,7 @@ export interface Overlays {
   ended: boolean; // show the end marker
   ghosts: readonly Ghost[];
   showTrail: boolean;
-  trailStyle: 'line' | 'ribbon' | 'ribbon-nose';
+  trailStyle: 'line' | 'ribbon';
   colorBy: TrailColorBy;
   thrustTicks: boolean;
   strobe: boolean;
@@ -114,11 +114,11 @@ export class SceneView {
     const heading = this.heading.update(q);
     const along = new THREE.Vector3(-Math.sin(heading), 0, -Math.cos(heading));
     this.trail.group.visible = o.showTrail;
-    const ribbon = o.trailStyle !== 'line';
+    const ribbon = o.trailStyle === 'ribbon';
     this.ribbon.group.visible = o.showTrail && ribbon;
     if (o.showTrail) {
       this.trail.update(o.trail, o.ended, this.droneScale, o.colorBy, !ribbon); // start/end markers stay with the ribbon
-      if (ribbon) this.ribbon.update(o.trail, this.droneScale, o.colorBy, o.trailStyle === 'ribbon' ? 'x' : 'z');
+      if (ribbon) this.ribbon.update(o.trail, this.droneScale);
     }
     this.ticks.update(o.trail, o.showTrail && o.thrustTicks, this.droneScale);
     this.strobe.update(o.trail, o.showTrail && o.strobe, this.droneScale);
