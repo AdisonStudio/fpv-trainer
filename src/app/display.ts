@@ -50,6 +50,11 @@ export class Display {
   /** `speed`: replay speed, kept across replays; `onSpeed` remembers a change. */
   constructor(private speed = 1, private readonly onSpeed: (s: number) => void = () => {}) {}
 
+  /** The chosen replay speed (shown even while live). */
+  get replaySpeed(): number {
+    return this.speed;
+  }
+
   setSpeed(s: number): void {
     this.speed = s;
     if (this.player) this.player.speed = s;

@@ -5,6 +5,10 @@ import { isTyping } from './view-controls';
 
 export interface PauseControl {
   readonly paused: boolean;
+  /** Play/pause: the replay if one is shown, else the live session (P key, ▶ button). */
+  toggle(): void;
+  /** Pause (true) or resume the replay if one is shown, else the live session. */
+  set(on: boolean): void;
   /** Apply the radio's pause / reset controls (call once per frame). */
   radio(snap: InputSnapshot): void;
 }
@@ -32,6 +36,8 @@ export function createPauseControl(display: Display, reset: () => void): PauseCo
     get paused() {
       return paused;
     },
+    toggle,
+    set,
     radio(snap) {
       const usable = snap.connection === 'Ready' && !snap.wizard; // never while calibrating
       const cmd = controls.update(usable ? snap.raw : null, usable ? snap.profile : null);

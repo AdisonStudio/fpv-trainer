@@ -53,7 +53,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const options: PhaseOptions = { segment: 'prep', speed: 0.5, startAltitude: 10, punchThrottle: 0.6, passStreak: 3 };
   const choice = createTrainingControls((c) => {
     configure({ maneuver: c.maneuver, mode: c.mode, mistake: c.mistake });
-    if (c.maneuver) flightMode.set('acro'); // a flip needs Acro; free flight keeps the remembered mode
+    if (c.maneuver) { flightMode.set('acro'); pause.set(true); } // a flip needs Acro; wait for ▶ / P to start
   });
   const session = new Session({
     drone: DEFAULT_DRONE, arena: ARENAS[prefs.arena], fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
@@ -94,7 +94,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   });
   const timeline = createTimeline({
     seek: (t) => display.seek(t, session),
-    playPause: () => display.playback?.togglePlay(),
+    playPause: () => pause.toggle(),
     restart: () => display.playback?.restart(),
     speed: (s) => display.setSpeed(s),
     live: () => display.live(),
@@ -170,8 +170,8 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
         releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options, mistake: f.mistake,
       });
       timeline({
-        samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? false,
-        speed: display.playback?.speed ?? 1, label: f.label, canReplay: session.log.last !== null,
+        samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? !pause.paused,
+        speed: display.replaySpeed, label: f.label, canReplay: session.log.last !== null,
       });
       metrics(f.attempt, session.log.streak, session.log.last ? t('met.afterReset') : maneuver ? `${maneuverName(maneuver)}: ${maneuverDescription(maneuver)}` : null);
       history(session.log.all, display.selected);

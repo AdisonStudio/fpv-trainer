@@ -72,7 +72,7 @@ export function createTimeline(act: TimelineActions): (s: TimelineState) => void
     }
     drawTimeline(ctx, s.samples, s.cursorT, s.loss);
     setText(play, s.playing ? '⏸' : '▶');
-    play.disabled = restart.disabled = !s.replaying;
+    restart.disabled = !s.replaying; // ▶ also starts/pauses the live session
     live.disabled = !s.replaying;
     last.disabled = !s.canReplay;
     if (document.activeElement !== speed) speed.value = String(s.speed);

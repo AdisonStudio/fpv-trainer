@@ -197,7 +197,7 @@ export const ZH_UI = {
   'app.inputKeys': '輸入：鍵盤',
   'app.inputLost': '輸入：遙控器已斷線（按任一鍵盤操作鍵改用鍵盤）',
   'app.inputRadio': '輸入：遙控器',
-  'app.paused': '已暫停（P 繼續）',
+  'app.paused': "已暫停（按 ▶ 或 P 開始）",
 
   'wiz.title': '遙控器校正',
   'wiz.step.range': '全行程',
