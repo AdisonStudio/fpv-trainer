@@ -3,6 +3,9 @@ import { LEVELS, SKILLS, skillsOf, type SkillEntry, type SkillKind } from '../ma
 import { maneuverDescription, maneuverName, mistakeName } from '../maneuvers/text';
 import type { ManeuverDef } from '../maneuvers/types';
 import { byId, h, setText } from './dom';
+import { progressKeyOf, type Progress } from '../app/progress';
+import { sideName } from '../drills/text';
+import type { DrillSide } from '../drills/types';
 
 const KIND_ICON: Record<SkillKind, string> = { path: '◎', rotation: '⟳', mixed: '◐' };
 
@@ -29,7 +32,22 @@ function details(s: SkillEntry): HTMLElement[] {
  */
 export interface SkillPick { maneuver: ManeuverDef | null; drill: string | null }
 
-export function createSkillMenu(onPick: (p: SkillPick) => void): (current: SkillPick) => void {
+/** "Angle ✓ · Acro 3/5" (left/right shown separately for sided drills); empty when never practised. */
+function progressSummary(s: SkillEntry, progress: Progress): string {
+  const sides = s.drill?.sides ?? [''];
+  const parts = (['angle', 'acro'] as const).map((mode) => {
+    const each = sides.map((side) => {
+      const p = progress.get(progressKeyOf(s.id, side, mode));
+      if (!p) return null;
+      const last = p.recent.slice(-5);
+      return `${side ? sideName(side as DrillSide) : ''}${p.passed ? '✓' : `${last.filter(Boolean).length}/${last.length}`}`;
+    });
+    return each.some((x) => x !== null) ? `${mode === 'angle' ? 'Angle' : 'Acro'} ${each.map((x) => x ?? '—').join(' ')}` : null;
+  });
+  return parts.filter(Boolean).join(' · ');
+}
+
+export function createSkillMenu(onPick: (p: SkillPick) => void, progress: Progress): (current: SkillPick) => void {
   const menu = byId<HTMLDetailsElement>('skill-menu');
   const summary = h('summary');
   const detail = h('div', { class: 'skill-detail' }, h('p', { class: 'muted' }, t('skill.hint')));
@@ -43,7 +61,7 @@ export function createSkillMenu(onPick: (p: SkillPick) => void): (current: Skill
     const flyable = !!(s.maneuver || s.drill);
     const el = h('button', { class: `skill-item${flyable ? '' : ' planned'}`, 'aria-disabled': String(!flyable), title: flyable ? '' : t('skill.planned'),
       onclick: () => flyable && pick({ maneuver: s.maneuver, drill: s.drill?.id ?? null }) },
-    h('span', { class: 'n' }, String(n)), h('span', { class: 'name' }, skillName(s)), h('span', { class: 'kind', title: t(`skill.kind.${s.kind}`) }, KIND_ICON[s.kind]));
+    h('span', { class: 'n' }, String(n)), h('span', { class: 'name' }, skillName(s), h('span', { class: 'progress' })), h('span', { class: 'kind', title: t(`skill.kind.${s.kind}`) }, KIND_ICON[s.kind]));
     el.addEventListener('mouseenter', () => show(s));
     el.addEventListener('focus', () => show(s));
     items.set(s.id, el);
@@ -60,6 +78,13 @@ export function createSkillMenu(onPick: (p: SkillPick) => void): (current: Skill
   });
   menu.append(summary, h('div', { class: 'menu-body skill-body' }, h('div', { class: 'skill-list' }, free, ...levels), detail));
   document.addEventListener('pointerdown', (e) => menu.open && !menu.contains(e.target as Node) && (menu.open = false));
+  menu.addEventListener('toggle', () => { // progress changes between openings
+    if (!menu.open) return;
+    for (const s of SKILLS) {
+      const el = items.get(s.id)?.querySelector('.progress');
+      if (el) setText(el as HTMLElement, progressSummary(s, progress));
+    }
+  });
 
   return (current) => {
     const s = SKILLS.find((x) => (current.maneuver && x.maneuver?.id === current.maneuver.id) || (current.drill && x.drill?.id === current.drill)) ?? null;

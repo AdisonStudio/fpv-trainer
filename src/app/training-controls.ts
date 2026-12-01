@@ -5,6 +5,7 @@ import { byId, h } from '../ui/dom';
 import { modeLabel, type TrainingMode } from './attempts';
 import { mistakeName } from '../maneuvers/text';
 import { createSkillMenu } from '../ui/skill-menu';
+import type { Progress } from './progress';
 import { drillById, sideFor } from '../drills/drills';
 import { DRILL_MISTAKES, drillMistake } from '../drills/drill-demo';
 import { sideName } from '../drills/text';
@@ -21,7 +22,7 @@ export interface TrainingChoice {
 const MODES: readonly TrainingMode[] = ['demo', 'segment', 'practice'];
 
 /** Topbar skill menu, mode and (demo) version pickers, keys 1–3, and ?maneuver=backflip&mode=demo&mistake=… for bookmarks. */
-export function createTrainingControls(onChange: (c: TrainingChoice) => void): TrainingChoice {
+export function createTrainingControls(onChange: (c: TrainingChoice) => void, progress: Progress): TrainingChoice {
   const modeSel = byId<HTMLSelectElement>('mode-select');
   const modeWrap = byId('mode-wrap');
   const mistakeSel = byId<HTMLSelectElement>('mistake-select');
@@ -57,7 +58,7 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void): T
     sideSel.value = choice.side ?? '';
     sideWrap.hidden = !drill?.sides;
   };
-  const skillMenu = createSkillMenu((p) => set(p));
+  const skillMenu = createSkillMenu((p) => set(p), progress);
   const set = (c: Partial<TrainingChoice>) => {
     Object.assign(choice, c);
     sync();

@@ -33,6 +33,7 @@ import { Session } from './session';
 import { createTrainingControls } from './training-controls';
 import { createViewControls, syncCamera } from './view-controls';
 import { loadViewPrefs, viewPrefsSaver } from './view-prefs';
+import { Progress } from './progress';
 
 const MAX_FRAME_MS = 250; // a long stall (debugger) must not fast-forward physics; hidden tabs pause anyway
 const INPUT_POLL_MS = 4; // same as tools/usb-test.html; browsers clamp timers to ≥ 4 ms
@@ -50,6 +51,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const prefs = loadViewPrefs(storage, location.search);
   const savePrefs = viewPrefsSaver(storage, prefs);
   const display = new Display(prefs.replaySpeed, (s) => savePrefs({ replaySpeed: s }));
+  const progress = new Progress(storage);
   const options: PhaseOptions = { segment: 'prep', startAltitude: 10, punchThrottle: 0.6, passStreak: 3 };
   const choice = createTrainingControls((c) => {
     const grass = c.drill ? ARENAS.grass : null; // drills are laid out on the grass field (trees as references)
@@ -57,7 +59,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     if (grass) byId<HTMLSelectElement>('arena-select').value = grass.id;
     if (c.maneuver) flightMode.set('acro'); // a flip needs Acro
     if (c.maneuver || c.drill) pause.set(true); // wait for ▶ / P to start
-  });
+  }, progress);
   const session = new Session({
     drone: DEFAULT_DRONE, arena: choice.drill ? ARENAS.grass : ARENAS[prefs.arena], fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
     segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, passStreak: options.passStreak, demo: null, mistake: choice.mistake, drill: choice.drill, side: choice.side,
@@ -171,7 +173,8 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
         samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? !pause.paused,
         speed: display.replaySpeed, speedFixed: !f.replaying && !(maneuver && session.config.mode !== 'practice'), label: f.label, canReplay: session.log.last !== null,
       });
-      metrics(f.attempt, session.log.streak, session.log.last ? t('met.afterReset') : maneuver ? `${maneuverName(maneuver)}: ${maneuverDescription(maneuver)}` : null);
+      progress.track(session.log.last); // each finished practice attempt counts once
+      metrics(f.attempt, progress.track(f.attempt), session.log.last ? t('met.afterReset') : maneuver ? `${maneuverName(maneuver)}: ${maneuverDescription(maneuver)}` : null);
       history(session.log.all, display.selected);
       sound(f, f.sample.input.arm, f.replaying ? (display.playback?.playing ?? false) : advancing); // arm as simulated (demo, gate)
       badge.hidden = !f.replaying && !pause.paused;

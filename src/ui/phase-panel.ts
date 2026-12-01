@@ -48,13 +48,10 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
   alt.addEventListener('change', () => onOptions({ startAltitude: Number(alt.value) }));
   const punch = h('input', { type: 'number', min: 0.4, max: 1, step: 0.05 });
   punch.addEventListener('change', () => onOptions({ punchThrottle: Number(punch.value) }));
-  const streak = h('input', { type: 'number', min: 1, max: 10, step: 1 });
-  streak.addEventListener('change', () => onOptions({ passStreak: Math.max(1, Math.min(10, Math.round(Number(streak.value)))) }));
   const rows = {
     segment: [h('span', {}, t('phase.from')), segment],
     alt: [h('span', {}, t('phase.alt')), alt],
     punch: [h('span', {}, t('phase.punch')), punch],
-    streak: [h('span', {}, t('phase.streak')), streak],
   };
   const opts = h('div', { class: 'opts' }, ...Object.values(rows).flat());
   root.append(h('div', { class: 'status' }, h('h2', {}, t('phase.title')), statusName, statusHint), cards, opts);
@@ -97,8 +94,6 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
     show(rows.segment, !!s.maneuver && s.mode === 'segment');
     show(rows.alt, !!s.maneuver);
     show(rows.punch, !!s.maneuver && s.mode === 'demo');
-    show(rows.streak, !!s.maneuver && s.mode === 'practice');
-    if (document.activeElement !== streak) streak.value = String(s.options.passStreak);
     if (document.activeElement !== segment) segment.value = s.options.segment;
     if (document.activeElement !== alt) alt.value = String(s.options.startAltitude);
     if (document.activeElement !== punch) punch.value = String(s.options.punchThrottle);

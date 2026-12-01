@@ -146,8 +146,7 @@ export const JA_UI: UiTable = {
   'met.recovery': 'リカバリー {v}',
   'met.cause': '高度低下の主因：{cause}（重力 {g} m、推力 {t} m）',
   'met.split': '高度変化 {actual} m ≈ 初速 {v0} + 重力 {g} + 推力 {t} + 抗力 {d}',
-  'met.streak': '連続達成 {n}/{need}',
-  'met.passed': ' ✓ 合格',
+  'met.passed': "　合格",
   'sound.badPrefs': 'サウンド設定を読み込めないため、既定値を使用します（{reason}）',
   'sound.title': 'サウンド切替',
   'sound.volume': '音量',
@@ -163,7 +162,6 @@ export const JA_UI: UiTable = {
   'phase.from': '開始',
   'phase.alt': '開始高度 m',
   'phase.punch': '上昇推力',
-  'phase.streak': '連続達成',
   'phase.left': '左スティック：{v}',
   'phase.right': '右スティック：{v}',
   'phase.free': 'フリーフライト',
@@ -262,4 +260,5 @@ export const JA_UI: UiTable = {
   'tl.speedFixed': "通し練習と自由飛行は常に実時間。再生時は速度を変更可",
   'sticks.mistake': "失敗例",
   'sticks.correct': "正しい操作",
+  'met.recent': "最近 {list}",
 };

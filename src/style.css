@@ -203,3 +203,4 @@ dialog::backdrop { background: rgba(0,0,0,0.6); }
 .skill-item .kind { color: var(--muted); }
 .skill-detail { border-left: 1px solid var(--line); padding-left: 12px; display: flex; flex-direction: column; gap: 6px; align-self: start; }
 .skill-detail .skill-title { font-weight: 600; font-size: 13px; }
+.skill-item .progress { margin-left: 8px; font-size: 11px; color: var(--ok); }

@@ -145,8 +145,7 @@ export const ZH_UI = {
   'met.recovery': '改出 {v}',
   'met.cause': '掉高主因：{cause}（重力 {g} m、推力 {t} m）',
   'met.split': '高度變化 {actual} m ≈ 初速 {v0} + 重力 {g} + 推力 {t} + 阻力 {d}',
-  'met.streak': '連續達標 {n}/{need}',
-  'met.passed': ' ✓ 通過',
+  'met.passed': "　已通過",
   'sound.badPrefs': '音效設定無法讀取，已用預設值（{reason}）',
   'sound.title': '音效開關',
   'sound.volume': '音量',
@@ -162,7 +161,6 @@ export const ZH_UI = {
   'phase.from': '從',
   'phase.alt': '起始高度 m',
   'phase.punch': '起跳推力',
-  'phase.streak': '連續達標',
   'phase.left': '左桿：{v}',
   'phase.right': '右桿：{v}',
   'phase.free': '自由飛行',
@@ -261,4 +259,5 @@ export const ZH_UI = {
   'tl.speedFixed': "自由練習與自由飛行固定為真實速度；回放時可調速",
   'sticks.mistake': "錯誤示範",
   'sticks.correct': "正確",
+  'met.recent': "最近 {list}",
 } as const;

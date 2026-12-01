@@ -4,21 +4,27 @@ import { flagText, statusText } from '../maneuvers/evaluate';
 import type { Attempt } from '../app/attempts';
 import { byId, h } from './dom';
 import { checkText } from '../drills/text';
+import type { SkillProgress } from '../app/progress';
+
+/** "Recent ✓ ✓ ✗ ✓ — passed" for the attempt's skill, side and flight mode. */
+const progressText = (p: SkillProgress): string =>
+  `${t('met.recent', { list: p.recent.map((ok) => (ok ? '✓' : '✗')).join(' ') })}${p.passed ? t('met.passed') : ''}`;
 
 const f1 = (v: number | null, unit: string) => (v === null ? '—' : `${v.toFixed(1)} ${unit}`);
 const f0 = (v: number | null, unit: string) => (v === null ? '—' : `${v.toFixed(0)} ${unit}`);
 const signed = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
 
 /** Metrics row for the attempt on screen (spec 指標列). Rebuilt only when the attempt changes. */
-export function createMetricsBar(): (attempt: Attempt | null, streak: number, live: string | null) => void {
+export function createMetricsBar(): (attempt: Attempt | null, progress: SkillProgress | null, live: string | null) => void {
   const root = byId('metrics');
   let shown: Attempt | null | undefined;
-  let shownStreak = -1;
+  let shownProgress: string | null = null;
   let shownLive: string | null = null;
-  return (a, streak, live) => {
-    if (a === shown && streak === shownStreak && live === shownLive) return;
+  return (a, progress, live) => {
+    const p = progress && progressText(progress);
+    if (a === shown && p === shownProgress && live === shownLive) return;
     shown = a;
-    shownStreak = streak;
+    shownProgress = p;
     shownLive = live;
     if (!a) {
       root.replaceChildren(h('h2', {}, t('met.title')), h('span', { class: 'muted' }, live ?? t('met.empty')));
@@ -27,7 +33,7 @@ export function createMetricsBar(): (attempt: Attempt | null, streak: number, li
     if (a.drillResult) { // a drill: each check with its target
       const r = a.drillResult;
       root.replaceChildren(h('h2', {}, a.label.split(' ')[0] ?? t('met.title')), h('span', { class: `verdict ${r.success ? 'ok' : 'bad'}` }, t(r.success ? 'drill.passed' : 'drill.failed')),
-        ...r.checks.map((c) => h('span', { class: c.ok ? '' : 'flag' }, checkText(c))));
+        ...r.checks.map((c) => h('span', { class: c.ok ? '' : 'flag' }, checkText(c))), ...(p ? [h('span', {}, p)] : []));
       return;
     }
     const m = a.metrics;
@@ -52,7 +58,7 @@ export function createMetricsBar(): (attempt: Attempt | null, streak: number, li
       const sp = a.loss.split;
       items.push(h('span', { class: 'cause', title: lossTitle(a) }, t('met.cause', { cause: lossLabel(a.loss.main), g: signed(sp.gravity), t: signed(sp.thrust) })));
     }
-    if (a.maneuver && a.mode === 'practice') items.push(h('span', {}, `${t('met.streak', { n: streak, need: a.maneuver.passStreak })}${streak >= a.maneuver.passStreak ? t('met.passed') : ''}`));
+    if (p) items.push(h('span', {}, p));
     root.replaceChildren(...items);
   };
 }

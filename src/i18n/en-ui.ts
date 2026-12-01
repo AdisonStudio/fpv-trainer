@@ -146,8 +146,7 @@ export const EN_UI: UiTable = {
   'met.recovery': 'Recovery {v}',
   'met.cause': 'Main cause of loss: {cause} (gravity {g} m, thrust {t} m)',
   'met.split': 'Altitude change {actual} m ≈ initial velocity {v0} + gravity {g} + thrust {t} + drag {d}',
-  'met.streak': 'Streak {n}/{need}',
-  'met.passed': ' ✓ Passed',
+  'met.passed': "  passed",
   'sound.badPrefs': 'Cannot read sound settings, using defaults ({reason})',
   'sound.title': 'Sound on/off',
   'sound.volume': 'Volume',
@@ -163,7 +162,6 @@ export const EN_UI: UiTable = {
   'phase.from': 'From',
   'phase.alt': 'Start altitude m',
   'phase.punch': 'Punch thrust',
-  'phase.streak': 'Streak',
   'phase.left': 'Left stick: {v}',
   'phase.right': 'Right stick: {v}',
   'phase.free': 'Free flight',
@@ -262,4 +260,5 @@ export const EN_UI: UiTable = {
   'tl.speedFixed': "Practice and free flight always run in real time; replays can change speed",
   'sticks.mistake': "Mistake",
   'sticks.correct': "Correct",
+  'met.recent': "Recent {list}",
 };

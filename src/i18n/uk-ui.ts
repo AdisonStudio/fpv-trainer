@@ -146,8 +146,7 @@ export const UK_UI: UiTable = {
   'met.recovery': 'Вихід {v}',
   'met.cause': 'Причина втрати висоти: {cause} (гравітація {g} m, тяга {t} m)',
   'met.split': 'Зміна висоти {actual} m ≈ поч. швидкість {v0} + гравітація {g} + тяга {t} + опір {d}',
-  'met.streak': 'Поспіль {n}/{need}',
-  'met.passed': ' ✓ Зараховано',
+  'met.passed': "  пройдено",
   'sound.badPrefs': 'Не вдалося прочитати налаштування звуку, застосовано типові ({reason})',
   'sound.title': 'Звук увімк./вимк.',
   'sound.volume': 'Гучність',
@@ -163,7 +162,6 @@ export const UK_UI: UiTable = {
   'phase.from': 'З',
   'phase.alt': 'Початкова висота m',
   'phase.punch': 'Тяга підскоку',
-  'phase.streak': 'Поспіль',
   'phase.left': 'Лівий стік: {v}',
   'phase.right': 'Правий стік: {v}',
   'phase.free': 'Вільний політ',
@@ -262,4 +260,5 @@ export const UK_UI: UiTable = {
   'tl.speedFixed': "Тренування та вільний політ — завжди в реальному часі; у повторі швидкість можна змінити",
   'sticks.mistake': "Помилка",
   'sticks.correct': "Правильно",
+  'met.recent': "Останні {list}",
 };
