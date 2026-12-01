@@ -4,7 +4,7 @@ import { vec3 } from '../math/vec3';
 import type { FlightSample } from '../sim/sample';
 import { DRONE_LAYER } from './drone-mesh';
 
-const COLOR = '#00e5ff'; // cyan: distinct from the yellow/red thrust arrow
+const COLOR = '#ffd600'; // yellow = nose direction, same as the heading arrows on the trail
 const LENGTH_M = 0.45; // × drone display scale
 
 /** Arrow out of the nose (body −Z), so the heading stays obvious mid-flip; external views only. */

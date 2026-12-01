@@ -5,10 +5,10 @@ import { vec3 } from '../math/vec3';
 import type { FlightSample } from '../sim/sample';
 import { DRONE_LAYER } from './drone-mesh';
 
-const UP_COLOR = '#ffd54f';
-const DOWN_COLOR = '#ff1744'; // vertical component pointing down: throttle is pushing the craft down
+const UP_COLOR = '#ffffff';
+const DOWN_COLOR = '#4a4a4a'; // vertical component pointing down: throttle is pushing the craft down (dark grey: red is the left motor)
 
-/** Thrust along body up; length ∝ thrust; turns red when its vertical component points down. */
+/** Thrust along body up; length ∝ thrust; white, dark grey when its vertical component points down. */
 export class ThrustArrow {
   readonly arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 1, UP_COLOR, 0.12, 0.07);
 

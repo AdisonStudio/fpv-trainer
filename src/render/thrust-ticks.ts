@@ -7,10 +7,10 @@ import { DRONE_LAYER } from './drone-mesh';
 
 const EVERY_MS = 100;
 const MAX_TICKS = 1_500;
-const UP = new THREE.Color('#ffd54f');
-const DOWN = new THREE.Color('#ff1744');
+const UP = new THREE.Color('#ffffff');
+const DOWN = new THREE.Color('#4a4a4a'); // dark grey, so it never reads as the red motor trail
 
-/** Thrust direction every 0.1 s along the trail: length ∝ thrust, red when pointing down. */
+/** Thrust direction every 0.1 s along the trail: length ∝ thrust; white, dark grey when pointing down. */
 export class ThrustTicks {
   private readonly positions = new Float32Array(MAX_TICKS * 2 * 3);
   private readonly colors = new Float32Array(MAX_TICKS * 2 * 3);

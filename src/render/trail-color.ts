@@ -9,7 +9,7 @@ export type TrailColorBy = (typeof TRAIL_COLOR_BY)[number];
 
 /** Trail colour per phase (spec: 依階段分色). Shared with the timeline strip. */
 export const PHASE_COLOR: Record<string, string> = {
-  free: '#4fc3f7', held: '#9e9e9e', prep: '#66bb6a', entry: '#ffb74d', rotate: '#ef5350', recover: '#ab47bc', done: '#26a69a', failed: '#ff1744',
+  free: '#4fc3f7', held: '#9e9e9e', prep: '#66bb6a', entry: '#3d5afe', rotate: '#ef5350', recover: '#ab47bc', done: '#26a69a', failed: '#ff1744',
 };
 
 const SPEED_FULL = 20; // m/s shown as the hottest colour [GUESS: typical freestyle speeds]
