@@ -1,6 +1,8 @@
 {
   "name": "fpv-trick-trainer",
   "version": "0.1.0",
+  "license": "MIT",
+  "author": "Adison Wu",
   "private": true,
   "type": "module",
   "engines": {
