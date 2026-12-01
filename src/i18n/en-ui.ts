@@ -111,10 +111,10 @@ export const EN_UI: UiTable = {
   'keys.pause': 'Pause/resume (play/pause in replay)',
   'keys.view': 'Switch external view',
   'keys.flightMode': 'Flight mode Acro/Angle/Horizon',
-  'keys.layout': 'Switch layout (Goggle main)',
+  'keys.layout': "Swap the two views",
   'keys.modes': 'Demo/step-by-step/free practice',
-  'layout.external': 'External view main',
-  'layout.goggle': 'Goggle main',
+  'layout.external': "External | Goggle",
+  'layout.goggle': "Goggle | External",
 
   'history.title': 'History',
   'history.note': 'History lives only in this tab\'s memory and is cleared on reload (max 20). Click an entry to replay.',
@@ -218,4 +218,5 @@ export const EN_UI: UiTable = {
   'about.license': "© 2026 Adison Wu, MIT License.",
   'about.licenses': "Full licence texts (incl. three.js)",
   'about.close': "Close",
+  'split.title': "Drag to resize, double-click to reset",
 };

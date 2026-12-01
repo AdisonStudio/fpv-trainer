@@ -49,8 +49,8 @@ export function createControllerPanel(input: InputController) {
     h('div', {}, h('h2', {}, t('ctrl.title')), device, h('div', {}, `${t('ctrl.status')} `, conn), h('div', {}, `${t('ctrl.rate')} `, rate), h('div', {}, 'Arm ', armInfo), h('div', {}, calibrate, ' ', clear)),
     h('div', { class: 'raw' }, h('h2', {}, t('ctrl.raw')), axes, buttons),
     h('div', {}, h('h2', {}, t('ctrl.mapping')), mapping, h('label', {}, 'Deadzone ', deadzone)),
-    msg,
   );
+  byId('messages').append(msg); // always visible, whatever settings tab is open
 
   let deviceKey = '';
   let axisCount = -1;

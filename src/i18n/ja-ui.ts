@@ -111,10 +111,10 @@ export const JA_UI: UiTable = {
   'keys.pause': '一時停止／再開（再生中は再生／一時停止）',
   'keys.view': '外部視点の切替',
   'keys.flightMode': 'フライトモード Acro／Angle／Horizon',
-  'keys.layout': 'レイアウト切替（Goggle メイン）',
+  'keys.layout': "左右の視点を入れ替え",
   'keys.modes': 'デモ／段階／フリー練習',
-  'layout.external': '外部視点メイン',
-  'layout.goggle': 'Goggle メイン',
+  'layout.external': "外部｜Goggle",
+  'layout.goggle': "Goggle｜外部",
 
   'history.title': '履歴',
   'history.note': '記録はこのタブのメモリにのみ保存され、再読み込みで消去されます（最大 20 件）。クリックで再生。',
@@ -218,4 +218,5 @@ export const JA_UI: UiTable = {
   'about.license': "© 2026 Adison Wu、MIT ライセンス。",
   'about.licenses': "ライセンス全文（three.js を含む）",
   'about.close': "閉じる",
+  'split.title': "ドラッグで幅を調整、ダブルクリックで元に戻す",
 };

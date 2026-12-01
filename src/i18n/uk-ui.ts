@@ -111,10 +111,10 @@ export const UK_UI: UiTable = {
   'keys.pause': 'Пауза / продовжити (у повторі: відтворення / пауза)',
   'keys.view': 'Змінити зовнішній ракурс',
   'keys.flightMode': 'Режим польоту Acro / Angle / Horizon',
-  'keys.layout': 'Змінити макет (Goggle головний)',
+  'keys.layout': "Поміняти види місцями",
   'keys.modes': 'Демо / покроково / вільна практика',
-  'layout.external': 'Зовнішній вид головний',
-  'layout.goggle': 'Goggle головний',
+  'layout.external': "Зовнішній | Goggle",
+  'layout.goggle': "Goggle | Зовнішній",
 
   'history.title': 'Історія',
   'history.note': 'Записи зберігаються лише в пам’яті цієї вкладки й зникнуть після оновлення (до 20). Клацніть запис, щоб переглянути повтор.',
@@ -218,4 +218,5 @@ export const UK_UI: UiTable = {
   'about.license': "© 2026 Adison Wu, ліцензія MIT.",
   'about.licenses': "Повні тексти ліцензій (зокрема three.js)",
   'about.close': "Закрити",
+  'split.title': "Перетягніть, щоб змінити ширину; подвійний клік — скинути",
 };

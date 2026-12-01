@@ -1,32 +1,29 @@
-import { t } from '../i18n/i18n';
 import { isTyping } from '../app/view-controls';
+import { t } from '../i18n/i18n';
 import type { KeyValueStore } from '../input/profile-store';
 import { byId, h } from './dom';
+import { createSplitter } from './splitter';
 
-export const LAYOUTS = ['external', 'goggle'] as const;
+/** Which view sits on the left of the top row (the ids keep earlier saved choices valid). */
+export const LAYOUTS = ['goggle', 'external'] as const;
 export type Layout = (typeof LAYOUTS)[number];
 const KEY = 'fpv-trainer.layout';
 
 /**
- * Which view gets the big centre area. The two view panels swap places in the DOM, so both
- * WebGL canvases keep their contexts and the flight is not interrupted. L toggles;
- * ?layout=goggle picks one at start; the choice is remembered locally.
+ * Top row: goggle | splitter | external. L (or the menu) swaps the two views; the panels move
+ * in the DOM, so both WebGL canvases keep their contexts and the flight continues.
+ * Also wires both row splitters (views, and instructions | settings).
  */
 export function createLayoutControl(storage: KeyValueStore | null): void {
-  const app = byId('app');
-  const ext = app.querySelector<HTMLElement>('.ext')!;
-  const goggle = app.querySelector<HTMLElement>('.goggle')!;
-  const right = app.querySelector<HTMLElement>('.right')!;
-  const keyHelp = byId('key-help');
+  const views = byId('views');
+  const goggle = views.querySelector<HTMLElement>('.goggle')!;
+  const ext = views.querySelector<HTMLElement>('.ext')!;
+  const handle = byId('views-split');
   const select = byId<HTMLSelectElement>('layout-select');
   select.append(...LAYOUTS.map((l) => h('option', { value: l }, t(`layout.${l}` as const))));
   const apply = (layout: Layout) => {
-    const big = layout === 'goggle' ? goggle : ext;
-    const small = layout === 'goggle' ? ext : goggle;
-    app.classList.toggle('layout-goggle', layout === 'goggle');
-    app.insertBefore(big, right); // grid child in the "ext" area
-    right.prepend(small); // top of the right column
-    big.append(keyHelp); // the keyboard card stays on the big view
+    const [left, right] = layout === 'goggle' ? [goggle, ext] : [ext, goggle];
+    views.replaceChildren(left, handle, right);
     select.value = layout;
     storage?.setItem(KEY, layout);
   };
@@ -36,5 +33,8 @@ export function createLayoutControl(storage: KeyValueStore | null): void {
   window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyL' && !isTyping(e) && !e.repeat) apply(select.value === 'goggle' ? 'external' : 'goggle');
   });
-  apply(fromUrl ?? saved ?? 'external');
+  apply(fromUrl ?? saved ?? 'goggle');
+  // Left share of the top row: about 4:3 for the goggle at 1920 × 1080 by default.
+  createSplitter(views, handle, storage, { storageKey: 'fpv-trainer.split.views', defaultPct: 38, minPct: 15, maxPct: 85 });
+  createSplitter(byId('lower'), byId('lower-split'), storage, { storageKey: 'fpv-trainer.split.lower', defaultPct: 50, minPct: 25, maxPct: 75 });
 }

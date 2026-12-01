@@ -110,10 +110,10 @@ export const ZH_UI = {
   'keys.pause': '暫停／繼續（回放時為播放／暫停）',
   'keys.view': '切換外部視角',
   'keys.flightMode': '飛控模式 Acro／Angle／Horizon',
-  'keys.layout': '切換版面（Goggle 主視角）',
+  'keys.layout': "交換左右視角",
   'keys.modes': '示範／分段／自由練習',
-  'layout.external': '外部主視角',
-  'layout.goggle': 'Goggle 主視角',
+  'layout.external': "外部｜Goggle",
+  'layout.goggle': "Goggle｜外部",
 
   'history.title': '歷史紀錄',
   'history.note': '紀錄只存在這個分頁的記憶體，重新整理會清空（最多 20 筆）。點一筆即可回放。',
@@ -217,4 +217,5 @@ export const ZH_UI = {
   'about.license': "© 2026 Adison Wu，MIT 授權。",
   'about.licenses': "授權全文（含 three.js）",
   'about.close': "關閉",
+  'split.title': "拖曳調整寬度，雙擊還原",
 } as const;

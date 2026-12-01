@@ -25,35 +25,8 @@
     <button id="about-btn" class="mini" data-i18n-title="about.title">ⓘ</button>
   </header>
 
-  <section class="ext panel">
-    <canvas id="ext-canvas" data-i18n-title="ext.canvasTitle"></canvas>
-    <canvas id="alt-ruler" width="96" height="300"></canvas>
-    <div class="toolbar top-left">
-      <span id="view-buttons" class="seg"></span>
-      <button id="zoom-in" data-i18n-title="ext.zoomIn">＋</button><button id="zoom-out" data-i18n-title="ext.zoomOut">－</button>
-      <label><span data-i18n="ext.scale">機體</span> <select id="drone-scale"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>×</label>
-      <span id="chase-settings" hidden>
-        <label><span data-i18n="ext.distance">距離</span> <input id="chase-distance" type="number" min="0.5" max="20" step="0.5" value="3"> m</label>
-        <label><span data-i18n="ext.height">高度</span> <input id="chase-height" type="number" min="-2" max="10" step="0.5" value="1"> m</label>
-      </span>
-      <span class="sep"></span>
-      <label><input id="show-trail" type="checkbox" checked> <span data-i18n="ext.trail">軌跡</span></label>
-      <button id="clear-trail" data-i18n-title="ext.clearTitle" data-i18n="ext.clear">清除</button>
-      <label><input id="show-ghosts" type="checkbox" checked> Ghost</label>
-      <label data-i18n-title="ext.spreadTitle"><input id="ghost-spread" type="checkbox"> <span data-i18n="ext.spread">展開</span></label>
-      <label data-i18n-title="ext.noseTitle"><input id="show-nose" type="checkbox" checked> <span data-i18n="ext.nose">機頭</span></label>
-    </div>
-    <div id="key-help" class="key-help" hidden></div>
-    <div id="replay-badge" class="replay-badge" hidden></div>
-    <dl id="ext-readout" class="readout"></dl>
-    <div id="crash-overlay" class="overlay" hidden>
-      <p id="crash-reason"></p>
-      <button id="reset-btn">Reset（R）</button>
-    </div>
-    <button id="reset-corner" class="corner" data-i18n-title="ext.resetTitle">Reset（R）</button>
-  </section>
-
-  <div class="right">
+  <!-- Row 1: goggle | splitter | external (L swaps sides) -->
+  <div class="views" id="views">
     <section class="goggle panel">
       <canvas id="goggle-canvas"></canvas>
       <canvas id="osd-canvas" class="osd-canvas"></canvas>
@@ -67,8 +40,43 @@
         <label>FOV <input id="fov" type="range" min="70" max="150" step="1"> <output id="fov-v"></output>°</label>
         <label data-i18n-title="goggle.scaleTitle"><input id="show-osd-scale" type="checkbox" checked> <span data-i18n="goggle.scale">刻度</span></label>
       </div>
+      <div id="replay-badge" class="replay-badge" hidden></div>
+      <div id="crash-overlay" class="overlay" hidden>
+        <p id="crash-reason"></p>
+        <button id="reset-btn">Reset（R）</button>
+      </div>
     </section>
+    <div class="splitter" id="views-split" data-i18n-title="split.title"></div>
+    <section class="ext panel">
+      <canvas id="ext-canvas" data-i18n-title="ext.canvasTitle"></canvas>
+      <canvas id="alt-ruler" width="96" height="300"></canvas>
+      <div class="toolbar top-left">
+        <span id="view-buttons" class="seg"></span>
+        <button id="zoom-in" data-i18n-title="ext.zoomIn">＋</button><button id="zoom-out" data-i18n-title="ext.zoomOut">－</button>
+        <label><span data-i18n="ext.scale">機體</span> <select id="drone-scale"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>×</label>
+        <span id="chase-settings" hidden>
+          <label><span data-i18n="ext.distance">距離</span> <input id="chase-distance" type="number" min="0.5" max="20" step="0.5" value="3"> m</label>
+          <label><span data-i18n="ext.height">高度</span> <input id="chase-height" type="number" min="-2" max="10" step="0.5" value="1"> m</label>
+        </span>
+        <span class="sep"></span>
+        <label><input id="show-trail" type="checkbox" checked> <span data-i18n="ext.trail">軌跡</span></label>
+        <button id="clear-trail" data-i18n-title="ext.clearTitle" data-i18n="ext.clear">清除</button>
+        <label><input id="show-ghosts" type="checkbox" checked> Ghost</label>
+        <label data-i18n-title="ext.spreadTitle"><input id="ghost-spread" type="checkbox"> <span data-i18n="ext.spread">展開</span></label>
+        <label data-i18n-title="ext.noseTitle"><input id="show-nose" type="checkbox" checked> <span data-i18n="ext.nose">機頭</span></label>
+      </div>
+      <div id="key-help" class="key-help" hidden></div>
+      <dl id="ext-readout" class="readout"></dl>
+      <button id="reset-corner" class="corner" data-i18n-title="ext.resetTitle">Reset（R）</button>
+    </section>
+  </div>
 
+  <!-- Row 2: curves + metrics | feedback | causal -->
+  <div class="mid">
+    <div class="analysis">
+      <section class="timeline panel" id="timeline-panel"></section>
+      <section class="metrics panel" id="metrics"></section>
+    </div>
     <section class="sticks panel">
       <div class="stick-col">
         <canvas id="stick-left" width="150" height="150"></canvas>
@@ -84,27 +92,28 @@
         <span class="legend"><i class="you"></i><span data-i18n="sticks.you">你</span> <i class="demo"></i><span data-i18n="sticks.demoLegend">示範</span></span>
       </div>
     </section>
-
     <section class="causal panel">
       <h2 data-i18n="causal.title">因果：搖桿 → 角速度 → 姿態 → 推力</h2>
       <table id="causal"></table>
     </section>
   </div>
 
-  <section class="phase panel" id="phase-panel"></section>
-  <section class="timeline panel" id="timeline-panel"></section>
-  <section class="metrics panel" id="metrics"></section>
-
-  <section class="bottom panel">
-    <nav class="tabs" id="tabs">
-      <button data-tab="controller" class="on" data-i18n="tab.controller">遙控器</button>
-      <button data-tab="settings-panel" data-i18n="tab.settings">控制設定</button>
-      <button data-tab="history-panel" data-i18n="tab.history">紀錄</button>
-    </nav>
-    <div id="controller" class="tab-body controller"></div>
-    <div id="settings-panel" class="tab-body settings" hidden></div>
-    <div id="history-panel" class="tab-body history" hidden></div>
-  </section>
+  <!-- Row 3: instructions | splitter | settings + messages -->
+  <div class="lower" id="lower">
+    <section class="phase panel" id="phase-panel"></section>
+    <div class="splitter" id="lower-split" data-i18n-title="split.title"></div>
+    <section class="bottom panel">
+      <nav class="tabs" id="tabs">
+        <button data-tab="controller" class="on" data-i18n="tab.controller">遙控器</button>
+        <button data-tab="settings-panel" data-i18n="tab.settings">控制設定</button>
+        <button data-tab="history-panel" data-i18n="tab.history">紀錄</button>
+      </nav>
+      <div id="controller" class="tab-body controller"></div>
+      <div id="settings-panel" class="tab-body settings" hidden></div>
+      <div id="history-panel" class="tab-body history" hidden></div>
+      <div id="messages" class="messages"></div>
+    </section>
+  </div>
 </div>
 
 <dialog id="wizard"></dialog>
