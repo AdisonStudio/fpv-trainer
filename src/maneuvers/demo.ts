@@ -90,7 +90,8 @@ export function generateDemo(def: ManeuverDef, params: DemoParams, config: SimCo
       frame.pitch = t - releasedAt < COAST_MS ? 0 : stickForRate(rate, rates, 'pitch');
       const upright = tilt < 70;
       const tiltComp = hover / Math.sqrt(Math.max(Math.cos(tilt * DEG), 0.5));
-      frame.throttle = upright ? Math.max(0.05, Math.min(0.95, tiltComp + BRAKE_GAIN * -s.state.vel.y)) : params.flipThrottle;
+      const braking = upright && t - releasedAt >= (params.brakeDelayMs ?? 0);
+      frame.throttle = braking ? Math.max(0.05, Math.min(0.95, tiltComp + BRAKE_GAIN * -s.state.vel.y)) : params.flipThrottle;
       if (!isStable(s, def.recovery)) stableSince = null;
       else if (stableSince === null) stableSince = t;
       else if (t - stableSince >= def.recovery.holdMs + TAIL_MS) break;

@@ -129,4 +129,10 @@ export const EN_CORE: CoreTable = {
   'throttle.curve': "Unknown throttle curve version",
   'throttle.hover': "Throttle Hover must be between 0.05 and 0.95",
   'throttle.limit': "Throttle Limit type must be Off, Scale or Clip, and the percentage 25–100",
+  'maneuver.backflip.mistake.throttle-held.name': "Throttle held after the punch",
+  'maneuver.backflip.mistake.throttle-held.hint': "Left stick: the punch throttle is never cut, so it falls fast once upright and needs a lot of throttle to stop",
+  'maneuver.backflip.mistake.late-release.name': "Late release",
+  'maneuver.backflip.mistake.late-release.hint': "Right stick: pitch released only at about 375°, so it over-rotates",
+  'maneuver.backflip.mistake.late-brake.name': "Late brake after upright",
+  'maneuver.backflip.mistake.late-brake.hint': "Left stick: throttle added only 0.4 s after levelling out",
 };

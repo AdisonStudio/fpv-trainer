@@ -17,6 +17,7 @@ import { ThrustTicks } from './thrust-ticks';
 import { TrailView } from './trail';
 import type { TrailColorBy } from './trail-color';
 import { HeadingTicks } from './heading-ticks';
+import { ReferenceView } from './reference-view';
 import { MotorTrails } from './motor-trails';
 
 export interface GoggleSettings {
@@ -39,6 +40,7 @@ export interface Overlays {
   showGhosts: boolean;
   spread: boolean;
   showNose: boolean; // arrow out of the nose
+  reference: readonly FlightSample[] | null; // correct demo beside a mistake demo
 }
 
 const BACKGROUND: Record<ArenaId, string> = { gym: '#2a2d33', dome: '#2a2d33', grass: '#a9cde8' };
@@ -80,6 +82,7 @@ export class SceneView {
   private readonly ticks = new ThrustTicks();
   private readonly strobe = new StrobeView();
   private readonly ghosts = new GhostView();
+  private readonly reference = new ReferenceView();
   private readonly thrust = new ThrustArrow(DEFAULT_DRONE);
   private readonly nose = new NoseArrow();
   private droneScale = 1;
@@ -88,7 +91,7 @@ export class SceneView {
     this.ext = renderer(extCanvas);
     this.goggle = renderer(goggleCanvas);
     this.arenas = { gym: buildGym(), dome: buildDome(), grass: buildGrass() };
-    this.scene.add(this.arenas.gym, this.arenas.dome, this.arenas.grass, this.drone, this.trail.group, this.motors.group, this.headingTicks.lines, this.ticks.lines, this.strobe.group, this.ghosts.group, this.thrust.arrow, this.nose.arrow);
+    this.scene.add(this.arenas.gym, this.arenas.dome, this.arenas.grass, this.drone, this.trail.group, this.motors.group, this.headingTicks.lines, this.ticks.lines, this.strobe.group, this.ghosts.group, this.reference.group, this.thrust.arrow, this.nose.arrow);
     this.scene.add(new THREE.HemisphereLight('#ffffff', '#9a9a9a', 1.6), new THREE.AmbientLight('#ffffff', 0.9));
     const sun = new THREE.DirectionalLight('#ffffff', 1.4);
     sun.position.set(30, 80, 20);
@@ -130,6 +133,7 @@ export class SceneView {
     this.ghosts.update(o.ghosts, o.showGhosts, o.spread, along, this.droneScale);
     this.thrust.update(sample, this.droneScale);
     this.nose.update(sample, o.showNose, this.droneScale);
+    this.reference.update(o.reference, this.droneScale);
 
     const pose = externalPose(pos, heading, rig, arena);
     this.extCam.position.set(pose.position.x, pose.position.y, pose.position.z);

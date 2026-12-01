@@ -256,4 +256,7 @@ export const ZH_UI = {
   'set.curve.bezier': "Betaflight 2025.12 以後",
   'set.curve.legacy': "Betaflight 4.5 以前",
   'set.limit': "Throttle Limit",
+  'top.version': "版本",
+  'mistake.correct': "正確動作",
+  'phase.mistakeDemo': "錯誤示範：{name}。橘點＝正確的搖桿，淡色軌跡與機體＝正確動作；按 R 重播",
 } as const;

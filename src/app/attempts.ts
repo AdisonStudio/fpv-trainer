@@ -4,7 +4,7 @@ import { computeMetrics, DEFAULT_RECOVERY, type Metrics } from '../analysis/metr
 import type { DemoRun } from '../maneuvers/demo';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
 import { evaluate, flagText, statusText, type Evaluation } from '../maneuvers/evaluate';
-import { maneuverName } from '../maneuvers/text';
+import { maneuverName, mistakeName } from '../maneuvers/text';
 import type { ManeuverDef, PhaseId } from '../maneuvers/types';
 import { ceilingAt, type Arena } from '../physics/arena';
 import { durationMs, type Recording } from '../record/recording';
@@ -30,6 +30,7 @@ export interface Attempt {
   completed: boolean;
   drone: DroneSpec;
   imported: boolean; // loaded from a file: shown as such, never counts toward the streak
+  mistake?: string | null; // demo of a mistake (id in maneuver.mistakes)
 }
 
 export interface AttemptInput {
@@ -43,6 +44,7 @@ export interface AttemptInput {
   completed: boolean;
   drone: DroneSpec;
   arena: Arena;
+  mistake?: string | null; // demo of a mistake (id in maneuver.mistakes)
 }
 
 /** Keeps the last attempts and the clean-attempt streak (spec: 通過條件預設連續 3 次達標). */
@@ -70,7 +72,9 @@ export class AttemptLog {
     const window = samples.filter((s) => s.t >= from && s.t <= to);
     const loss = evaluation?.loss ?? withNotableLoss(analyzeAltitudeLoss(window.length > 1 ? window : samples, a.drone), metrics.maxLoss);
     const id = this.nextId++;
-    const what = (imported ? `${t('history.imported')} ` : '') + (a.maneuver ? `${maneuverName(a.maneuver)}・${a.mode ? modeLabel(a.mode) : ''}` : t('phase.free'));
+    const mistake = a.maneuver?.mistakes?.find((m) => m.id === a.mistake);
+    const what = (imported ? `${t('history.imported')} ` : '') + (a.maneuver ? `${maneuverName(a.maneuver)}・${a.mode ? modeLabel(a.mode) : ''}` : t('phase.free'))
+      + (mistake && a.maneuver ? `・✗ ${mistakeName(a.maneuver, mistake)}` : '');
     const verdict = evaluation ? `${statusText(evaluation.status)}${evaluation.flags.length ? ` (${evaluation.flags.map(flagText).join(', ')})` : ''}` : `${(durationMs(a.recording) / 1000).toFixed(0)} s`;
     const attempt: Attempt = { ...a, id, label: `#${id} ${what} ${verdict}`, evaluation, metrics, loss, imported };
     // Only full practice runs count toward passing; demos and segments are for learning.

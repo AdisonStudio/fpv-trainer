@@ -1,7 +1,7 @@
 import type { Attempt, AttemptInput } from '../app/attempts';
 import { t } from '../i18n/i18n';
 import type { ControlFrame } from '../input/types';
-import { PHASE_IDS, type ManeuverDef } from '../maneuvers/types';
+import { PHASE_IDS, type ManeuverDef, type PhaseId } from '../maneuvers/types';
 import { ARENAS, type ArenaId } from '../physics/arena';
 import type { FlightSample } from '../sim/sample';
 
@@ -24,7 +24,7 @@ const round = (_k: string, v: unknown) => (typeof v === 'number' && !Number.isIn
 export function exportAttempts(attempts: readonly Attempt[]): string {
   const list: FileAttempt[] = attempts.map((a) => ({
     maneuver: a.maneuver, mode: a.mode, segment: a.segment, recording: a.recording, releasedT: a.releasedT,
-    demoOffset: a.demoOffset, completed: a.completed, drone: a.drone, arena: a.arena.id, demoInputs: a.demo?.inputs ?? null,
+    demoOffset: a.demoOffset, completed: a.completed, drone: a.drone, arena: a.arena.id, demoInputs: a.demo?.inputs ?? null, mistake: a.mistake ?? null,
   }));
   return JSON.stringify({ format: ATTEMPT_FILE_FORMAT, version: ATTEMPT_FILE_VERSION, attempts: list }, round);
 }
@@ -90,6 +90,8 @@ function checkManeuver(m: unknown): void {
   nums(d.demo, ['hoverMs', 'punchThrottle', 'punchMs', 'flipThrottle', 'releaseDeg'], 'maneuver.demo');
   need(Array.isArray(d.phases) && d.phases.every((p) => isObj(p) && PHASE_IDS.includes(p.id)
     && (['name', 'goal', 'left', 'right'] as const).every((k) => typeof p[k] === 'string')), 'maneuver.phases');
+  need(d.mistakes === undefined || (Array.isArray(d.mistakes) && d.mistakes.every((x) => isObj(x) && typeof x.id === 'string'
+    && typeof x.name === 'string' && typeof x.hint === 'string' && PHASE_IDS.includes(x.phase as PhaseId) && isObj(x.demo))), 'maneuver.mistakes');
 }
 
 function toInput(raw: unknown): AttemptInput {
@@ -98,6 +100,7 @@ function toInput(raw: unknown): AttemptInput {
   need(typeof a.arena === 'string' && a.arena in ARENAS, `arena ${String(a.arena)}`);
   if (a.maneuver !== null) checkManeuver(a.maneuver);
   need(a.mode === null || ['demo', 'segment', 'practice'].includes(a.mode), 'mode');
+  need(a.mistake === undefined || a.mistake === null || typeof a.mistake === 'string', 'mistake');
   need(a.segment === null || PHASE_IDS.includes(a.segment), 'segment');
   need(isNum(a.releasedT) && (a.demoOffset === null || isNum(a.demoOffset)) && typeof a.completed === 'boolean', 'releasedT');
   nums(a.drone, ['propInch', 'motorCount', 'motorThrustKgf', 'massKg', 'wheelbaseMm', 'cameraUptiltDeg', 'dragCoeff', 'linearDrag', 'rateTimeConstantS'], 'drone');
@@ -109,6 +112,6 @@ function toInput(raw: unknown): AttemptInput {
   need(a.demoInputs === null || (Array.isArray(a.demoInputs) && a.demoInputs.every((f) => isObj(f) && isNum(f.t) && isNum(f.pitch) && isNum(f.throttle))), 'demoInputs');
   return {
     maneuver: a.maneuver, mode: a.mode, segment: a.segment, recording: a.recording, releasedT: a.releasedT, demoOffset: a.demoOffset,
-    completed: a.completed, drone: a.drone, arena: ARENAS[a.arena], demo: a.demoInputs ? { inputs: a.demoInputs, samples: [] } : null,
+    completed: a.completed, drone: a.drone, arena: ARENAS[a.arena], demo: a.demoInputs ? { inputs: a.demoInputs, samples: [] } : null, mistake: a.mistake ?? null,
   };
 }

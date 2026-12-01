@@ -2,16 +2,17 @@ import { t } from '../i18n/i18n';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
 import { hoverStick, type FcSettings } from '../fc/command';
 import type { ControlFrame } from '../input/types';
-import { demoFrameAt, generateDemo, maneuverStart, type DemoRun } from '../maneuvers/demo';
+import { demoFrameAt, maneuverStart, type DemoRun } from '../maneuvers/demo';
 import { ManeuverTracker, type TrackerView } from '../maneuvers/tracker';
-import type { DemoParams, ManeuverDef, PhaseId } from '../maneuvers/types';
+import type { DemoParams, ManeuverDef, MistakeDef, PhaseId } from '../maneuvers/types';
 import type { Arena } from '../physics/arena';
-import { Recorder } from '../record/recording';
+import { indexAt, Recorder } from '../record/recording';
 import { FlightSim } from '../sim/flight-sim';
 import { InputTimeline, NEUTRAL } from '../sim/input-timeline';
 import type { FlightSample } from '../sim/sample';
 import { AttemptLog, type Attempt, type TrainingMode } from './attempts';
-import { airborneAt, restingAt } from '../physics/state';
+import { restingAt } from '../physics/state';
+import { activeMistake, DemoRuns, segmentStart } from './demo-runs';
 
 export interface SessionConfig {
   drone: DroneSpec;
@@ -24,6 +25,7 @@ export interface SessionConfig {
   startAltitude: number;
   passStreak: number; // clean practice runs in a row needed to pass
   demo: DemoParams | null; // overrides the maneuver's demo parameters
+  mistake: string | null; // demo mode: fly this mistake, the correct demo alongside
 }
 
 const KEEP_INPUT_MS = 5000;
@@ -35,8 +37,8 @@ export class Session {
   private timeline = new InputTimeline();
   private recorder = new Recorder();
   private tracker: ManeuverTracker | null = null;
-  private demoRun: DemoRun | null = null;
-  private demoCache: { key: string; run: DemoRun } | null = null;
+  private demoRun: DemoRun | null = null; // the correct demo (stick overlay, reference)
+  private readonly demos = new DemoRuns();
   private releaseThrottle = 0;
   private releasedT: number | null = null;
   private demoOffset: number | null = null;
@@ -58,17 +60,28 @@ export class Session {
   get config(): SessionConfig { return this.cfg; }
   get latest(): FlightSample { return this.current; }
   get held(): boolean { return this.sim.held; }
-
   get trackerView(): TrackerView | null { return this.tracker?.view ?? null; }
   get recording(): readonly FlightSample[] { return this.recorder.view(); }
-
   /** Throttle stick that releases a held craft (hover, or the demo's throttle at a segment start). */
   get releaseAt(): number { return this.releaseThrottle; }
+  /** The mistake being demonstrated (demo mode only). */
+  get mistake(): MistakeDef | null { return activeMistake(this.cfg.maneuver, this.cfg.mode, this.cfg.mistake); }
 
-  /** The demo's stick input matching sample time t (for the stick overlay), or null. */
+  /** Time in the correct demo matching sample time t (the demo starts at release), or null. */
+  private demoTime(t: number): number | null {
+    return this.releasedT !== null && this.demoOffset !== null ? t - this.releasedT + this.demoOffset : null;
+  }
+
+  /** While a mistake plays: the correct demo's path up to sample time t, for comparison. */
+  reference(t: number): readonly FlightSample[] | null {
+    const at = this.demoTime(t);
+    return this.mistake && this.demoRun && at !== null ? this.demoRun.samples.slice(0, indexAt(this.demoRun.samples, at) + 1) : null;
+  }
+
+  /** The correct demo's stick input matching sample time t (stick overlay), or null. */
   demoFrame(t: number): ControlFrame | null {
-    const { demoRun: run, releasedT: r, demoOffset: o } = this;
-    return run && r !== null && o !== null ? demoFrameAt(run, t - r + o) : null;
+    const at = this.demoTime(t);
+    return this.demoRun && at !== null ? demoFrameAt(this.demoRun, at) : null;
   }
 
   configure(change: Partial<SessionConfig>): void {
@@ -99,25 +112,16 @@ export class Session {
       return;
     }
     const hover = hoverStick(c.fc, c.drone);
-    this.demoRun = this.getDemo(def);
-    let start = maneuverStart(def, c);
-    let from: { phase: PhaseId; turned: number } = { phase: 'prep', turned: 0 };
-    this.releaseThrottle = hover;
-    this.demoOffset = 0;
-    if (c.mode === 'segment' && c.segment !== 'prep') {
-      const run = this.demoRun;
-      const probe = new ManeuverTracker(def, hover);
-      const at = run.samples.find((s) => probe.feed(s, false, true).phase === c.segment);
-      if (!at) throw new Error(t('error.segmentStart'));
-      start = airborneAt(at.state.pos, at.state.q, at.state.vel, at.state.omega);
-      from = { phase: c.segment, turned: probe.view.turned };
-      this.releaseThrottle = at.input.throttle;
-      this.demoOffset = at.t;
-    }
+    this.demoRun = this.demos.get(def, c);
+    const { start, from, releaseThrottle, demoOffset } = c.mode === 'segment' && c.segment !== 'prep'
+      ? segmentStart(def, hover, this.demoRun, c.segment)
+      : { start: maneuverStart(def, c), from: { phase: 'prep' as PhaseId, turned: 0 }, releaseThrottle: hover, demoOffset: 0 };
+    this.releaseThrottle = releaseThrottle;
+    this.demoOffset = demoOffset;
     this.sim.reset(c, start);
     this.sim.held = c.mode !== 'demo';
     this.tracker = new ManeuverTracker(def, hover, from);
-    if (c.mode === 'demo') this.timeline = new InputTimeline(this.demoRun.inputs);
+    if (c.mode === 'demo') this.timeline = new InputTimeline(this.demos.get(def, c, this.mistake).inputs); // a mistake plays its own run
     this.current = this.sim.latest;
   }
 
@@ -182,7 +186,7 @@ export class Session {
     const attempt = this.log.add({
       maneuver: this.effectiveManeuver(), mode: c.maneuver ? c.mode : null, segment: c.maneuver && c.mode === 'segment' ? c.segment : null,
       recording, releasedT: this.releasedT, demoOffset: this.demoOffset, demo: this.demoRun,
-      completed: this.tracker?.view.status === 'Completed', drone: c.drone, arena: c.arena,
+      completed: this.tracker?.view.status === 'Completed', drone: c.drone, arena: c.arena, mistake: this.mistake?.id ?? null,
     });
     this.result = attempt;
   }
@@ -191,11 +195,5 @@ export class Session {
     const m = this.cfg.maneuver;
     if (!m) return null;
     return { ...m, start: { ...m.start, altitude: this.cfg.startAltitude }, demo: this.cfg.demo ?? m.demo, passStreak: this.cfg.passStreak };
-  }
-
-  private getDemo(def: ManeuverDef): DemoRun {
-    const key = JSON.stringify([def.id, def.demo, def.start, this.cfg.fc, this.cfg.arena.id]);
-    if (this.demoCache?.key !== key) this.demoCache = { key, run: generateDemo(def, def.demo, this.cfg) };
-    return this.demoCache.run;
   }
 }

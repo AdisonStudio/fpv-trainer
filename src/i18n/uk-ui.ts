@@ -257,4 +257,7 @@ export const UK_UI: UiTable = {
   'set.curve.bezier': "Betaflight 2025.12 і новіші",
   'set.curve.legacy': "Betaflight 4.5 і старіші",
   'set.limit': "Throttle Limit",
+  'top.version': "Варіант",
+  'mistake.correct': "Правильний рух",
+  'phase.mistakeDemo': "Демо помилки: {name}. Помаранчеві точки — правильні стіки; бліда траєкторія й апарат — правильний рух. R — повтор",
 };

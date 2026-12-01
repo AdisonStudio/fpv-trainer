@@ -39,6 +39,19 @@ export interface DemoParams {
   punchMs: number;
   flipThrottle: number; // throttle while inverted
   releaseDeg: number; // centre the pitch stick here; the rate lag carries the rest
+  brakeDelayMs?: number; // after upright, wait this long before braking (a mistake; default 0)
+}
+
+/**
+ * A common mistake, flown by the same scripted pilot with some demo parameters changed. Shown in
+ * demo mode as the main run, with the correct demo alongside for comparison.
+ */
+export interface MistakeDef {
+  id: string;
+  name: string;
+  phase: PhaseId; // where it happens (its card gets the hint)
+  hint: string; // what the sticks do wrong
+  demo: Partial<DemoParams>;
 }
 
 export interface ManeuverDef {
@@ -56,4 +69,5 @@ export interface ManeuverDef {
   thresholds: Thresholds;
   demo: DemoParams;
   passStreak: number; // consecutive clean attempts to pass
+  mistakes?: readonly MistakeDef[]; // demo-only wrong versions
 }

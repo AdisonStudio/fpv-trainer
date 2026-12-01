@@ -11,7 +11,7 @@ import { FC } from './helpers';
 const HOVER = hoverStick(FC, DEFAULT_DRONE);
 const base: SessionConfig = {
   drone: DEFAULT_DRONE, arena: ARENAS.gym, fc: FC, maneuver: BACKFLIP, mode: 'practice',
-  segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null,
+  segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null, mistake: null,
 };
 const FRAME = 1000 / 60;
 const run = (s: Session, ms: number, sticks: Partial<ControlFrame> = {}, armed = true) => {

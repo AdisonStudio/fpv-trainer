@@ -257,4 +257,7 @@ export const EN_UI: UiTable = {
   'set.curve.bezier': "Betaflight 2025.12 and later",
   'set.curve.legacy': "Betaflight 4.5 and earlier",
   'set.limit': "Throttle Limit",
+  'top.version': "Version",
+  'mistake.correct': "Correct move",
+  'phase.mistakeDemo': "Mistake demo: {name}. Orange dots = the correct sticks; the pale path and craft = the correct move. R replays",
 };

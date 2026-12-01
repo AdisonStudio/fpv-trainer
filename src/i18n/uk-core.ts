@@ -129,4 +129,10 @@ export const UK_CORE: CoreTable = {
   'throttle.curve': "Невідома версія кривої газу",
   'throttle.hover': "Throttle Hover має бути від 0.05 до 0.95",
   'throttle.limit': "Тип Throttle Limit має бути Off, Scale або Clip, а відсоток — 25–100",
+  'maneuver.backflip.mistake.throttle-held.name': "Газ не скинуто після ривка",
+  'maneuver.backflip.mistake.throttle-held.hint': "Лівий стік: газ ривка так і не скинуто, тож після вирівнювання апарат швидко падає і потребує багато газу, щоб зупинитися",
+  'maneuver.backflip.mistake.late-release.name': "Пізно відпущено стік",
+  'maneuver.backflip.mistake.late-release.hint': "Правий стік: pitch відпущено лише близько 375°, тож апарат перекручується",
+  'maneuver.backflip.mistake.late-brake.name': "Пізнє гальмування після вирівнювання",
+  'maneuver.backflip.mistake.late-brake.hint': "Лівий стік: газ додано лише через 0.4 с після вирівнювання",
 };

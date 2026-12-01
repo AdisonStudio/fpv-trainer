@@ -257,4 +257,7 @@ export const JA_UI: UiTable = {
   'set.curve.bezier': "Betaflight 2025.12 以降",
   'set.curve.legacy': "Betaflight 4.5 以前",
   'set.limit': "Throttle Limit",
+  'top.version': "バージョン",
+  'mistake.correct': "正しい動作",
+  'phase.mistakeDemo': "失敗例：{name}。オレンジの点＝正しいスティック、淡い軌跡と機体＝正しい動作。R で再生",
 };

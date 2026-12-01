@@ -129,4 +129,10 @@ export const JA_CORE: CoreTable = {
   'throttle.curve': "不明なスロットルカーブのバージョン",
   'throttle.hover': "Throttle Hover は 0.05〜0.95 にしてください",
   'throttle.limit': "Throttle Limit の種類は Off／Scale／Clip、割合は 25〜100 にしてください",
+  'maneuver.backflip.mistake.throttle-held.name': "パンチ後にスロットルを戻さない",
+  'maneuver.backflip.mistake.throttle-held.hint': "左スティック：パンチのスロットルを戻さないため、水平に戻った時に高速で落下し、止めるのに大きくスロットルが必要",
+  'maneuver.backflip.mistake.late-release.name': "スティックを離すのが遅い",
+  'maneuver.backflip.mistake.late-release.hint': "右スティック：約 375° でようやく pitch を戻すため回りすぎる",
+  'maneuver.backflip.mistake.late-brake.name': "水平に戻った後のスロットルが遅い",
+  'maneuver.backflip.mistake.late-brake.hint': "左スティック：水平に戻って 0.4 秒後にようやくスロットルでブレーキ",
 };

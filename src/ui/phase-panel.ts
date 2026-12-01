@@ -1,7 +1,7 @@
 import { t, type UiKey } from '../i18n/i18n';
-import { phaseText } from '../maneuvers/text';
+import { mistakeHint, mistakeName, phaseText } from '../maneuvers/text';
 import type { TrackerView } from '../maneuvers/tracker';
-import { PHASE_IDS, type ManeuverDef, type PhaseId } from '../maneuvers/types';
+import { PHASE_IDS, type ManeuverDef, type MistakeDef, type PhaseId } from '../maneuvers/types';
 import { byId, h, setText } from './dom';
 
 export interface PhaseOptions {
@@ -22,6 +22,7 @@ export interface PhasePanelState {
   replaying: boolean;
   flightMode: 'acro' | 'angle' | 'horizon';
   options: PhaseOptions;
+  mistake: MistakeDef | null; // a mistake demo: its phase card says what goes wrong
 }
 
 const STATUS_HINT: Partial<Record<string, UiKey>> = {
@@ -57,13 +58,16 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
   const opts = h('div', { class: 'opts' }, ...Object.values(rows).flat());
   root.append(h('div', { class: 'status' }, h('h2', {}, t('phase.title')), statusName, statusHint), cards, opts);
   let built: ManeuverDef | null | undefined;
+  let builtMistake: MistakeDef | null = null;
 
   return (s) => {
-    if (built !== s.maneuver) {
+    if (built !== s.maneuver || builtMistake !== s.mistake) {
       built = s.maneuver;
+      builtMistake = s.mistake;
       const m = s.maneuver!; // only dereferenced when there is a maneuver
+      const wrong = (p: PhaseId) => (s.mistake?.phase === p ? [h('div', { class: 'mistake' }, `✗ ${mistakeHint(m, s.mistake)}`)] : []);
       cards.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('div', { class: 'card', 'data-phase': p.id },
-        h('b', {}, phaseText(m, p, 'name')), h('div', {}, phaseText(m, p, 'goal')), h('div', {}, t('phase.left', { v: phaseText(m, p, 'left') })), h('div', {}, t('phase.right', { v: phaseText(m, p, 'right') })))));
+        h('b', {}, phaseText(m, p, 'name')), h('div', {}, phaseText(m, p, 'goal')), h('div', {}, t('phase.left', { v: phaseText(m, p, 'left') })), h('div', {}, t('phase.right', { v: phaseText(m, p, 'right') })), ...wrong(p.id))));
       if (!s.maneuver) cards.replaceChildren(h('div', { class: 'card free' }, h('b', {}, t('phase.free')), h('div', {}, t('phase.freeGoal')), h('div', {}, t('phase.freeNote'))));
       segment.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('option', { value: p.id }, p.id === 'prep' ? t('phase.whole') : phaseText(m, p, 'name'))));
     }
@@ -80,7 +84,7 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
     const hintKey = s.maneuver ? STATUS_HINT[status] : undefined;
     let hint = hintKey ? t(hintKey) : '';
     if (s.maneuver && s.held && s.armed) hint = t('phase.release', { p: (s.releaseAt * 100).toFixed(0) });
-    if (s.maneuver && s.mode === 'demo') hint = t('phase.demo');
+    if (s.maneuver && s.mode === 'demo') hint = s.mistake ? t('phase.mistakeDemo', { name: mistakeName(s.maneuver, s.mistake) }) : t('phase.demo');
     if (tr?.failReason) hint = t('phase.failHint', { reason: tr.failReason });
     if (s.maneuver && s.mode !== 'demo' && !s.replaying && s.flightMode === 'angle') hint = t('phase.angle');
     setText(statusHint, hint);

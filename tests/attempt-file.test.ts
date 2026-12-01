@@ -10,7 +10,7 @@ import { FC } from './helpers';
 
 /** A finished demo attempt, made the way the app makes them. */
 function demoAttempt(): Attempt {
-  const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.dome, fc: FC, maneuver: BACKFLIP, mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null });
+  const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.dome, fc: FC, maneuver: BACKFLIP, mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null, mistake: null });
   for (let i = 0; i < 300; i++) s.advance(1000 / 60, { ...NEUTRAL }, false);
   return s.log.last!;
 }
@@ -32,6 +32,12 @@ describe('trajectory files', () => {
     const practice = parseAttempts(exportAttempts([{ ...a, mode: 'practice' }]))[0]!;
     log.add(practice, true);
     expect(log.streak).toBe(0);
+  });
+
+  it('keeps the mistake id of a mistake demo', () => {
+    const a = demoAttempt();
+    const [input] = parseAttempts(exportAttempts([{ ...a, mistake: 'late-brake' }]));
+    expect(new AttemptLog().add(input!, true).label).toContain('✗');
   });
 
   it('exports several attempts in one file', () => {

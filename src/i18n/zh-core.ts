@@ -128,4 +128,10 @@ export const ZH_CORE = {
   'throttle.curve': "未知的 Throttle 曲線版本",
   'throttle.hover': "Throttle Hover 需介於 0.05–0.95",
   'throttle.limit': "Throttle Limit 類型需為 Off／Scale／Clip，百分比需介於 25–100",
+  'maneuver.backflip.mistake.throttle-held.name': "起跳後油門沒收",
+  'maneuver.backflip.mistake.throttle-held.hint': "左桿：起跳的油門一直沒收，翻正時高速往下掉，要補很多油才煞得住",
+  'maneuver.backflip.mistake.late-release.name': "放桿太晚",
+  'maneuver.backflip.mistake.late-release.hint': "右桿：轉到約 375° 才放 pitch，翻過頭",
+  'maneuver.backflip.mistake.late-brake.name': "翻正後補油太晚",
+  'maneuver.backflip.mistake.late-brake.hint': "左桿：回正後 0.4 秒才加油煞車",
 } as const;

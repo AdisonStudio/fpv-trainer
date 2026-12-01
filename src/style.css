@@ -103,6 +103,7 @@ button.mini { padding: 0 6px; font-size: 11px; }
 .phase .card.done { opacity: 0.85; border-color: #2e4a33; }
 .phase .card.free { display: block; opacity: 1; border: none; padding: 0; font-size: 13px; line-height: 1.5; } /* free flight: plain text across the row, not a phase card */
 .phase .card b { font-size: 13px; min-width: 4.5em; }
+.phase .card .mistake { color: #ff6b6b; font-weight: 600; flex-basis: 100%; } /* a mistake demo: what goes wrong in this phase */
 .phase .opts { flex: none; display: grid; grid-template-columns: auto auto; gap: 2px 6px; align-content: start; font-size: 12px; }
 .phase .opts input { width: 58px; padding: 0 4px; }
 .phase .opts select { padding: 0 4px; }

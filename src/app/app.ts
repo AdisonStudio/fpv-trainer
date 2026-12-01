@@ -52,12 +52,12 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const display = new Display(prefs.replaySpeed, (s) => savePrefs({ replaySpeed: s }));
   const options: PhaseOptions = { segment: 'prep', speed: 0.5, startAltitude: 10, punchThrottle: 0.6, passStreak: 3 };
   const choice = createTrainingControls((c) => {
-    configure({ maneuver: c.maneuver, mode: c.mode });
+    configure({ maneuver: c.maneuver, mode: c.mode, mistake: c.mistake });
     if (c.maneuver) flightMode.set('acro'); // a flip needs Acro; free flight keeps the remembered mode
   });
   const session = new Session({
     drone: DEFAULT_DRONE, arena: ARENAS[prefs.arena], fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
-    segment: options.segment, speed: options.speed, startAltitude: options.startAltitude, passStreak: options.passStreak, demo: null,
+    segment: options.segment, speed: options.speed, startAltitude: options.startAltitude, passStreak: options.passStreak, demo: null, mistake: choice.mistake,
   });
   /** Any change of maneuver/mode/arena/options restarts the attempt; errors are shown, not thrown. */
   function configure(change: Parameters<Session['configure']>[0]): void {
@@ -167,7 +167,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       ruler(f.upTo, f.sample, arena, collisionRadiusM(DEFAULT_DRONE));
       phasePanel({
         maneuver, mode: session.config.mode, tracker: f.tracker, held: session.held && !f.replaying, armed: live.armed,
-        releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options,
+        releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options, mistake: f.mistake,
       });
       timeline({
         samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? false,
@@ -180,7 +180,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       setText(badge, f.replaying ? f.label : t('app.paused'));
       inspect(f.upTo);
       scene.render(f.sample, view.rig, view.goggle, arena, {
-        trail: f.upTo, ended: f.ended, ghosts: f.ghosts, ...trail(), showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked, showNose: toggles.nose.checked,
+        trail: f.upTo, ended: f.ended, ghosts: f.ghosts, ...trail(), showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked, showNose: toggles.nose.checked, reference: f.reference,
       });
       fps(now);
       requestAnimationFrame(frame);

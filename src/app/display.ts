@@ -3,7 +3,7 @@ import type { LossReport } from '../analysis/altitude-loss';
 import { ghostSamples, type Ghost } from '../analysis/ghosts';
 import { demoFrameAt } from '../maneuvers/demo';
 import type { TrackerView } from '../maneuvers/tracker';
-import type { ManeuverDef, PhaseId } from '../maneuvers/types';
+import type { ManeuverDef, MistakeDef, PhaseId } from '../maneuvers/types';
 import type { ControlFrame } from '../input/types';
 import { Player } from '../record/player';
 import { indexAt, type Recording } from '../record/recording';
@@ -24,7 +24,9 @@ export interface Frame {
   tracker: TrackerView | null;
   attempt: Attempt | null; // for the metrics row
   rotation0: number;
-  demo: ControlFrame | null;
+  demo: ControlFrame | null; // the correct demo's sticks at this moment
+  reference: readonly FlightSample[] | null; // a mistake demo: the correct demo's path so far
+  mistake: MistakeDef | null;
   label: string;
 }
 
@@ -103,18 +105,22 @@ export class Display {
       return {
         sample, replaying: false, samples: all, upTo: all, cursorT: sample.t, ended: false, ghosts: g(all), loss: null,
         tracker: session.trackerView, attempt: session.result, rotation0: all[0]?.rotation.pitch ?? sample.rotation.pitch,
-        demo: session.demoFrame(sample.t), label: t('disp.live'),
+        demo: session.demoFrame(sample.t), reference: session.reference(sample.t), mistake: session.mistake, label: t('disp.live'),
       };
     }
     const rec = this.player.recording;
     if (this.ghostCache?.rec !== rec) this.ghostCache = { rec, ghosts: g(rec.samples) };
     const sample = this.player.sample;
     const a = this.attempt;
-    const demo = a?.demo && a.demoOffset !== null ? demoFrameAt(a.demo, sample.t - a.releasedT + a.demoOffset) : null;
+    const at = a?.demo && a.demoOffset !== null ? sample.t - a.releasedT + a.demoOffset : null;
+    const demo = at !== null ? demoFrameAt(a!.demo!, at) : null;
+    const mistake = a?.maneuver?.mistakes?.find((m) => m.id === a.mistake) ?? null;
+    const ref = mistake && at !== null ? a!.demo!.samples : null; // imported attempts have no demo samples: empty
+    const reference = ref?.length ? ref.slice(0, indexAt(ref, at!) + 1) : null;
     return {
       sample, replaying: true, samples: rec.samples, upTo: rec.samples.slice(0, indexAt(rec.samples, sample.t) + 1),
       cursorT: sample.t, ended: true, ghosts: this.ghostCache.ghosts.filter((x) => x.sample.t <= sample.t || !this.player!.playing),
-      loss: a?.loss ?? null, tracker: replayTracker(sample), attempt: a, rotation0: rec.samples[0]!.rotation.pitch, demo,
+      loss: a?.loss ?? null, tracker: replayTracker(sample), attempt: a, rotation0: rec.samples[0]!.rotation.pitch, demo, reference, mistake,
       label: a ? t('disp.replay', { label: a.label }) : t('disp.replayCurrent'),
     };
   }
