@@ -104,3 +104,33 @@ export const CIRCLE_DRILL: DrillDef = {
     return running(checks, t(side === 'eight' && first >= 0 ? 'drill.step.loopBlue' : 'drill.step.loopGrey'));
   },
 };
+
+// ── Orbit (Level 3): two laps around the grey tree at 8 m with the nose on the tree (FPV Training Matrix §14.2).
+const ORBIT = { radius: 8, tolerance: 2, height: 1, nose: 30, laps: 2 };
+const toCenter = (p: Point) => Math.atan2(GREY.x - p.pos.x, -(GREY.z - p.pos.z)) * (180 / Math.PI); // heading that looks at the tree
+
+export const ORBIT_DRILL: DrillDef = {
+  id: 'orbit',
+  sides: ['left', 'right'],
+  timeoutMs: 90_000,
+  start: () => ({ pos: vec3(GREY.x + ORBIT.radius, HEIGHT, GREY.z), headingDeg: -90 }), // east of the tree, looking at it
+  marks: () => [{ kind: 'ring', center: GREY, radius: ORBIT.radius, height: HEIGHT }],
+  evaluate(track) {
+    let total = 0;
+    let end = -1;
+    for (let i = 1; i < track.length && end < 0; i++) {
+      total += sweptAngle([track[i - 1]!, track[i]!], GREY);
+      if (Math.abs(total) >= 360 * ORBIT.laps) end = i;
+    }
+    const flown = end < 0 ? track : track.slice(0, end + 1);
+    const checks = [
+      atLeast('laps', Math.floor(Math.abs(total) / 360), ORBIT.laps, `/${ORBIT.laps}`, `${ORBIT.laps}/${ORBIT.laps}`),
+      atMost('radius', maxOf(flown.map((p) => Math.abs(groundDistance(p.pos, GREY) - ORBIT.radius))), ORBIT.tolerance, 'm', `±${ORBIT.tolerance} m`),
+      atMost('height', maxOf(flown.map((p) => Math.abs(p.pos.y - HEIGHT))), ORBIT.height, 'm', `±${ORBIT.height} m`),
+      atMost('noseToCenter', maxOf(flown.map((p) => headingError(p.headingDeg, toCenter(p)))), ORBIT.nose, '°'),
+    ];
+    if (end >= 0 || crashed(track) || elapsed(track) >= 90_000) return finished(checks, crashed(track));
+    return running(checks, t('drill.step.loopGrey'));
+  },
+};
+

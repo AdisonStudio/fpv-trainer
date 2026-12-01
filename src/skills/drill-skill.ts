@@ -5,13 +5,13 @@ import { DrillRun } from '../drills/drill-run';
 import { sideFor } from '../drills/drills';
 import { drillName } from '../drills/text';
 import type { DrillDef } from '../drills/types';
-import type { HasCourse, Skill, SkillRun } from './types';
+import type { HasCourse, Level, Skill, SkillRun } from './types';
 
-/** A Level 1 drill as a skill: held mid-air at its start, judged by its course evaluation. */
-export function drillSkill(def: DrillDef): Skill {
+/** A path drill (Level 1, or a path trick such as Orbit) as a skill: held mid-air at its start, judged by its course evaluation. */
+export function drillSkill(def: DrillDef, level: Level = 1): Skill {
   return {
     id: def.id,
-    level: 1,
+    level,
     kind: 'path',
     name: () => drillName(def.id),
     description: () => tOr(`skill.${def.id}.desc`, ''),

@@ -17,6 +17,7 @@ export const DRILL_MISTAKES: Readonly<Record<string, readonly string[]>> = {
   turns: ['wide', 'drift'],
   circle: ['spiral', 'uneven'],
   landing: ['chop', 'drift'],
+  orbit: ['spiral', 'nose-off'],
 };
 
 const mistakes = new Map<string, MistakeDef>();

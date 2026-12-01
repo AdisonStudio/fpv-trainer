@@ -132,6 +132,17 @@ export function demoPlan(id: DrillId, side: DrillSide, mistake: string | null): 
       const t1 = lapMs(15, 5) - 300;
       return { plan: (t) => (t <= t1 ? one(t) : two(t - t1)), style: STEADY };
     }
+    case 'orbit': { // two laps at 8 m, the nose kept on the tree
+      const r = (f: number) => (m === 'spiral' ? 8 - 3 * f : 8);
+      const ring = laps(GREY, r, 0, s === -1 ? 1 : -1, 3, 2 * lapMs(8, 3));
+      return {
+        plan: (t) => {
+          const sp = ring(t);
+          return sp && { ...sp, headingDeg: Math.atan2(GREY.x - sp.pos.x, -(GREY.z - sp.pos.z)) / DEG + (m === 'nose-off' ? 50 : 0) };
+        },
+        style: STEADY,
+      };
+    }
     case 'landing': {
       const missBy = m === 'drift' ? 1.2 : 0;
       const plan = (t: number): Setpoint | null => {
