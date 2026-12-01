@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { BALLOONS, CROSS_TREES, FIELD_TREES, GRASS_START } from '../physics/obstacles';
+import { buildBalloon, buildTree } from './obstacle-meshes';
 import { grassTexture, padTexture } from './textures';
 
 export const GRASS = { flyable: 200, ground: 800, pad: 2 } as const;
 
 function trees(): THREE.InstancedMesh {
-  // Ring of simple trees outside the flyable area, for depth cues in the goggle view.
+  // Far ring of simple trees outside the flyable area (scenery only, no collision), for depth cues.
   const count = 90;
   const mesh = new THREE.InstancedMesh(
     new THREE.ConeGeometry(2.5, 9, 7),
@@ -38,7 +40,7 @@ function boundary(): THREE.Group {
   return group;
 }
 
-/** Open grass field: 200 × 200 m flyable, takeoff pad at the origin with a forward arrow. */
+/** Open grass field: 200 × 200 m flyable; a cross of coloured trees in the middle, scattered trees, balloons. */
 export function buildGrass(): THREE.Group {
   const group = new THREE.Group();
   const ground = new THREE.Mesh(
@@ -51,7 +53,7 @@ export function buildGrass(): THREE.Group {
     new THREE.MeshLambertMaterial({ map: padTexture() }),
   );
   pad.rotation.x = -Math.PI / 2;
-  pad.position.y = 0.01;
-  group.add(ground, pad, boundary(), trees());
+  pad.position.set(GRASS_START.x, 0.01, GRASS_START.z);
+  group.add(ground, pad, boundary(), trees(), ...[...CROSS_TREES, ...FIELD_TREES].map(buildTree), ...BALLOONS.map(buildBalloon));
   return group;
 }

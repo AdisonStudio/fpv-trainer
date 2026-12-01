@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { DOME, domeRoof } from '../physics/arena';
+import { DRUMS } from '../physics/obstacles';
+import { buildDrum } from './obstacle-meshes';
 
 const STAND_TOP = 22; // m, top row of the seating bowl [GUESS]
 const FRONT_WALL = 1.2; // m, wall in front of the first row
@@ -116,6 +118,6 @@ export function buildDome(): THREE.Group {
   const group = new THREE.Group();
   const floor = new THREE.Mesh(new THREE.CircleGeometry(DOME.outerRadius, 128), new THREE.MeshLambertMaterial({ map: turfTexture() }));
   floor.rotation.x = -Math.PI / 2;
-  group.add(floor, bowl(), roof(), landmark());
+  group.add(floor, bowl(), roof(), landmark(), ...DRUMS.map(buildDrum));
   return group;
 }
