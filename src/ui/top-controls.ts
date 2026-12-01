@@ -43,3 +43,14 @@ export function wireTabs(): void {
     });
   }
 }
+
+/** Connection pill (state name doubles as its CSS class) and the selected device name. */
+export function createConnectionView(): (connection: string, device: string | null) => void {
+  const pill = byId('conn-pill');
+  const name = byId('conn-device');
+  return (connection, device) => {
+    setText(pill, connection);
+    pill.className = `pill ${connection}`;
+    setText(name, device ?? '');
+  };
+}

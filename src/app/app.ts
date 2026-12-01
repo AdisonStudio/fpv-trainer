@@ -20,7 +20,9 @@ import { createPhasePanel, type PhaseOptions } from '../ui/phase-panel';
 import { createSettingsPanel } from '../ui/settings-panel';
 import { createStickView } from '../ui/stick-view';
 import { createTimeline } from '../ui/timeline';
-import { createFlightModeControl, createFpsCounter, wireTabs } from '../ui/top-controls';
+import { createTrailMenu } from '../ui/trail-menu';
+import { createTrailInspect } from './trail-inspect';
+import { createConnectionView, createFlightModeControl, createFpsCounter, wireTabs } from '../ui/top-controls';
 import { createWizardDialog } from '../ui/wizard-dialog';
 import { Display } from './display';
 import type { InputController } from './input-controller';
@@ -94,9 +96,10 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     replayLast: () => session.log.last && display.replay(session.log.last),
   });
   const history = createHistoryPanel((a) => display.replay(a));
-  byId('clear-trail').addEventListener('click', () => (display.trailClearedAt = session.latest.t));
+  const trail = createTrailMenu(storage, () => (display.trailClearedAt = session.latest.t));
+  const inspect = createTrailInspect(scene, (t) => display.seek(t, session));
   wireTabs();
-  const toggles = { trail: byId<HTMLInputElement>('show-trail'), ghosts: byId<HTMLInputElement>('show-ghosts'), spread: byId<HTMLInputElement>('ghost-spread'), demo: byId<HTMLInputElement>('show-demo-stick'), nose: byId<HTMLInputElement>('show-nose') };
+  const toggles = { ghosts: byId<HTMLInputElement>('show-ghosts'), spread: byId<HTMLInputElement>('ghost-spread'), demo: byId<HTMLInputElement>('show-demo-stick'), nose: byId<HTMLInputElement>('show-nose') };
   const controller = createControllerPanel(input);
   const wizard = createWizardDialog(input);
   const sticks = createStickView();
@@ -105,15 +108,14 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const metrics = createMetricsBar();
   const keyHelp = createKeyHelp();
   const keyboard = createKeyboardInput();
-  const [pill, deviceName, source, badge] = ['conn-pill', 'conn-device', 'input-source', 'replay-badge'].map((id) => byId(id)) as
-    [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+  const [source, badge] = [byId('input-source'), byId('replay-badge')];
+  const connection = createConnectionView();
   const fps = createFpsCounter();
   const flightMode = createFlightModeControl();
   createLayoutControl(storage);
   createLangControl(storage, () => session.log.all.length > 0);
   const pause = createPauseKey(display);
   const sound = createSoundDriver(storage, notice);
-  const radius = collisionRadiusM(DEFAULT_DRONE);
   let controllerWasReady = false;
   let last = performance.now();
   const poller = setInterval(() => {
@@ -128,7 +130,6 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const leave = () => input.tick(performance.now(), false);
   document.addEventListener('visibilitychange', () => document.hidden && leave());
   window.addEventListener('blur', leave);
-
   const frame = (now: number) => {
     try {
       const gap = Math.max(1e-6, now - last);
@@ -155,9 +156,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       if (arena.id !== sceneArena) scene.setArena((sceneArena = arena.id));
       // Replay and demo show the arm state they flew with; live shows the gate (a paused sample can be stale).
       const shownArmed = f.replaying || (maneuver && session.config.mode === 'demo') ? f.sample.input.arm : live.armed;
-      setText(pill, snap.connection);
-      pill.className = `pill ${snap.connection}`;
-      setText(deviceName, snap.selected ?? '');
+      connection(snap.connection, snap.selected);
       setText(source, keys ? `${t('app.inputKeys')}${keys.gate.message ? ` | ${keys.gate.message}` : ''}` : t(canUseKeys ? 'app.inputLost' : 'app.inputRadio'));
       keyHelp(canUseKeys);
       controller(snap, now);
@@ -165,7 +164,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       const shownSticks = f.replaying ? f.sample.input : live.frame;
       sticks(shownSticks, shownArmed, now, toggles.demo.checked ? f.demo : null);
       panels(f.sample, shownArmed, f.rotation0, arena, view.goggle);
-      ruler(f.upTo, f.sample, arena, radius);
+      ruler(f.upTo, f.sample, arena, collisionRadiusM(DEFAULT_DRONE));
       phasePanel({
         maneuver, mode: session.config.mode, tracker: f.tracker, held: session.held && !f.replaying, armed: live.armed,
         releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options,
@@ -179,8 +178,9 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       sound(f, f.sample.input.arm, f.replaying ? (display.playback?.playing ?? false) : advancing); // arm as simulated (demo, gate)
       badge.hidden = !f.replaying && !pause.paused;
       setText(badge, f.replaying ? f.label : t('app.paused'));
+      inspect(f.upTo);
       scene.render(f.sample, view.rig, view.goggle, arena, {
-        trail: f.upTo, ended: f.ended, ghosts: f.ghosts, showTrail: toggles.trail.checked, showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked, showNose: toggles.nose.checked,
+        trail: f.upTo, ended: f.ended, ghosts: f.ghosts, ...trail(), showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked, showNose: toggles.nose.checked,
       });
       fps(now);
       requestAnimationFrame(frame);
