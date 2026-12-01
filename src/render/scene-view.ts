@@ -16,7 +16,8 @@ import { StrobeView } from './strobe';
 import { ThrustTicks } from './thrust-ticks';
 import { TrailView } from './trail';
 import type { TrailColorBy } from './trail-color';
-import { RibbonView } from './trail-ribbon';
+import { HeadingTicks } from './heading-ticks';
+import { MotorTrails } from './motor-trails';
 
 export interface GoggleSettings {
   uptiltDeg: number; // 0..60
@@ -29,10 +30,12 @@ export interface Overlays {
   ended: boolean; // show the end marker
   ghosts: readonly Ghost[];
   showTrail: boolean;
-  trailStyle: 'line' | 'ribbon';
+  trailStyle: 'line' | 'motors';
+  headingTicks: boolean;
   colorBy: TrailColorBy;
   thrustTicks: boolean;
   strobe: boolean;
+  strobeLite: boolean;
   showGhosts: boolean;
   spread: boolean;
   showNose: boolean; // arrow out of the nose
@@ -72,7 +75,8 @@ export class SceneView {
   private readonly gogCam = new THREE.PerspectiveCamera(90, 4 / 3, 0.02, 2000);
   private readonly heading = new HeadingTracker();
   private readonly trail = new TrailView();
-  private readonly ribbon = new RibbonView();
+  private readonly motors = new MotorTrails();
+  private readonly headingTicks = new HeadingTicks();
   private readonly ticks = new ThrustTicks();
   private readonly strobe = new StrobeView();
   private readonly ghosts = new GhostView();
@@ -84,7 +88,7 @@ export class SceneView {
     this.ext = renderer(extCanvas);
     this.goggle = renderer(goggleCanvas);
     this.arenas = { gym: buildGym(), dome: buildDome(), grass: buildGrass() };
-    this.scene.add(this.arenas.gym, this.arenas.dome, this.arenas.grass, this.drone, this.trail.group, this.ribbon.group, this.ticks.lines, this.strobe.group, this.ghosts.group, this.thrust.arrow, this.nose.arrow);
+    this.scene.add(this.arenas.gym, this.arenas.dome, this.arenas.grass, this.drone, this.trail.group, this.motors.group, this.headingTicks.lines, this.ticks.lines, this.strobe.group, this.ghosts.group, this.thrust.arrow, this.nose.arrow);
     this.scene.add(new THREE.HemisphereLight('#ffffff', '#9a9a9a', 1.6), new THREE.AmbientLight('#ffffff', 0.9));
     const sun = new THREE.DirectionalLight('#ffffff', 1.4);
     sun.position.set(30, 80, 20);
@@ -114,14 +118,15 @@ export class SceneView {
     const heading = this.heading.update(q);
     const along = new THREE.Vector3(-Math.sin(heading), 0, -Math.cos(heading));
     this.trail.group.visible = o.showTrail;
-    const ribbon = o.trailStyle === 'ribbon';
-    this.ribbon.group.visible = o.showTrail && ribbon;
+    const motors = o.trailStyle === 'motors';
+    this.motors.group.visible = o.showTrail && motors;
     if (o.showTrail) {
-      this.trail.update(o.trail, o.ended, this.droneScale, o.colorBy, !ribbon); // start/end markers stay with the ribbon
-      if (ribbon) this.ribbon.update(o.trail, this.droneScale);
+      this.trail.update(o.trail, o.ended, this.droneScale, o.colorBy); // the centre pipe always shows
+      if (motors) this.motors.update(o.trail, this.droneScale);
     }
+    this.headingTicks.update(o.trail, o.showTrail && o.headingTicks, this.droneScale);
     this.ticks.update(o.trail, o.showTrail && o.thrustTicks, this.droneScale);
-    this.strobe.update(o.trail, o.showTrail && o.strobe, this.droneScale);
+    this.strobe.update(o.trail, o.showTrail && o.strobe, o.strobeLite, this.droneScale);
     this.ghosts.update(o.ghosts, o.showGhosts, o.spread, along, this.droneScale);
     this.thrust.update(sample, this.droneScale);
     this.nose.update(sample, o.showNose, this.droneScale);
