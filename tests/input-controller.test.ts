@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InputController } from '../src/app/input-controller';
+import { InputController } from '../src/input/input-controller';
 import { GamepadInputSource, type GamepadLike } from '../src/input/gamepad-source';
 import { ProfileStore, profileKey } from '../src/input/profile-store';
 import { REST, scrambledRadio, type Sticks } from './fake-radio';

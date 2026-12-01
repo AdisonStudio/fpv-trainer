@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Display } from '../src/app/display';
-import { DEFAULT_VIEW_PREFS, loadViewPrefs, VIEW_PREFS_KEY, viewPrefsSaver } from '../src/app/view-prefs';
+import { DEFAULT_VIEW_PREFS, loadViewPrefs, VIEW_PREFS_KEY, viewPrefsSaver } from '../src/ui/view-prefs';
 import { AttemptLog, type Attempt } from '../src/training/attempt-log';
 import { DEFAULT_DRONE } from '../src/config/drone';
 import { generateDemo } from '../src/maneuvers/demo';

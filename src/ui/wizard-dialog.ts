@@ -1,5 +1,5 @@
 import { t } from '../i18n/i18n';
-import type { InputController, InputSnapshot } from '../app/input-controller';
+import type { InputController, InputSnapshot } from '../input/input-controller';
 import { STICK_CHANNELS } from '../input/types';
 import { FULL_TRAVEL, stepPrompt, WIZARD_STEPS, type WizardStep } from '../input/wizard';
 import { armText } from './controller-panel';

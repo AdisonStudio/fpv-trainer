@@ -1,11 +1,11 @@
 import { t } from '../i18n/i18n';
-import { ArmGate, type GateState } from '../input/arm-gate';
-import { MAX_DEADZONE, withChannel, type AxisCal, type Profile } from '../input/profile';
-import type { ProfileStore } from '../input/profile-store';
-import { RateMeter, type RateReading } from '../input/rate-meter';
-import { toControlFrame } from '../input/to-control-frame';
-import type { ControlFrame, DeviceInfo, InputSource, RawSample, StickChannel } from '../input/types';
-import { CalibrationWizard, type WizardView } from '../input/wizard';
+import { ArmGate, type GateState } from './arm-gate';
+import { MAX_DEADZONE, withChannel, type AxisCal, type Profile } from './profile';
+import type { ProfileStore } from './profile-store';
+import { RateMeter, type RateReading } from './rate-meter';
+import { toControlFrame } from './to-control-frame';
+import type { ControlFrame, DeviceInfo, InputSource, RawSample, StickChannel } from './types';
+import { CalibrationWizard, type WizardView } from './wizard';
 
 export type Connection = 'Disconnected' | 'Connected' | 'Calibrating' | 'Ready' | 'Error';
 

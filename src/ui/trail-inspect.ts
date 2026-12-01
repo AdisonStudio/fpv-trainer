@@ -5,7 +5,7 @@ import { length, vec3 } from '../math/vec3';
 import { rotate } from '../math/quat';
 import type { SceneView } from '../render/scene-view';
 import type { FlightSample } from '../sim/sample';
-import { byId, h } from '../ui/dom';
+import { byId, h } from './dom';
 
 const CLICK_SLOP_PX = 4; // a drag beyond this orbits the camera instead of jumping
 

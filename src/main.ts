@@ -1,5 +1,5 @@
 import { startApp } from './app/app';
-import { InputController } from './app/input-controller';
+import { InputController } from './input/input-controller';
 import { DUMMY_PROFILE, DummyInputSource } from './input/dummy-source';
 import { GamepadInputSource } from './input/gamepad-source';
 import { ProfileStore } from './input/profile-store';

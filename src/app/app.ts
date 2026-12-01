@@ -21,18 +21,18 @@ import { createSettingsPanel } from '../ui/settings-panel';
 import { createStickView } from '../ui/stick-view';
 import { createTimeline } from '../ui/timeline';
 import { createTrailMenu } from '../ui/trail-menu';
-import { createTrailInspect } from './trail-inspect';
+import { createTrailInspect } from '../ui/trail-inspect';
 import { createConnectionView, createFlightModeControl, createFpsCounter, wireTabs } from '../ui/top-controls';
 import { createWizardDialog } from '../ui/wizard-dialog';
 import { Display } from './display';
-import type { InputController } from './input-controller';
+import type { InputController } from '../input/input-controller';
 import { createKeyboardInput } from './keyboard-input';
 import { createPauseControl } from './pause-control';
 import { createSoundDriver } from './sound-driver';
 import { Session } from '../training/session';
-import { createTrainingControls } from './training-controls';
-import { createViewControls, syncCamera } from './view-controls';
-import { loadViewPrefs, viewPrefsSaver } from './view-prefs';
+import { createTrainingControls } from '../ui/training-controls';
+import { createViewControls, syncCamera } from '../ui/view-controls';
+import { loadViewPrefs, viewPrefsSaver } from '../ui/view-prefs';
 import { Progress } from '../training/progress';
 
 const MAX_FRAME_MS = 250; // a long stall (debugger) must not fast-forward physics; hidden tabs pause anyway

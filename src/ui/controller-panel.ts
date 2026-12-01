@@ -1,5 +1,5 @@
 import { t } from '../i18n/i18n';
-import type { InputController, InputSnapshot } from '../app/input-controller';
+import type { InputController, InputSnapshot } from '../input/input-controller';
 import { MAX_DEADZONE, type ArmBinding } from '../input/profile';
 import { SLOW_INTERVAL_MS } from '../input/rate-meter';
 import { STICK_CHANNELS } from '../input/types';

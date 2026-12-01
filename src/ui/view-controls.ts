@@ -3,7 +3,7 @@ import { CHASE_DISTANCE_RANGE, CHASE_HEIGHT_RANGE, type ViewPrefs } from './view
 import type { ArenaId } from '../physics/arena';
 import { DEFAULT_RIG, EXTERNAL_VIEWS, orbitPitchRange, viewLabel, ZOOM_RANGE, type RigSettings } from '../render/camera-rig';
 import type { GoggleSettings } from '../render/scene-view';
-import { byId, h, isTyping } from '../ui/dom';
+import { byId, h, isTyping } from './dom';
 
 export interface ViewSettings {
   rig: RigSettings;

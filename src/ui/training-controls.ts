@@ -1,7 +1,7 @@
 import { t } from '../i18n/i18n';
-import { byId, h, isTyping } from '../ui/dom';
+import { byId, h, isTyping } from './dom';
 import { modeLabel, type TrainingMode } from '../training/attempt-log';
-import { createSkillMenu } from '../ui/skill-menu';
+import { createSkillMenu } from './skill-menu';
 import type { Progress } from '../training/progress';
 import { sideOf, skillById } from '../skills/catalog';
 import { sideName } from '../drills/text';

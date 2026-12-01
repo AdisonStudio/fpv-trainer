@@ -110,6 +110,6 @@ interface SkillResult {                 // 所有技巧共用的結果格式
 | M1 ✓ | 清理：刪除舊的連續達標（streak／passStreak）；修正反向依賴（嘗試紀錄的型別移到 `training/`，`record` 不再依賴 `app`；`isTyping` 移到 `ui/dom`；`stickForRate` 移到 `fc`） |
 | M2 ✓ | 建立 `skills/` 契約；Backflip 與 9 個練習改成實作契約（轉接，不改行為）；目錄改為技巧登錄表；加入契約測試（2026-12-02 完成） |
 | M3 ✓ | `training/`：Session 只留模擬與紀錄；四種 `TrainingRun` 策略；`AttemptLog` 只存 `SkillResult` |
-| M4（主要部分 ✓） | 面板改讀 `SkillResult` 與選配能力，移除所有「招式 vs 練習」分支（隨 M3 完成）。**剩下**：`ui/` 仍有 2 處依賴 `app/input-controller` 的型別；`app/` 裡操作 DOM 的控制器（training-controls、view-controls、trail-inspect）移到 `ui/` |
+| M4 ✓ | 面板改讀 `SkillResult` 與選配能力，移除所有「招式 vs 練習」分支；`input-controller` 移到 `input/`；操作 DOM 的控制器（training-controls、view-controls、trail-inspect、view-prefs）移到 `ui/`。下層不再依賴 `app/` |
 | M5 | `app/`：本機儲存的共用轉接（讀取、驗證、保留損壞資料）；每幀流程拆成推進 → 畫面模型 → 面板 |
 | M6 | 做第二級時：建立元素庫；Backflip 改寫為 `rotate` 元素；Roll、Frontflip 等只加資料 |
