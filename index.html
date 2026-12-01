@@ -38,6 +38,7 @@
       <button id="clear-trail" title="清除目前軌跡（不影響紀錄）">清除</button>
       <label><input id="show-ghosts" type="checkbox" checked> Ghost</label>
       <label title="原地翻轉時把 ghost 依時間水平展開"><input id="ghost-spread" type="checkbox"> 展開</label>
+      <label title="青色箭頭指向機頭方向"><input id="show-nose" type="checkbox" checked> 機頭</label>
     </div>
     <div id="key-help" class="key-help" hidden></div>
     <div id="replay-badge" class="replay-badge" hidden></div>
@@ -52,6 +53,7 @@
   <div class="right">
     <section class="goggle panel">
       <canvas id="goggle-canvas"></canvas>
+      <canvas id="osd-canvas" class="osd-canvas"></canvas>
       <div class="osd">
         <span id="osd-throttle" class="tl"></span><span id="osd-alt" class="tr"></span>
         <span id="osd-arm" class="tc"></span><span class="crosshair">+</span>
@@ -60,6 +62,7 @@
       <div class="toolbar bottom">
         <label>鏡頭角度 <input id="uptilt" type="range" min="0" max="60" step="1"> <output id="uptilt-v"></output>°</label>
         <label>FOV <input id="fov" type="range" min="70" max="150" step="1"> <output id="fov-v"></output>°</label>
+        <label title="地平線、俯仰刻度、航向帶、速度"><input id="show-osd-scale" type="checkbox" checked> 刻度</label>
       </div>
     </section>
 

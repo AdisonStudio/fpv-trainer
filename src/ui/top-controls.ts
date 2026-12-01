@@ -30,3 +30,16 @@ export function createFlightModeControl(): () => FlightMode {
   });
   return () => mode;
 }
+
+/** Bottom panel tabs (遙控器／控制設定／紀錄): each button shows the element named in data-tab. */
+export function wireTabs(): void {
+  const buttons = [...byId('tabs').querySelectorAll('button')];
+  for (const tab of buttons) {
+    tab.addEventListener('click', () => {
+      for (const other of buttons) {
+        other.classList.toggle('on', other === tab);
+        byId(other.dataset.tab!).hidden = other !== tab;
+      }
+    });
+  }
+}

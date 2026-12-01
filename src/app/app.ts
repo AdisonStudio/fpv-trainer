@@ -16,7 +16,7 @@ import { createPhasePanel, type PhaseOptions } from '../ui/phase-panel';
 import { createSettingsPanel } from '../ui/settings-panel';
 import { createStickView } from '../ui/stick-view';
 import { createTimeline } from '../ui/timeline';
-import { createFlightModeControl, createFpsCounter } from '../ui/top-controls';
+import { createFlightModeControl, createFpsCounter, wireTabs } from '../ui/top-controls';
 import { createWizardDialog } from '../ui/wizard-dialog';
 import { Display } from './display';
 import type { InputController } from './input-controller';
@@ -91,15 +91,8 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   });
   const history = createHistoryPanel((a) => display.replay(a));
   byId('clear-trail').addEventListener('click', () => (display.trailClearedAt = session.latest.t));
-  for (const tab of byId('tabs').querySelectorAll('button')) {
-    tab.addEventListener('click', () => {
-      for (const other of byId('tabs').querySelectorAll('button')) {
-        other.classList.toggle('on', other === tab);
-        byId(other.dataset.tab!).hidden = other !== tab;
-      }
-    });
-  }
-  const toggles = { trail: byId<HTMLInputElement>('show-trail'), ghosts: byId<HTMLInputElement>('show-ghosts'), spread: byId<HTMLInputElement>('ghost-spread'), demo: byId<HTMLInputElement>('show-demo-stick') };
+  wireTabs();
+  const toggles = { trail: byId<HTMLInputElement>('show-trail'), ghosts: byId<HTMLInputElement>('show-ghosts'), spread: byId<HTMLInputElement>('ghost-spread'), demo: byId<HTMLInputElement>('show-demo-stick'), nose: byId<HTMLInputElement>('show-nose') };
   const controller = createControllerPanel(input);
   const wizard = createWizardDialog(input);
   const sticks = createStickView();
@@ -154,7 +147,8 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       const f = display.frame(session, maneuver);
       const arena = f.replaying && f.attempt ? f.attempt.arena : session.config.arena; // replay shows where it was flown
       if (arena.id !== sceneArena) scene.setArena((sceneArena = arena.id));
-
+      // Replay and demo show the arm state they flew with; live shows the gate (a paused sample can be stale).
+      const shownArmed = f.replaying || (maneuver && session.config.mode === 'demo') ? f.sample.input.arm : live.armed;
       setText(pill, snap.connection);
       pill.className = `pill ${snap.connection}`;
       setText(deviceName, snap.selected ?? '');
@@ -163,8 +157,8 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       controller(snap, now);
       wizard(snap);
       const shownSticks = f.replaying ? f.sample.input : live.frame;
-      sticks(shownSticks, f.replaying ? f.sample.input.arm : live.armed, now, toggles.demo.checked ? f.demo : null);
-      panels(f.sample, f.replaying ? f.sample.input.arm : live.armed, f.rotation0, arena);
+      sticks(shownSticks, shownArmed, now, toggles.demo.checked ? f.demo : null);
+      panels(f.sample, shownArmed, f.rotation0, arena, view.goggle);
       ruler(f.upTo, f.sample, arena, radius);
       phasePanel({
         maneuver, mode: session.config.mode, tracker: f.tracker, held: session.held && !f.replaying, armed: live.armed,
@@ -180,7 +174,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       badge.hidden = !f.replaying && !pause.paused;
       setText(badge, f.replaying ? f.label : '已暫停（P 繼續）');
       scene.render(f.sample, view.rig, view.goggle, arena, {
-        trail: f.upTo, ended: f.ended, ghosts: f.ghosts, showTrail: toggles.trail.checked, showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked,
+        trail: f.upTo, ended: f.ended, ghosts: f.ghosts, showTrail: toggles.trail.checked, showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked, showNose: toggles.nose.checked,
       });
       fps(now);
       requestAnimationFrame(frame);
