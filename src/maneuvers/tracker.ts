@@ -42,20 +42,20 @@ export class ManeuverTracker {
       return this.v;
     }
     if (this.v.releasedT === null) {
-      this.rot0 = s.rotation.pitch - this.def.direction * this.from.turned;
+      this.rot0 = s.rotation[this.def.axis] - this.def.direction * this.from.turned;
       const status: ManeuverStatus = this.from.phase === 'prep' ? 'Flying' : this.from.phase === 'recover' ? 'Recovering' : 'Maneuver Active';
       this.v = { ...this.v, status, releasedT: s.t, phaseStart: { [this.from.phase]: s.t } };
     }
     const d = this.def;
-    const turned = d.direction * (s.rotation.pitch - this.rot0);
-    const rate = d.direction * pilotRates(s.state.omega).pitch;
+    const turned = d.direction * (s.rotation[d.axis] - this.rot0);
+    const rate = d.direction * pilotRates(s.state.omega)[d.axis];
     let { phase, status } = this.v;
     const phaseStart = { ...this.v.phaseStart };
     const enter = (p: PhaseId) => {
       phase = p;
       phaseStart[p] = s.t;
     };
-    if (phase === 'prep' && (s.input.throttle > this.hover + PUNCH_ABOVE_HOVER || d.direction * s.input.pitch > 0.3 || rate > d.startRateDps)) {
+    if (phase === 'prep' && (s.input.throttle > this.hover + PUNCH_ABOVE_HOVER || d.direction * s.input[d.axis] > 0.3 || rate > d.startRateDps)) {
       enter('entry');
       status = 'Maneuver Active';
     }

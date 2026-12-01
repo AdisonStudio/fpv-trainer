@@ -1,4 +1,5 @@
 import { BACKFLIP } from '../maneuvers/backflip';
+import { DOUBLE_BACKFLIP, DOUBLE_ROLL, FRONTFLIP, HALF_YAW, ROLL, YAW_SPIN } from '../maneuvers/rotation-tricks';
 import { drillById } from '../drills/drills';
 import { DRILL_MISTAKES } from '../drills/drill-demo';
 import { drillSkill } from './drill-skill';
@@ -43,13 +44,13 @@ export const SKILLS: readonly SkillEntry[] = [
   drill('landing', 'Landing'),
 
   trick(2, 'rotation', 'Half Roll'),
-  trick(2, 'rotation', 'Roll'),
-  trick(2, 'rotation', 'Double Roll'),
+  { id: ROLL.id, level: 2, kind: 'rotation', name: ROLL.name, skill: maneuverSkill(ROLL, 2, 'rotation') },
+  { id: DOUBLE_ROLL.id, level: 2, kind: 'rotation', name: DOUBLE_ROLL.name, skill: maneuverSkill(DOUBLE_ROLL, 2, 'rotation') },
   { id: BACKFLIP.id, level: 2, kind: 'rotation', name: BACKFLIP.name, skill: maneuverSkill(BACKFLIP, 2, 'rotation') },
-  trick(2, 'rotation', 'Frontflip'),
-  trick(2, 'rotation', 'Double Backflip'),
-  trick(2, 'rotation', 'Half Yaw'),
-  trick(2, 'rotation', 'Yaw Spin'),
+  { id: FRONTFLIP.id, level: 2, kind: 'rotation', name: FRONTFLIP.name, skill: maneuverSkill(FRONTFLIP, 2, 'rotation') },
+  { id: DOUBLE_BACKFLIP.id, level: 2, kind: 'rotation', name: DOUBLE_BACKFLIP.name, skill: maneuverSkill(DOUBLE_BACKFLIP, 2, 'rotation') },
+  { id: HALF_YAW.id, level: 2, kind: 'rotation', name: HALF_YAW.name, skill: maneuverSkill(HALF_YAW, 2, 'rotation') },
+  { id: YAW_SPIN.id, level: 2, kind: 'rotation', name: YAW_SPIN.name, skill: maneuverSkill(YAW_SPIN, 2, 'rotation') },
   trick(2, 'mixed', 'Barrel Roll'),
   trick(2, 'mixed', 'Dive'),
   trick(2, 'mixed', 'Reverse Dive'),

@@ -6,6 +6,7 @@ export const BACKFLIP: ManeuverDef = {
   id: 'backflip',
   name: 'Backflip 360°',
   description: '向後翻轉 360° 並回到穩定懸停，掉高越少越好。',
+  axis: 'pitch',
   direction: -1,
   rotationDeg: 360,
   doneDeg: 350, // [GUESS]

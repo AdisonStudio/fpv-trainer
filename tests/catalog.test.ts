@@ -9,7 +9,7 @@ describe('skill catalogue', () => {
   it('has unique ids, every level filled, and every flyable maneuver listed once', () => {
     expect(new Set(SKILLS.map((s) => s.id)).size).toBe(SKILLS.length);
     for (const level of LEVELS) expect(skillsOf(level).length).toBeGreaterThan(0);
-    expect(FLYABLE.map((s) => s.id)).toEqual(['hover', 'altitude', 'line', 'speed', 'sideways', 'reverse', 'turns', 'circle', 'landing', 'backflip']);
+    expect(FLYABLE.map((s) => s.id)).toEqual(['hover', 'altitude', 'line', 'speed', 'sideways', 'reverse', 'turns', 'circle', 'landing', 'roll', 'double-roll', 'backflip', 'frontflip', 'double-backflip', 'half-yaw', 'yaw-spin']);
     expect(skillById('backflip')?.level).toBe(2);
     expect(skillsOf(1).map((s) => s.id)).toEqual(['hover', 'altitude', 'line', 'speed', 'sideways', 'reverse', 'turns', 'circle', 'landing']);
   });

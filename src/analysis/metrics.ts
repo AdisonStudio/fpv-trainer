@@ -1,5 +1,5 @@
 import { t } from '../i18n/i18n';
-import { pilotRates } from '../fc/rates';
+import { pilotRates, RATE_AXES, type RateAxis } from '../fc/rates';
 import { tiltDeg } from '../math/quat';
 import { DEG, length } from '../math/vec3';
 import type { FlightSample } from '../sim/sample';
@@ -14,8 +14,9 @@ export interface RecoveryRule {
 export const DEFAULT_RECOVERY: RecoveryRule = { tiltDeg: 10, rateDps: 30, vSpeed: 0.3, holdMs: 500 };
 
 export interface MetricOptions {
-  direction?: 1 | -1; // pitch sign of the flip in pilot convention (backflip = −1); auto-detected if omitted
-  startRateDps: number; // rotation starts when the pitch rate passes this [GUESS 100]
+  axis?: RateAxis; // the rotation axis (default pitch)
+  direction?: 1 | -1; // stick sign of the rotation in pilot convention (backflip = −1); auto-detected if omitted
+  startRateDps: number; // rotation starts when the rate about the axis passes this [GUESS 100]
   doneDeg: number; // rotation counts as complete here [GUESS 350]
   radius: number; // collision radius, m
   ceilingAt: (x: number, z: number) => number | null; // ceiling above a point; null = open sky
@@ -27,10 +28,10 @@ export interface Metrics {
   rotationStartT: number | null;
   rotationDoneT: number | null;
   rotationTimeMs: number | null;
-  totalRotationDeg: number; // pitch integral over the window, + = flip direction
+  totalRotationDeg: number; // rotation about the axis over the window, + = the trick's direction
   reverseRotationDeg: number; // furthest rotation the wrong way
-  releaseAngleDeg: number | null; // rotation when the pitch stick came back to centre
-  offAxisDeg: { roll: number; yaw: number };
+  releaseAngleDeg: number | null; // rotation when the axis stick came back to centre
+  offAxisDeg: Record<RateAxis, number>; // largest stray rotation about each other axis (the trick's own axis: 0)
   startAlt: number;
   endAlt: number;
   maxAlt: number;
@@ -44,28 +45,28 @@ export interface Metrics {
   wobbleDeg: number | null; // largest tilt after first coming back near level (instability)
 }
 
-const pitchRate = (s: FlightSample) => pilotRates(s.state.omega).pitch;
-const RELEASED = 0.2; // pitch stick back under 20% in the flip direction = released [GUESS]
+const RELEASED = 0.2; // axis stick back under 20% in the trick's direction = released [GUESS]
 const NEAR_LEVEL = 15; // deg, start of the wobble window
 
 export function computeMetrics(samples: readonly FlightSample[], o: MetricOptions): Metrics {
   const first = samples[0];
   const last = samples[samples.length - 1];
   if (!first || !last) throw new Error(t('analysis.noSamplesMetrics'));
-  const p0 = first.rotation.pitch;
-  const start = samples.find((s) => (o.direction ? o.direction * pitchRate(s) : Math.abs(pitchRate(s))) > o.startRateDps);
-  const dir = o.direction ?? (start ? (Math.sign(pitchRate(start)) as 1 | -1) : null);
-  const turned = (s: FlightSample) => (dir ?? 1) * (s.rotation.pitch - p0);
+  const axis = o.axis ?? 'pitch';
+  const axisRate = (s: FlightSample) => pilotRates(s.state.omega)[axis];
+  const p0 = first.rotation[axis];
+  const start = samples.find((s) => (o.direction ? o.direction * axisRate(s) : Math.abs(axisRate(s))) > o.startRateDps);
+  const dir = o.direction ?? (start ? (Math.sign(axisRate(start)) as 1 | -1) : null);
+  const turned = (s: FlightSample) => (dir ?? 1) * (s.rotation[axis] - p0);
   const startIdx = start ? samples.indexOf(start) : -1;
   const after = startIdx >= 0 ? samples.slice(startIdx) : [];
   const done = after.find((s) => turned(s) >= o.doneDeg) ?? null;
-  const releaseIdx = dir ? after.findIndex((s) => dir * s.input.pitch < RELEASED) : -1;
+  const releaseIdx = dir ? after.findIndex((s) => dir * s.input[axis] < RELEASED) : -1;
   const doneIdx = done ? samples.indexOf(done) : samples.length;
   const active = after.slice(0, Math.max(0, doneIdx - startIdx + 1));
-  const offAxis = { roll: 0, yaw: 0 };
+  const offAxis: Record<RateAxis, number> = { roll: 0, pitch: 0, yaw: 0 };
   for (const s of active) {
-    offAxis.roll = Math.max(offAxis.roll, Math.abs(s.rotation.roll - start!.rotation.roll));
-    offAxis.yaw = Math.max(offAxis.yaw, Math.abs(s.rotation.yaw - start!.rotation.yaw));
+    for (const k of RATE_AXES) if (k !== axis) offAxis[k] = Math.max(offAxis[k], Math.abs(s.rotation[k] - start!.rotation[k]));
   }
   const alts = samples.map((s) => s.state.pos.y);
   const maxAlt = Math.max(...alts);

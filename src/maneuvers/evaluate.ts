@@ -21,7 +21,7 @@ export interface Evaluation {
 /** Same samples → same result (spec 評估). Samples run from release to the end of the attempt. */
 export function evaluate(def: ManeuverDef, samples: readonly FlightSample[], completed: boolean, drone: DroneSpec, arena: Arena): Evaluation {
   const m = computeMetrics(samples, {
-    direction: def.direction, startRateDps: def.startRateDps, doneDeg: def.doneDeg,
+    axis: def.axis, direction: def.direction, startRateDps: def.startRateDps, doneDeg: def.doneDeg,
     radius: collisionRadiusM(drone), ceilingAt: (x, z) => ceilingAt(arena, x, z), recovery: def.recovery,
   });
   const th = def.thresholds;
@@ -31,7 +31,7 @@ export function evaluate(def: ManeuverDef, samples: readonly FlightSample[], com
   if (m.reverseRotationDeg > th.wrongWayDeg) flags.push('wrong-direction');
   if (m.maxLoss > th.maxLossM) flags.push('too-much-loss');
   if (m.wobbleDeg !== null && m.wobbleDeg > th.wobbleDeg) flags.push('unstable');
-  if (Math.max(m.offAxisDeg.roll, m.offAxisDeg.yaw) > th.offAxisDeg) flags.push('off-axis');
+  if (Math.max(...Object.values(m.offAxisDeg)) > th.offAxisDeg) flags.push('off-axis');
   if (m.rotationDoneT !== null && (m.recoveryTimeMs === null || m.recoveryTimeMs > th.recoveryMs)) flags.push('slow-recovery');
   if (m.releaseAngleDeg !== null && m.releaseAngleDeg > th.releaseLateDeg) flags.push('late-release');
   const from = m.rotationStartT ?? samples[0]!.t;

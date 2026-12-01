@@ -21,7 +21,7 @@ function checksOf(def: ManeuverDef, e: Evaluation): Check[] {
   const checks = [
     atLeast('rotation', m.totalRotationDeg, def.doneDeg, '°'),
     atMost('maxLoss', m.maxLoss, th.maxLossM, 'm'),
-    atMost('offAxis', Math.max(m.offAxisDeg.roll, m.offAxisDeg.yaw), th.offAxisDeg, '°'),
+    atMost('offAxis', Math.max(...Object.values(m.offAxisDeg)), th.offAxisDeg, '°'),
   ];
   if (m.releaseAngleDeg !== null) checks.push(atMost('release', m.releaseAngleDeg, th.releaseLateDeg, '°', `≤ ${th.releaseLateDeg}°`));
   if (m.rotationDoneT !== null) checks.push(atMost('recovery', m.recoveryTimeMs ?? Number.POSITIVE_INFINITY, th.recoveryMs, 'ms', `≤ ${th.recoveryMs} ms`));

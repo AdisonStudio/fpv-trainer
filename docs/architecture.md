@@ -112,4 +112,4 @@ interface SkillResult {                 // 所有技巧共用的結果格式
 | M3 ✓ | `training/`：Session 只留模擬與紀錄；四種 `TrainingRun` 策略；`AttemptLog` 只存 `SkillResult` |
 | M4 ✓ | 面板改讀 `SkillResult` 與選配能力，移除所有「招式 vs 練習」分支；`input-controller` 移到 `input/`；操作 DOM 的控制器（training-controls、view-controls、trail-inspect、view-prefs）移到 `ui/`。下層不再依賴 `app/` |
 | M5 | `app/`：本機儲存的共用轉接（讀取、驗證、保留損壞資料）；每幀流程拆成推進 → 畫面模型 → 面板 |
-| M6 | 做第二級時：建立元素庫；Backflip 改寫為 `rotate` 元素；Roll、Frontflip 等只加資料 |
+| M6（旋轉部分 ✓） | 旋轉型招式改為任意軸（`ManeuverDef.axis`），追蹤、指標、示範飛行員都依軸運作；文字改用共用範本（`trick.*`）。第二級 Roll、Double Roll、Frontflip、Double Backflip、Half Yaw、Yaw Spin 只加資料（`maneuvers/rotation-tricks.ts`）。**剩下**：路徑＋旋轉同時進行、元素依序串接（第二級混合與第三級） |

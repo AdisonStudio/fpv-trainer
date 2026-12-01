@@ -1,3 +1,4 @@
+import type { RateAxis } from '../fc/rates';
 import type { RecoveryRule } from '../analysis/metrics';
 
 export type PhaseId = 'prep' | 'entry' | 'rotate' | 'recover';
@@ -40,6 +41,7 @@ export interface DemoParams {
   flipThrottle: number; // throttle while inverted
   releaseDeg: number; // centre the pitch stick here; the rate lag carries the rest
   brakeDelayMs?: number; // after upright, wait this long before braking (a mistake; default 0)
+  holdHover?: boolean; // keep hover throttle while rotating instead of `flipThrottle` (yaw spins)
 }
 
 /**
@@ -60,7 +62,8 @@ export interface ManeuverDef {
   id: string;
   name: string;
   description: string;
-  direction: 1 | -1; // pilot pitch sign of the rotation (backflip: stick back = −1)
+  axis: RateAxis; // the axis it rotates about
+  direction: 1 | -1; // pilot stick sign on that axis (backflip: pitch back = −1; roll right = +1)
   rotationDeg: number;
   doneDeg: number; // rotation counted complete
   startRateDps: number; // rotation-time start
