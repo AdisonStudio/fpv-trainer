@@ -9,6 +9,7 @@ import { buildGym } from './arena-gym';
 import { externalPose, gogglePose, HeadingTracker, verticalFov, type RigSettings } from './camera-rig';
 import { buildDrone, DRONE_LAYER } from './drone-mesh';
 import { GhostView } from './ghosts';
+import { NoseArrow } from './nose-arrow';
 import { ThrustArrow } from './thrust-arrow';
 import { TrailView } from './trail';
 
@@ -25,6 +26,7 @@ export interface Overlays {
   showTrail: boolean;
   showGhosts: boolean;
   spread: boolean;
+  showNose: boolean; // arrow out of the nose
 }
 
 const BACKGROUND: Record<ArenaId, string> = { gym: '#2a2d33', dome: '#2a2d33', grass: '#a9cde8' };
@@ -63,13 +65,14 @@ export class SceneView {
   private readonly trail = new TrailView();
   private readonly ghosts = new GhostView();
   private readonly thrust = new ThrustArrow(DEFAULT_DRONE);
+  private readonly nose = new NoseArrow();
   private droneScale = 1;
 
   constructor(extCanvas: HTMLCanvasElement, goggleCanvas: HTMLCanvasElement) {
     this.ext = renderer(extCanvas);
     this.goggle = renderer(goggleCanvas);
     this.arenas = { gym: buildGym(), dome: buildDome(), grass: buildGrass() };
-    this.scene.add(this.arenas.gym, this.arenas.dome, this.arenas.grass, this.drone, this.trail.group, this.ghosts.group, this.thrust.arrow);
+    this.scene.add(this.arenas.gym, this.arenas.dome, this.arenas.grass, this.drone, this.trail.group, this.ghosts.group, this.thrust.arrow, this.nose.arrow);
     this.scene.add(new THREE.HemisphereLight('#ffffff', '#9a9a9a', 1.6), new THREE.AmbientLight('#ffffff', 0.9));
     const sun = new THREE.DirectionalLight('#ffffff', 1.4);
     sun.position.set(30, 80, 20);
@@ -102,6 +105,7 @@ export class SceneView {
     if (o.showTrail) this.trail.update(o.trail, o.ended, this.droneScale);
     this.ghosts.update(o.ghosts, o.showGhosts, o.spread, along, this.droneScale);
     this.thrust.update(sample, this.droneScale);
+    this.nose.update(sample, o.showNose, this.droneScale);
 
     const pose = externalPose(pos, heading, rig, arena);
     this.extCam.position.set(pose.position.x, pose.position.y, pose.position.z);
