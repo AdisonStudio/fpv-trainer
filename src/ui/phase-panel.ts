@@ -6,7 +6,6 @@ import { byId, h, setText } from './dom';
 
 export interface PhaseOptions {
   segment: PhaseId;
-  speed: number;
   startAltitude: number;
   punchThrottle: number;
   passStreak: number;
@@ -40,8 +39,6 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
   const statusHint = h('span', { class: 'muted' });
   const cards = h('div', { class: 'cards' });
   const segment = h('select', { onchange: () => onOptions({ segment: segment.value as PhaseId }) });
-  const speed = h('select', { onchange: () => onOptions({ speed: Number(speed.value) }) },
-    ...[0.25, 0.5, 0.75, 1].map((v) => h('option', { value: v }, `${v}×`)));
   const alt = h('input', { type: 'number', min: 3, max: 14, step: 0.5 });
   alt.addEventListener('change', () => onOptions({ startAltitude: Number(alt.value) }));
   const punch = h('input', { type: 'number', min: 0.4, max: 1, step: 0.05 });
@@ -50,7 +47,6 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
   streak.addEventListener('change', () => onOptions({ passStreak: Math.max(1, Math.min(10, Math.round(Number(streak.value)))) }));
   const rows = {
     segment: [h('span', {}, t('phase.from')), segment],
-    speed: [h('span', {}, t('phase.speed')), speed],
     alt: [h('span', {}, t('phase.alt')), alt],
     punch: [h('span', {}, t('phase.punch')), punch],
     streak: [h('span', {}, t('phase.streak')), streak],
@@ -90,13 +86,11 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
     setText(statusHint, hint);
     const show = (row: HTMLElement[], on: boolean) => row.forEach((el) => (el.hidden = !on));
     show(rows.segment, !!s.maneuver && s.mode === 'segment');
-    show(rows.speed, !!s.maneuver && s.mode !== 'practice');
     show(rows.alt, !!s.maneuver);
     show(rows.punch, !!s.maneuver && s.mode === 'demo');
     show(rows.streak, !!s.maneuver && s.mode === 'practice');
     if (document.activeElement !== streak) streak.value = String(s.options.passStreak);
     if (document.activeElement !== segment) segment.value = s.options.segment;
-    if (document.activeElement !== speed) speed.value = String(s.options.speed);
     if (document.activeElement !== alt) alt.value = String(s.options.startAltitude);
     if (document.activeElement !== punch) punch.value = String(s.options.punchThrottle);
   };

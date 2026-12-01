@@ -161,7 +161,6 @@ export const EN_UI: UiTable = {
   'phase.completed': 'Done! Check metrics, press R to retry',
   'phase.failed': 'Press R to retry',
   'phase.from': 'From',
-  'phase.speed': 'Speed',
   'phase.alt': 'Start altitude m',
   'phase.punch': 'Punch thrust',
   'phase.streak': 'Streak',
@@ -188,7 +187,7 @@ export const EN_UI: UiTable = {
   'tl.brake': 'Brake',
   'tl.play': 'Play/pause',
   'tl.restart': 'Restart',
-  'tl.speed': 'Playback speed',
+  'tl.speed': "Speed: replay, demo and segment practice",
   'tl.live': 'Back to live',
   'tl.last': 'Replay last',
   'tl.legend': 'Background: red = thrust down, orange = low-thrust fall, purple = late brake',
@@ -260,4 +259,5 @@ export const EN_UI: UiTable = {
   'top.version': "Version",
   'mistake.correct': "Correct move",
   'phase.mistakeDemo': "Mistake demo: {name}. Orange dots = the correct sticks; the pale path and craft = the correct move. R replays",
+  'tl.speedFixed': "Practice and free flight always run in real time; replays can change speed",
 };

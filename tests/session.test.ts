@@ -49,6 +49,16 @@ describe('maneuver start and release', () => {
 });
 
 describe('modes', () => {
+  it('demo speed changes at once without restarting the demo', () => {
+    const s = new Session({ ...base, mode: 'demo', speed: 1 });
+    run(s, 500, {}, false);
+    const t1 = s.latest.t;
+    s.setSpeed(0.1);
+    run(s, 500, {}, false);
+    expect(s.latest.t - t1).toBeCloseTo(50, -1); // 0.5 s real at 0.1× = 50 ms of flight
+    expect(s.latest.t).toBeGreaterThan(t1); // not restarted
+  });
+
   it('demo plays the flip by itself, logs a clean attempt, and slow motion stretches time', () => {
     const s = new Session({ ...base, mode: 'demo' });
     expect(s.held).toBe(false);

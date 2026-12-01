@@ -50,14 +50,14 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const prefs = loadViewPrefs(storage, location.search);
   const savePrefs = viewPrefsSaver(storage, prefs);
   const display = new Display(prefs.replaySpeed, (s) => savePrefs({ replaySpeed: s }));
-  const options: PhaseOptions = { segment: 'prep', speed: 0.5, startAltitude: 10, punchThrottle: 0.6, passStreak: 3 };
+  const options: PhaseOptions = { segment: 'prep', startAltitude: 10, punchThrottle: 0.6, passStreak: 3 };
   const choice = createTrainingControls((c) => {
     configure({ maneuver: c.maneuver, mode: c.mode, mistake: c.mistake });
     if (c.maneuver) { flightMode.set('acro'); pause.set(true); } // a flip needs Acro; wait for ▶ / P to start
   });
   const session = new Session({
     drone: DEFAULT_DRONE, arena: ARENAS[prefs.arena], fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
-    segment: options.segment, speed: options.speed, startAltitude: options.startAltitude, passStreak: options.passStreak, demo: null, mistake: choice.mistake,
+    segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, passStreak: options.passStreak, demo: null, mistake: choice.mistake,
   });
   /** Any change of maneuver/mode/arena/options restarts the attempt; errors are shown, not thrown. */
   function configure(change: Parameters<Session['configure']>[0]): void {
@@ -96,7 +96,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     seek: (t) => display.seek(t, session),
     playPause: () => pause.toggle(),
     restart: () => display.playback?.restart(),
-    speed: (s) => display.setSpeed(s),
+    speed: (s) => { display.setSpeed(s); session.setSpeed(s); }, // one speed: replay, demo and segment
     live: () => display.live(),
     replayLast: () => session.log.last && display.replay(session.log.last),
   });
@@ -171,7 +171,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       });
       timeline({
         samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? !pause.paused,
-        speed: display.replaySpeed, label: f.label, canReplay: session.log.last !== null,
+        speed: display.replaySpeed, speedFixed: !f.replaying && !(maneuver && session.config.mode !== 'practice'), label: f.label, canReplay: session.log.last !== null,
       });
       metrics(f.attempt, session.log.streak, session.log.last ? t('met.afterReset') : maneuver ? `${maneuverName(maneuver)}: ${maneuverDescription(maneuver)}` : null);
       history(session.log.all, display.selected);

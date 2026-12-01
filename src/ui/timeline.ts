@@ -12,6 +12,7 @@ export interface TimelineState {
   replaying: boolean;
   playing: boolean;
   speed: number;
+  speedFixed: boolean; // live practice / free flight always run in real time
   label: string;
   canReplay: boolean;
 }
@@ -76,6 +77,8 @@ export function createTimeline(act: TimelineActions): (s: TimelineState) => void
     live.disabled = !s.replaying;
     last.disabled = !s.canReplay;
     if (document.activeElement !== speed) speed.value = String(s.speed);
+    speed.disabled = s.speedFixed;
+    speed.title = t(s.speedFixed ? 'tl.speedFixed' : 'tl.speed');
     const t0 = s.samples[0]?.t ?? 0;
     setText(label, `${s.label}　${((s.cursorT - t0) / 1000).toFixed(2)} s`);
   };

@@ -21,7 +21,7 @@ export interface SessionConfig {
   maneuver: ManeuverDef | null; // null = free flight
   mode: TrainingMode;
   segment: PhaseId; // segment mode: phase to start from ('prep' = whole maneuver)
-  speed: number; // simulation speed in demo/segment modes (0.25–1)
+  speed: number; // simulation speed in demo/segment modes (the timeline's speed, 0.1–2)
   startAltitude: number;
   passStreak: number; // clean practice runs in a row needed to pass
   demo: DemoParams | null; // overrides the maneuver's demo parameters
@@ -87,6 +87,11 @@ export class Session {
   configure(change: Partial<SessionConfig>): void {
     this.cfg = { ...this.cfg, ...change };
     this.reset();
+  }
+
+  /** Demo/segment speed changes at once, without restarting the attempt. */
+  setSpeed(speed: number): void {
+    this.cfg = { ...this.cfg, speed };
   }
 
   /** Rates/throttle apply immediately (no reset) for free flight. */

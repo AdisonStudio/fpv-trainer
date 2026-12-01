@@ -160,7 +160,6 @@ export const ZH_UI = {
   'phase.completed': '完成！看指標，按 R 重試',
   'phase.failed': '按 R 重試',
   'phase.from': '從',
-  'phase.speed': '速度',
   'phase.alt': '起始高度 m',
   'phase.punch': '起跳推力',
   'phase.streak': '連續達標',
@@ -187,7 +186,7 @@ export const ZH_UI = {
   'tl.brake': '煞車',
   'tl.play': '播放／暫停',
   'tl.restart': '重頭',
-  'tl.speed': '播放速度',
+  'tl.speed': "速度：回放、示範與分段跟做",
   'tl.live': '回到即時',
   'tl.last': '回放上一次',
   'tl.legend': '底色：紅＝推力向下、橘＝低推力下墜、紫＝煞車太晚',
@@ -259,4 +258,5 @@ export const ZH_UI = {
   'top.version': "版本",
   'mistake.correct': "正確動作",
   'phase.mistakeDemo': "錯誤示範：{name}。橘點＝正確的搖桿，淡色軌跡與機體＝正確動作；按 R 重播",
+  'tl.speedFixed': "自由練習與自由飛行固定為真實速度；回放時可調速",
 } as const;

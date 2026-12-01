@@ -161,7 +161,6 @@ export const JA_UI: UiTable = {
   'phase.completed': '完了！指標を確認し、R で再挑戦',
   'phase.failed': 'R で再挑戦',
   'phase.from': '開始',
-  'phase.speed': '速度',
   'phase.alt': '開始高度 m',
   'phase.punch': '上昇推力',
   'phase.streak': '連続達成',
@@ -188,7 +187,7 @@ export const JA_UI: UiTable = {
   'tl.brake': 'ブレーキ',
   'tl.play': '再生／一時停止',
   'tl.restart': '最初から',
-  'tl.speed': '再生速度',
+  'tl.speed': "速度：再生、デモ、区間練習",
   'tl.live': 'ライブに戻る',
   'tl.last': '前回を再生',
   'tl.legend': '背景色：赤＝下向き推力、橙＝低推力で落下、紫＝ブレーキが遅い',
@@ -260,4 +259,5 @@ export const JA_UI: UiTable = {
   'top.version': "バージョン",
   'mistake.correct': "正しい動作",
   'phase.mistakeDemo': "失敗例：{name}。オレンジの点＝正しいスティック、淡い軌跡と機体＝正しい動作。R で再生",
+  'tl.speedFixed': "通し練習と自由飛行は常に実時間。再生時は速度を変更可",
 };
