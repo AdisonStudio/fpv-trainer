@@ -32,6 +32,7 @@ import { createSoundDriver } from './sound-driver';
 import { Session } from './session';
 import { createTrainingControls } from './training-controls';
 import { createViewControls, syncCamera } from './view-controls';
+import { loadViewPrefs, viewPrefsSaver } from './view-prefs';
 
 const MAX_FRAME_MS = 250; // a long stall (debugger) must not fast-forward physics; hidden tabs pause anyway
 const INPUT_POLL_MS = 4; // same as tools/usb-test.html; browsers clamp timers to ≥ 4 ms
@@ -46,11 +47,16 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     if (storage) saveSettings(storage, s);
   };
   const scene = new SceneView(byId<HTMLCanvasElement>('ext-canvas'), byId<HTMLCanvasElement>('goggle-canvas'));
-  const display = new Display();
+  const prefs = loadViewPrefs(storage, location.search);
+  const savePrefs = viewPrefsSaver(storage, prefs);
+  const display = new Display(prefs.replaySpeed, (s) => savePrefs({ replaySpeed: s }));
   const options: PhaseOptions = { segment: 'prep', speed: 0.5, startAltitude: 10, punchThrottle: 0.6, passStreak: 3 };
-  const choice = createTrainingControls((c) => configure({ maneuver: c.maneuver, mode: c.mode }));
+  const choice = createTrainingControls((c) => {
+    configure({ maneuver: c.maneuver, mode: c.mode });
+    if (c.maneuver) flightMode.set('acro'); // a flip needs Acro; free flight keeps the remembered mode
+  });
   const session = new Session({
-    drone: DEFAULT_DRONE, arena: ARENAS.gym, fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
+    drone: DEFAULT_DRONE, arena: ARENAS[prefs.arena], fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
     segment: options.segment, speed: options.speed, startAltitude: options.startAltitude, passStreak: options.passStreak, demo: null,
   });
   /** Any change of maneuver/mode/arena/options restarts the attempt; errors are shown, not thrown. */
@@ -63,7 +69,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     }
   }
   let sceneArena: ArenaId = 'gym';
-  const view = createViewControls(settings.camera, {
+  const view = createViewControls(settings.camera, prefs, savePrefs, {
     onArena: (id: ArenaId) => configure({ arena: ARENAS[id] }),
     onDroneScale: (s) => scene.setDroneScale(s),
     onReset: () => configure({}),
@@ -90,7 +96,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     seek: (t) => display.seek(t, session),
     playPause: () => display.playback?.togglePlay(),
     restart: () => display.playback?.restart(),
-    speed: (s) => display.playback && (display.playback.speed = s),
+    speed: (s) => display.setSpeed(s),
     live: () => display.live(),
     replayLast: () => session.log.last && display.replay(session.log.last),
   });
@@ -101,16 +107,10 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const toggles = { ghosts: byId<HTMLInputElement>('show-ghosts'), spread: byId<HTMLInputElement>('ghost-spread'), demo: byId<HTMLInputElement>('show-demo-stick'), nose: byId<HTMLInputElement>('show-nose') };
   const controller = createControllerPanel(input);
   const wizard = createWizardDialog(input);
-  const sticks = createStickView();
-  const panels = createFlightPanels();
-  const ruler = createAltitudeRuler();
-  const metrics = createMetricsBar();
-  const keyHelp = createKeyHelp();
-  const keyboard = createKeyboardInput();
-  const [source, badge] = [byId('input-source'), byId('replay-badge')];
-  const connection = createConnectionView();
-  const fps = createFpsCounter();
-  const flightMode = createFlightModeControl();
+  const [sticks, panels, ruler] = [createStickView(), createFlightPanels(), createAltitudeRuler()];
+  const [metrics, keyHelp, keyboard] = [createMetricsBar(), createKeyHelp(), createKeyboardInput()];
+  const [source, badge, connection, fps] = [byId('input-source'), byId('replay-badge'), createConnectionView(), createFpsCounter()] as const;
+  const flightMode = createFlightModeControl(choice.maneuver ? 'acro' : prefs.flightMode, (m) => savePrefs({ flightMode: m }));
   createLayoutControl(storage);
   createLangControl(storage, () => session.log.all.length > 0);
   const pause = createPauseControl(display, () => configure({})); // P key + radio pause / reset

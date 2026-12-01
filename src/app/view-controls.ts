@@ -1,5 +1,6 @@
 import type { CameraSettings } from '../config/settings';
-import { ARENAS, type ArenaId } from '../physics/arena';
+import { CHASE_DISTANCE_RANGE, CHASE_HEIGHT_RANGE, type ViewPrefs } from './view-prefs';
+import type { ArenaId } from '../physics/arena';
 import { DEFAULT_RIG, EXTERNAL_VIEWS, orbitPitchRange, viewLabel, ZOOM_RANGE, type RigSettings } from '../render/camera-rig';
 import type { GoggleSettings } from '../render/scene-view';
 import { byId, h } from '../ui/dom';
@@ -19,17 +20,13 @@ export interface ViewCallbacks {
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-/** Wires the camera/goggle/arena controls. Changing them never touches simulation state. */
-export function createViewControls(camera: CameraSettings, cb: ViewCallbacks): ViewSettings {
+/** Wires the camera/goggle/arena controls, starting from (and saving to) the remembered `prefs`. They never touch simulation state. */
+export function createViewControls(camera: CameraSettings, prefs: ViewPrefs, savePrefs: (c: Partial<ViewPrefs>) => void, cb: ViewCallbacks): ViewSettings {
   const settings: ViewSettings = {
-    rig: { ...DEFAULT_RIG },
+    rig: { ...DEFAULT_RIG, view: prefs.view, chaseDistance: prefs.chaseDistance, chaseHeight: prefs.chaseHeight },
     goggle: { ...camera },
-    droneScale: 2,
+    droneScale: prefs.droneScale,
   };
-  // Optional start-up choices, e.g. ?arena=grass&view=chase (bookmarkable).
-  const params = new URLSearchParams(location.search);
-  const initialView = EXTERNAL_VIEWS.find((v) => v === params.get('view'));
-  if (initialView) settings.rig.view = initialView;
   const viewButtons = byId('view-buttons');
   const chase = byId('chase-settings');
   const buttons = EXTERNAL_VIEWS.map((view) => h('button', {
@@ -45,6 +42,7 @@ export function createViewControls(camera: CameraSettings, cb: ViewCallbacks): V
     settings.rig.orbitPitchDeg = 0;
   };
   const sync = () => {
+    savePrefs({ view: settings.rig.view });
     buttons.forEach((b, i) => b.classList.toggle('on', EXTERNAL_VIEWS[i] === settings.rig.view));
     chase.hidden = settings.rig.view !== 'chase';
   };
@@ -62,15 +60,16 @@ export function createViewControls(camera: CameraSettings, cb: ViewCallbacks): V
   dragToOrbit(byId('ext-canvas'), settings.rig);
   byId('ext-canvas').addEventListener('dblclick', resetOrbit);
 
-  const number = (id: string, apply: (v: number) => void) => {
+  const number = (id: string, initial: number, apply: (v: number) => void) => {
     const el = byId<HTMLInputElement>(id);
+    el.value = String(initial);
     el.addEventListener('input', () => {
       if (el.value !== '' && Number.isFinite(Number(el.value))) apply(Number(el.value));
     });
     return el;
   };
-  number('chase-distance', (v) => (settings.rig.chaseDistance = clamp(v, 0.5, 20)));
-  number('chase-height', (v) => (settings.rig.chaseHeight = clamp(v, -2, 10)));
+  number('chase-distance', prefs.chaseDistance, (v) => savePrefs({ chaseDistance: (settings.rig.chaseDistance = clamp(v, ...CHASE_DISTANCE_RANGE)) }));
+  number('chase-height', prefs.chaseHeight, (v) => savePrefs({ chaseHeight: (settings.rig.chaseHeight = clamp(v, ...CHASE_HEIGHT_RANGE)) }));
 
   const slider = (id: string, initial: number, apply: (v: number) => void) => {
     const el = byId<HTMLInputElement>(id);
@@ -86,17 +85,18 @@ export function createViewControls(camera: CameraSettings, cb: ViewCallbacks): V
   slider('fov', settings.goggle.fovDeg, (v) => cb.onCamera({ ...settings.goggle, fovDeg: (settings.goggle.fovDeg = v) }));
 
   const scale = byId<HTMLSelectElement>('drone-scale');
+  scale.value = String(prefs.droneScale);
   scale.addEventListener('change', () => {
     settings.droneScale = Number(scale.value);
+    savePrefs({ droneScale: settings.droneScale });
     cb.onDroneScale(settings.droneScale);
   });
   const arena = byId<HTMLSelectElement>('arena-select');
-  arena.addEventListener('change', () => cb.onArena(arena.value as ArenaId));
-  const initialArena = params.get('arena');
-  if (initialArena && initialArena in ARENAS) {
-    arena.value = initialArena;
-    cb.onArena(initialArena as ArenaId);
-  }
+  arena.value = prefs.arena; // the session already starts there
+  arena.addEventListener('change', () => {
+    savePrefs({ arena: arena.value as ArenaId });
+    cb.onArena(arena.value as ArenaId);
+  });
   for (const id of ['reset-btn', 'reset-corner']) byId(id).addEventListener('click', () => cb.onReset());
   window.addEventListener('keydown', (e) => {
     if (isTyping(e) || e.repeat) return;

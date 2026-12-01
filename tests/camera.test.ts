@@ -4,12 +4,15 @@ import { DEG, dot, length, normalize, sub, vec3 } from '../src/math/vec3';
 import { ARENAS } from '../src/physics/arena';
 import { DEFAULT_RIG, ELEVATION_RANGE, externalPose, gogglePose, HeadingTracker, orbitPitchRange, verticalFov } from '../src/render/camera-rig';
 
+/** These tests are about the side camera; the app's default view is chase. */
+const SIDE = { ...DEFAULT_RIG, view: 'side' as const };
+
 const p = vec3(0, 5, 0);
 const dir = (pose: { position: typeof p; target: typeof p }) => normalize(sub(pose.target, pose.position));
 
 describe('external cameras', () => {
   it('side view looks across the flight direction, so pitch rotation is seen edge-on', () => {
-    const pose = externalPose(p, 0, DEFAULT_RIG, ARENAS.grass);
+    const pose = externalPose(p, 0, SIDE, ARENAS.grass);
     expect(Math.abs(dot(dir(pose), vec3(0, 0, -1)))).toBeLessThan(0.01); // perpendicular to heading
     expect(pose.position.x).toBeGreaterThan(p.x); // from the right side
   });
@@ -20,8 +23,8 @@ describe('external cameras', () => {
   });
 
   it('zoom scales the distance', () => {
-    const far = externalPose(p, 0, { ...DEFAULT_RIG, zoom: 2 }, ARENAS.grass);
-    const near = externalPose(p, 0, { ...DEFAULT_RIG, zoom: 0.5 }, ARENAS.grass);
+    const far = externalPose(p, 0, { ...SIDE, zoom: 2 }, ARENAS.grass);
+    const near = externalPose(p, 0, { ...SIDE, zoom: 0.5 }, ARENAS.grass);
     expect(far.position.x - p.x).toBeCloseTo(4 * (near.position.x - p.x));
   });
 
@@ -37,8 +40,8 @@ describe('external cameras', () => {
   });
 
   it('drag orbit swings the side camera around the craft at the same distance', () => {
-    const base = externalPose(p, 0, DEFAULT_RIG, ARENAS.grass);
-    const behind = externalPose(p, 0, { ...DEFAULT_RIG, orbitYawDeg: -90 }, ARENAS.grass); // = dragging right by 300 px
+    const base = externalPose(p, 0, SIDE, ARENAS.grass);
+    const behind = externalPose(p, 0, { ...SIDE, orbitYawDeg: -90 }, ARENAS.grass); // = dragging right by 300 px
     expect(behind.position.z).toBeGreaterThan(p.z + 3); // moved from the right side to behind
     expect(Math.abs(behind.position.x - p.x)).toBeLessThan(0.01);
     expect(length(sub(behind.position, p))).toBeCloseTo(length(sub(base.position, p)));
@@ -46,8 +49,8 @@ describe('external cameras', () => {
   });
 
   it('drag pitch raises the camera but never past straight down', () => {
-    const [, hi] = orbitPitchRange(DEFAULT_RIG);
-    const top = externalPose(p, 0, { ...DEFAULT_RIG, orbitPitchDeg: hi + 50 }, ARENAS.grass);
+    const [, hi] = orbitPitchRange(SIDE);
+    const top = externalPose(p, 0, { ...SIDE, orbitPitchDeg: hi + 50 }, ARENAS.grass);
     const el = Math.asin(normalize(sub(top.position, p)).y) / DEG;
     expect(el).toBeCloseTo(ELEVATION_RANGE[1]);
   });

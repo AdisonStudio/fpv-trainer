@@ -45,6 +45,15 @@ export class Display {
   private ghostCache: { rec: Recording; ghosts: Ghost[] } | null = null;
   trailClearedAt = -Infinity;
 
+  /** `speed`: replay speed, kept across replays; `onSpeed` remembers a change. */
+  constructor(private speed = 1, private readonly onSpeed: (s: number) => void = () => {}) {}
+
+  setSpeed(s: number): void {
+    this.speed = s;
+    if (this.player) this.player.speed = s;
+    this.onSpeed(s);
+  }
+
   get replaying(): boolean {
     return this.player !== null;
   }
@@ -60,6 +69,7 @@ export class Display {
   replay(a: Attempt): void {
     this.attempt = a;
     this.player = new Player(a.recording);
+    this.player.speed = this.speed; // a new replay keeps the chosen speed
     this.player.playing = true;
   }
 
@@ -70,6 +80,7 @@ export class Display {
       if (samples.length < 2) return;
       this.attempt = null;
       this.player = new Player({ samples, truncated: false });
+      this.player.speed = this.speed;
     }
     this.player.playing = false;
     this.player.seek(t);

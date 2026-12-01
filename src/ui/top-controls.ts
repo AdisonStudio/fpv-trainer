@@ -16,19 +16,23 @@ export function createFpsCounter(): (now: number) => void {
   };
 }
 
-/** Flight-mode picker (Acro / Angle / Horizon) in the title bar; M cycles. ?flight=angle to start in a mode. */
-export function createFlightModeControl(): () => FlightMode {
+/**
+ * Flight-mode picker (Acro / Angle / Horizon) in the title bar; M cycles. Starts in `initial`;
+ * `onChange` stores the pilot's own choices. `.set()` switches without storing (e.g. Acro for a flip).
+ */
+export function createFlightModeControl(initial: FlightMode, onChange: (m: FlightMode) => void): { (): FlightMode; set(m: FlightMode): void } {
   const select = byId<HTMLSelectElement>('flight-mode');
   select.append(...FLIGHT_MODES.map((m) => h('option', { value: m }, FLIGHT_MODE_LABEL[m])));
-  let mode: FlightMode = FLIGHT_MODES.find((m) => m === new URLSearchParams(location.search).get('flight')) ?? 'acro';
+  let mode = initial;
   select.value = mode;
-  select.addEventListener('change', () => (mode = select.value as FlightMode));
+  select.addEventListener('change', () => onChange((mode = select.value as FlightMode)));
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'KeyM' || isTyping(e) || e.repeat) return;
     mode = FLIGHT_MODES[(FLIGHT_MODES.indexOf(mode) + 1) % FLIGHT_MODES.length]!;
     select.value = mode;
+    onChange(mode);
   });
-  return () => mode;
+  return Object.assign(() => mode, { set: (m: FlightMode) => void (select.value = mode = m) });
 }
 
 /** Bottom panel tabs (遙控器／控制設定／紀錄): each button shows the element named in data-tab. */
