@@ -2,7 +2,7 @@ import { isTyping } from '../app/view-controls';
 import { t } from '../i18n/i18n';
 import type { KeyValueStore } from '../input/profile-store';
 import { byId, h } from './dom';
-import { createSplitter } from './splitter';
+import { createSplitter, createTrackResizers } from './splitter';
 
 /** Which view sits on the left of the top row (the ids keep earlier saved choices valid). */
 export const LAYOUTS = ['goggle', 'external'] as const;
@@ -12,7 +12,7 @@ const KEY = 'fpv-trainer.layout';
 /**
  * Top row: goggle | splitter | external. L (or the menu) swaps the two views; the panels move
  * in the DOM, so both WebGL canvases keep their contexts and the flight continues.
- * Also wires both row splitters (views, and instructions | settings).
+ * Also wires every splitter: widths inside each row and the heights of the three rows.
  */
 export function createLayoutControl(storage: KeyValueStore | null): void {
   const views = byId('views');
@@ -37,4 +37,15 @@ export function createLayoutControl(storage: KeyValueStore | null): void {
   // Left share of the top row: about 4:3 for the goggle at 1920 × 1080 by default.
   createSplitter(views, handle, storage, { storageKey: 'fpv-trainer.split.views', defaultPct: 38, minPct: 15, maxPct: 85 });
   createSplitter(byId('lower'), byId('lower-split'), storage, { storageKey: 'fpv-trainer.split.lower', defaultPct: 50, minPct: 25, maxPct: 75 });
+  // Row heights: views (rest) | middle | lower.
+  createTrackResizers({
+    axis: 'y', host: byId('app'), flex: views, handles: [byId('rows-split-1'), byId('rows-split-2')],
+    vars: ['--h-mid', '--h-lower'], defaults: [236, 214], mins: [220, 140, 130], storageKey: 'fpv-trainer.rows',
+  }, storage);
+  // Middle row widths: curves (rest) | sticks | causal.
+  const mid = byId('mid');
+  createTrackResizers({
+    axis: 'x', host: mid, flex: mid.querySelector<HTMLElement>('.analysis')!, handles: [byId('mid-split-1'), byId('mid-split-2')],
+    vars: ['--w-sticks', '--w-causal'], defaults: [380, 460], mins: [300, 220, 240], storageKey: 'fpv-trainer.mid',
+  }, storage);
 }

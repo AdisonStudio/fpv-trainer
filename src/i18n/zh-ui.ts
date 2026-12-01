@@ -220,4 +220,5 @@ export const ZH_UI = {
   'split.title': "拖曳調整寬度，雙擊還原",
   'sponsor.title': "贊助與社群",
   'sponsor.placeholder': "待設定：之後會放上無人機社群連結與贊助資訊。",
+  'split.rowTitle': "上下拖曳調整高度，雙擊還原",
 } as const;

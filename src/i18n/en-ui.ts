@@ -221,4 +221,5 @@ export const EN_UI: UiTable = {
   'split.title': "Drag to resize, double-click to reset",
   'sponsor.title': "Sponsors & community",
   'sponsor.placeholder': "Coming soon: drone community links and sponsor information.",
+  'split.rowTitle': "Drag up/down to resize, double-click to reset",
 };

@@ -221,4 +221,5 @@ export const JA_UI: UiTable = {
   'split.title': "ドラッグで幅を調整、ダブルクリックで元に戻す",
   'sponsor.title': "スポンサー・コミュニティ",
   'sponsor.placeholder': "準備中：ドローンコミュニティへのリンクとスポンサー情報を掲載予定です。",
+  'split.rowTitle': "上下にドラッグで高さを調整、ダブルクリックで元に戻す",
 };

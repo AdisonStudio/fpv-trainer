@@ -71,12 +71,15 @@
     </section>
   </div>
 
+  <div class="row-splitter" id="rows-split-1" data-i18n-title="split.rowTitle"></div>
+
   <!-- Row 2: curves + metrics | feedback | causal -->
-  <div class="mid">
+  <div class="mid" id="mid">
     <div class="analysis">
       <section class="timeline panel" id="timeline-panel"></section>
       <section class="metrics panel" id="metrics"></section>
     </div>
+    <div class="splitter" id="mid-split-1" data-i18n-title="split.title"></div>
     <section class="sticks panel">
       <div class="stick-col">
         <canvas id="stick-left" width="150" height="150"></canvas>
@@ -92,11 +95,14 @@
         <span class="legend"><i class="you"></i><span data-i18n="sticks.you">你</span> <i class="demo"></i><span data-i18n="sticks.demoLegend">示範</span></span>
       </div>
     </section>
+    <div class="splitter" id="mid-split-2" data-i18n-title="split.title"></div>
     <section class="causal panel">
       <h2 data-i18n="causal.title">因果：搖桿 → 角速度 → 姿態 → 推力</h2>
       <table id="causal"></table>
     </section>
   </div>
+
+  <div class="row-splitter" id="rows-split-2" data-i18n-title="split.rowTitle"></div>
 
   <!-- Row 3: instructions | splitter | settings + messages -->
   <div class="lower" id="lower">
