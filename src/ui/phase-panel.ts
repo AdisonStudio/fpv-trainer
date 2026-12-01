@@ -64,7 +64,7 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
       const m = s.maneuver!; // only dereferenced when there is a maneuver
       cards.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('div', { class: 'card', 'data-phase': p.id },
         h('b', {}, phaseText(m, p, 'name')), h('div', {}, phaseText(m, p, 'goal')), h('div', {}, t('phase.left', { v: phaseText(m, p, 'left') })), h('div', {}, t('phase.right', { v: phaseText(m, p, 'right') })))));
-      if (!s.maneuver) cards.replaceChildren(h('div', { class: 'card cur' }, h('b', {}, t('phase.free')), h('div', {}, t('phase.freeGoal')), h('div', {}, t('phase.freeNote'))));
+      if (!s.maneuver) cards.replaceChildren(h('div', { class: 'card free' }, h('b', {}, t('phase.free')), h('div', {}, t('phase.freeGoal')), h('div', {}, t('phase.freeNote'))));
       segment.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('option', { value: p.id }, p.id === 'prep' ? t('phase.whole') : phaseText(m, p, 'name'))));
     }
     const tr = s.tracker;
