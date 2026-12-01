@@ -1,16 +1,11 @@
+import { t } from '../i18n/i18n';
 import { fromAxisAngle, multiply, rotate, type Quat } from '../math/quat';
 import { add, DEG, length, scale, vec3, type Vec3 } from '../math/vec3';
 import { domeRoof, type Arena } from '../physics/arena';
 
 export const EXTERNAL_VIEWS = ['side', 'three-quarter', 'chase', 'top-side', 'los'] as const;
 export type ExternalView = (typeof EXTERNAL_VIEWS)[number];
-export const VIEW_LABEL: Record<ExternalView, string> = {
-  side: '側面',
-  'three-quarter': '3/4',
-  chase: 'Chase',
-  'top-side': '俯側',
-  los: 'LOS',
-};
+export const viewLabel = (v: ExternalView): string => t(`view.${v}` as const);
 
 export interface RigSettings {
   view: ExternalView;

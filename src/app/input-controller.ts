@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { ArmGate, type GateState } from '../input/arm-gate';
 import { MAX_DEADZONE, withChannel, type AxisCal, type Profile } from '../input/profile';
 import type { ProfileStore } from '../input/profile-store';
@@ -55,7 +56,7 @@ export class InputController {
       const result = this.store.load(id);
       if (result.status === 'ok') this.profile = result.profile;
       if (result.status === 'invalid') {
-        this.error = `設定檔無效（${result.reason}）。原始資料已保留在 ${result.backupKey}，請重新校正。`;
+        this.error = t('input.profileInvalid', { reason: result.reason, backup: result.backupKey });
       }
     }
   }
@@ -85,7 +86,7 @@ export class InputController {
   editChannel(name: StickChannel, change: Partial<Pick<AxisCal, 'index' | 'inverted'>>): void {
     if (!this.profile) return;
     const next = withChannel(this.profile, name, change);
-    if (typeof next === 'string') throw new Error(`無法修改 ${name}：${next}`);
+    if (typeof next === 'string') throw new Error(t('input.editFailed', { name, reason: next }));
     this.apply(next);
   }
 
@@ -146,7 +147,7 @@ export class InputController {
         try {
           active = this.wizard.profile();
         } catch (e) {
-          frameError = `${message(e)}。請按「取消」後重新校正。`;
+          frameError = t('input.previewFailed', { reason: message(e) });
         }
       }
     }
@@ -154,7 +155,7 @@ export class InputController {
       try {
         frame = toControlFrame(raw, active, now);
       } catch (e) {
-        frameError = `${message(e)}。裝置回報的軸或按鈕少於校正時，請重新校正。`;
+        frameError = t('input.frameFailed', { reason: message(e) });
       }
     }
     const connection: Connection = !raw

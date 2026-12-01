@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import type { DeviceInfo, InputSource, RawSample } from './types';
 
 /** The subset of the browser Gamepad we rely on; lets tests feed recorded data. */
@@ -14,7 +15,7 @@ export type PadReader = () => readonly (GamepadLike | null)[];
 
 export const browserPads: PadReader = () => {
   if (typeof navigator === 'undefined' || !navigator.getGamepads) {
-    throw new Error('此瀏覽器不支援 Gamepad API');
+    throw new Error(t('input.noGamepadApi'));
   }
   return navigator.getGamepads();
 };

@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { durationMs, endT, sampleAt, startT, type Recording } from './recording';
 import type { FlightSample } from '../sim/sample';
 
@@ -10,7 +11,7 @@ export class Player {
   speed = 1;
 
   constructor(readonly recording: Recording) {
-    if (recording.samples.length === 0) throw new Error('沒有可回放的紀錄');
+    if (recording.samples.length === 0) throw new Error(t('error.emptyReplay'));
     this.time = startT(recording);
   }
 

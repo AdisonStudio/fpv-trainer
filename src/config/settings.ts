@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { DEFAULT_DRONE } from './drone';
 import type { FcSettings } from '../fc/command';
 import { BETAFLIGHT_DEFAULT, LINEAR_PHASE2, rateProfileProblem, type AxisRates, type RateProfile } from '../fc/rates';
@@ -22,7 +23,7 @@ export interface UserSettings {
 
 export const DEFAULT_SETTINGS: UserSettings = {
   version: SETTINGS_VERSION,
-  rateProfiles: [BETAFLIGHT_DEFAULT, LINEAR_PHASE2, { ...BETAFLIGHT_DEFAULT, name: '自訂' }],
+  rateProfiles: [BETAFLIGHT_DEFAULT, LINEAR_PHASE2, { ...BETAFLIGHT_DEFAULT, name: 'Custom' }],
   activeProfile: 0,
   throttle: DEFAULT_THROTTLE,
   camera: { uptiltDeg: DEFAULT_DRONE.cameraUptiltDeg, fovDeg: 120 },
@@ -39,21 +40,21 @@ function axisFrom(v: unknown): AxisRates {
 }
 
 function profileFrom(v: unknown, i: number): RateProfile | string {
-  if (!isObj(v)) return `rate profile ${i + 1} 格式錯誤`;
+  if (!isObj(v)) return t('settings.profileFormat', { n: i + 1 });
   const p: RateProfile = {
     name: typeof v.name === 'string' ? v.name.slice(0, 40) : `Profile ${i + 1}`,
     type: v.type as RateProfile['type'],
     roll: axisFrom(v.roll), pitch: axisFrom(v.pitch), yaw: axisFrom(v.yaw),
   };
   const problem = rateProfileProblem(p);
-  return problem ? `rate profile ${i + 1}：${problem}` : p;
+  return problem ? t('settings.profileProblem', { n: i + 1, problem }) : p;
 }
 
 /** Parses untrusted data (storage or an imported file). Returns settings or the reason it is unusable. */
 export function validateSettings(v: unknown): UserSettings | string {
-  if (!isObj(v)) return '不是設定物件';
-  if (v.version !== SETTINGS_VERSION) return `版本 ${String(v.version)} 不支援（需要 ${SETTINGS_VERSION}）`;
-  if (!Array.isArray(v.rateProfiles) || v.rateProfiles.length !== PROFILE_SLOTS) return `需要 ${PROFILE_SLOTS} 組 rate profile`;
+  if (!isObj(v)) return t('settings.notObject');
+  if (v.version !== SETTINGS_VERSION) return t('settings.version', { got: String(v.version), need: SETTINGS_VERSION });
+  if (!Array.isArray(v.rateProfiles) || v.rateProfiles.length !== PROFILE_SLOTS) return t('settings.profileCount', { n: PROFILE_SLOTS });
   const profiles: RateProfile[] = [];
   for (const [i, raw] of v.rateProfiles.entries()) {
     const p = profileFrom(raw, i);
@@ -61,15 +62,15 @@ export function validateSettings(v: unknown): UserSettings | string {
     profiles.push(p);
   }
   const active = num(v.activeProfile);
-  if (!Number.isInteger(active) || active < 0 || active >= PROFILE_SLOTS) return 'activeProfile 超出範圍';
-  const t = isObj(v.throttle) ? v.throttle : {};
-  const throttle: ThrottleSettings = { mid: num(t.mid), expo: num(t.expo), min: num(t.min), max: num(t.max) };
+  if (!Number.isInteger(active) || active < 0 || active >= PROFILE_SLOTS) return t('settings.activeRange');
+  const raw = isObj(v.throttle) ? v.throttle : {};
+  const throttle: ThrottleSettings = { mid: num(raw.mid), expo: num(raw.expo), min: num(raw.min), max: num(raw.max) };
   const tp = throttleProblem(throttle);
   if (tp) return tp;
   const c = isObj(v.camera) ? v.camera : {};
   const camera: CameraSettings = { uptiltDeg: num(c.uptiltDeg), fovDeg: num(c.fovDeg) };
-  if (!(camera.uptiltDeg >= 0 && camera.uptiltDeg <= 60)) return '鏡頭角度需介於 0–60°';
-  if (!(camera.fovDeg >= 70 && camera.fovDeg <= 150)) return 'FOV 需介於 70–150°';
+  if (!(camera.uptiltDeg >= 0 && camera.uptiltDeg <= 60)) return t('settings.uptilt');
+  if (!(camera.fovDeg >= 70 && camera.fovDeg <= 150)) return t('settings.fov');
   return { version: SETTINGS_VERSION, rateProfiles: profiles, activeProfile: active, throttle, camera };
 }
 
@@ -80,10 +81,10 @@ export function importSettings(text: string): UserSettings {
   try {
     parsed = JSON.parse(text);
   } catch (e) {
-    throw new Error(`不是有效的 JSON：${e instanceof Error ? e.message : String(e)}`);
+    throw new Error(t('settings.badJson', { reason: e instanceof Error ? e.message : String(e) }));
   }
   const result = validateSettings(parsed);
-  if (typeof result === 'string') throw new Error(`設定檔無法使用：${result}`);
+  if (typeof result === 'string') throw new Error(t('settings.unusable', { reason: result }));
   return result;
 }
 

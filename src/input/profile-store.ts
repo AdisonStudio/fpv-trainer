@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { validateProfile, type Profile } from './profile';
 
 export interface KeyValueStore {
@@ -29,7 +30,7 @@ export class ProfileStore {
     try {
       parsed = JSON.parse(text);
     } catch (error) {
-      reason = `JSON 解析失敗：${error instanceof Error ? error.message : String(error)}`;
+      reason = t('input.jsonFailed', { reason: error instanceof Error ? error.message : String(error) });
     }
     if (reason === null) {
       const result = validateProfile(parsed);
@@ -44,7 +45,7 @@ export class ProfileStore {
 
   save(profile: Profile): void {
     const checked = validateProfile(profile);
-    if (typeof checked === 'string') throw new Error(`拒絕保存無效設定：${checked}`);
+    if (typeof checked === 'string') throw new Error(t('input.saveRefused', { reason: checked }));
     this.storage.setItem(profileKey(profile.deviceId), JSON.stringify(profile));
     this.storage.setItem(LAST_DEVICE_KEY, profile.deviceId);
   }

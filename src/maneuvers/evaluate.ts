@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { analyzeAltitudeLoss, withNotableLoss, type LossReport } from '../analysis/altitude-loss';
 import { computeMetrics, type Metrics } from '../analysis/metrics';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
@@ -5,8 +6,10 @@ import { ceilingAt, type Arena } from '../physics/arena';
 import type { FlightSample } from '../sim/sample';
 import type { ManeuverDef } from './types';
 
-export type MainStatus = '未完成' | '完成' | '墜毀';
-export type Flag = '方向錯誤' | '掉高過大' | '不穩定' | '偏軸過大' | '改出逾時' | '放桿過晚';
+export type MainStatus = 'incomplete' | 'complete' | 'crashed';
+export type Flag = 'wrong-direction' | 'too-much-loss' | 'unstable' | 'off-axis' | 'slow-recovery' | 'late-release';
+export const statusText = (s: MainStatus): string => t(`status.${s}` as const);
+export const flagText = (f: Flag): string => t(`flag.${f}` as const);
 
 export interface Evaluation {
   status: MainStatus;
@@ -24,16 +27,16 @@ export function evaluate(def: ManeuverDef, samples: readonly FlightSample[], com
   });
   const th = def.thresholds;
   const crashed = samples.some((s) => s.state.crashed);
-  const status: MainStatus = crashed ? '墜毀' : completed ? '完成' : '未完成';
+  const status: MainStatus = crashed ? 'crashed' : completed ? 'complete' : 'incomplete';
   const flags: Flag[] = [];
-  if (m.reverseRotationDeg > th.wrongWayDeg) flags.push('方向錯誤');
-  if (m.maxLoss > th.maxLossM) flags.push('掉高過大');
-  if (m.wobbleDeg !== null && m.wobbleDeg > th.wobbleDeg) flags.push('不穩定');
-  if (Math.max(m.offAxisDeg.roll, m.offAxisDeg.yaw) > th.offAxisDeg) flags.push('偏軸過大');
-  if (m.rotationDoneT !== null && (m.recoveryTimeMs === null || m.recoveryTimeMs > th.recoveryMs)) flags.push('改出逾時');
-  if (m.releaseAngleDeg !== null && m.releaseAngleDeg > th.releaseLateDeg) flags.push('放桿過晚');
+  if (m.reverseRotationDeg > th.wrongWayDeg) flags.push('wrong-direction');
+  if (m.maxLoss > th.maxLossM) flags.push('too-much-loss');
+  if (m.wobbleDeg !== null && m.wobbleDeg > th.wobbleDeg) flags.push('unstable');
+  if (Math.max(m.offAxisDeg.roll, m.offAxisDeg.yaw) > th.offAxisDeg) flags.push('off-axis');
+  if (m.rotationDoneT !== null && (m.recoveryTimeMs === null || m.recoveryTimeMs > th.recoveryMs)) flags.push('slow-recovery');
+  if (m.releaseAngleDeg !== null && m.releaseAngleDeg > th.releaseLateDeg) flags.push('late-release');
   const from = m.rotationStartT ?? samples[0]!.t;
   const to = m.recoveredT ?? samples[samples.length - 1]!.t;
   const window = samples.filter((s) => s.t >= from && s.t <= to);
-  return { status, flags, passed: status === '完成' && flags.length === 0, metrics: m, loss: withNotableLoss(analyzeAltitudeLoss(window.length > 1 ? window : samples, drone), m.maxLoss) };
+  return { status, flags, passed: status === 'complete' && flags.length === 0, metrics: m, loss: withNotableLoss(analyzeAltitudeLoss(window.length > 1 ? window : samples, drone), m.maxLoss) };
 }

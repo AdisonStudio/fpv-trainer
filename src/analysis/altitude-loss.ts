@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { GRAVITY, type DroneSpec } from '../config/drone';
 import { rotate, tiltDeg } from '../math/quat';
 import { length, vec3 } from '../math/vec3';
@@ -6,12 +7,7 @@ import type { FlightSample } from '../sim/sample';
 /** Why height was lost, in priority order (each moment gets exactly one kind). */
 export type LossKind = 'thrust-down' | 'low-thrust' | 'late-brake' | 'braking';
 
-export const LOSS_LABEL: Record<LossKind, string> = {
-  'thrust-down': '推力向下：倒飛時仍有油門，推力把機體往下推',
-  'low-thrust': '低推力下墜：油門太低，只靠重力下墜',
-  'late-brake': '煞車太晚：回正後還沒加油煞住下墜',
-  braking: '煞車中：已加油但仍在下墜',
-};
+export const lossLabel = (k: LossKind): string => t(`loss.${k}` as const);
 
 export const NOTABLE_LOSS_M = 0.2; // below this the attempt "did not lose height" and no cause is named [GUESS]
 export const LOW_THRUST_FRACTION = 0.5; // vertical thrust below half the weight counts as "low" [GUESS]
@@ -44,7 +40,7 @@ export function analyzeAltitudeLoss(samples: readonly FlightSample[], drone: Dro
   let fell = false;
   const first = samples[0];
   const last = samples[samples.length - 1];
-  if (!first || !last) throw new Error('沒有樣本可以分析掉高');
+  if (!first || !last) throw new Error(t('analysis.noSamplesLoss'));
   const split = { initialVelocity: first.state.vel.y * ((last.t - first.t) / 1000), gravity: 0, thrust: 0, drag: 0, actual: last.state.pos.y - first.state.pos.y };
   for (let i = 0; i + 1 < samples.length; i++) {
     const a = samples[i]!;

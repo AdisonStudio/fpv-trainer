@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { pilotRates } from '../fc/rates';
 import { tiltDeg } from '../math/quat';
 import { DEG, length } from '../math/vec3';
@@ -50,7 +51,7 @@ const NEAR_LEVEL = 15; // deg, start of the wobble window
 export function computeMetrics(samples: readonly FlightSample[], o: MetricOptions): Metrics {
   const first = samples[0];
   const last = samples[samples.length - 1];
-  if (!first || !last) throw new Error('沒有樣本可以計算指標');
+  if (!first || !last) throw new Error(t('analysis.noSamplesMetrics'));
   const p0 = first.rotation.pitch;
   const start = samples.find((s) => (o.direction ? o.direction * pitchRate(s) : Math.abs(pitchRate(s))) > o.startRateDps);
   const dir = o.direction ?? (start ? (Math.sign(pitchRate(start)) as 1 | -1) : null);

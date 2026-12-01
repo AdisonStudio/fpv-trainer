@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { DEG, type Vec3 } from '../math/vec3';
 import type { ControlFrame } from '../input/types';
 
@@ -28,11 +29,11 @@ const axis = (center: number, max: number, expo: number): AxisRates => ({ center
 
 /** Betaflight defaults: Actual, centre 70, max 670, expo 0 on every axis (src/main/fc/controlrate_profile.c). */
 export const BETAFLIGHT_DEFAULT: RateProfile = {
-  name: 'Betaflight 預設', type: 'actual', roll: axis(70, 670, 0), pitch: axis(70, 670, 0), yaw: axis(70, 670, 0),
+  name: 'Betaflight default', type: 'actual', roll: axis(70, 670, 0), pitch: axis(70, 670, 0), yaw: axis(70, 670, 0),
 };
 /** The Phase 2 linear rates, kept as a profile so earlier recordings stay comparable. */
 export const LINEAR_PHASE2: RateProfile = {
-  name: '線性 600/600/400', type: 'linear', roll: axis(600, 600, 0), pitch: axis(600, 600, 0), yaw: axis(400, 400, 0),
+  name: 'Linear 600/600/400', type: 'linear', roll: axis(600, 600, 0), pitch: axis(600, 600, 0), yaw: axis(400, 400, 0),
 };
 
 /**
@@ -66,13 +67,13 @@ export function pilotRates(bodyRad: Vec3): PilotAxes {
 
 /** Returns a reason when the profile cannot be used, else null. */
 export function rateProfileProblem(p: RateProfile): string | null {
-  if (p.type !== 'actual' && p.type !== 'linear') return `未知的 rates 類型 ${String(p.type)}`;
+  if (p.type !== 'actual' && p.type !== 'linear') return t('rates.unknownType', { type: String(p.type) });
   for (const k of RATE_AXES) {
     const a = p[k];
     const ok = (v: number, lo: number, hi: number) => Number.isFinite(v) && v >= lo && v <= hi;
-    if (!a || !ok(a.max, 1, MAX_RATE)) return `${k} 最大角速度需介於 1–${MAX_RATE} °/s`;
-    if (!ok(a.center, 0, MAX_RATE)) return `${k} center 需介於 0–${MAX_RATE} °/s`;
-    if (!ok(a.expo, 0, 1)) return `${k} expo 需介於 0–1`;
+    if (!a || !ok(a.max, 1, MAX_RATE)) return t('rates.max', { axis: k, max: MAX_RATE });
+    if (!ok(a.center, 0, MAX_RATE)) return t('rates.center', { axis: k, max: MAX_RATE });
+    if (!ok(a.expo, 0, 1)) return t('rates.expo', { axis: k });
   }
   return null;
 }

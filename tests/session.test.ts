@@ -54,7 +54,7 @@ describe('modes', () => {
     expect(s.held).toBe(false);
     run(s, 5000, {}, false);
     const a = s.log.last;
-    expect(a?.evaluation?.status).toBe('完成');
+    expect(a?.evaluation?.status).toBe('complete');
     expect(a?.evaluation?.flags).toEqual([]);
     expect(s.result).toBe(a); // shown in the metrics row…
     s.reset();
@@ -81,7 +81,7 @@ describe('modes', () => {
     run(s, 50, { throttle: HOVER });
     run(s, 3000, { throttle: HOVER }); // hovers but never flips
     s.reset();
-    expect(s.log.last?.evaluation?.status).toBe('未完成');
+    expect(s.log.last?.evaluation?.status).toBe('incomplete');
     expect(s.log.streak).toBe(0);
   });
 });

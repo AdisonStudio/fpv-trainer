@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import type { MotorTone, SoundEvent } from './sound-events';
 
 const DETUNE = [1, 1.013, 0.987, 1.021]; // four motors never spin at exactly the same rpm → beating
@@ -21,7 +22,7 @@ export class Synth {
       if (this.ctx.state === 'suspended') void this.ctx.resume();
       return;
     }
-    if (typeof AudioContext === 'undefined') throw new Error('這個瀏覽器不支援 Web Audio，音效已停用');
+    if (typeof AudioContext === 'undefined') throw new Error(t('error.noWebAudio'));
     const ctx = new AudioContext();
     this.ctx = ctx;
     this.master = ctx.createGain();

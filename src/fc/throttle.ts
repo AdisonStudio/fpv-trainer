@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 /** Throttle curve settings, all 0..1. Defaults give a straight line (output = stick). */
 export interface ThrottleSettings {
   mid: number; // stick position where the curve flattens (Betaflight thr_mid)
@@ -44,8 +45,8 @@ export function stickFor(output: number, s: ThrottleSettings): number | null {
 
 export function throttleProblem(s: ThrottleSettings): string | null {
   const ok = (v: number, lo: number, hi: number) => Number.isFinite(v) && v >= lo && v <= hi;
-  if (!ok(s.mid, 0.05, 0.95)) return 'Throttle mid 需介於 0.05–0.95';
-  if (!ok(s.expo, 0, 1)) return 'Throttle expo 需介於 0–1';
-  if (!ok(s.min, 0, 0.5) || !ok(s.max, 0.5, 1)) return 'Throttle 最小需介於 0–0.5、最大需介於 0.5–1';
+  if (!ok(s.mid, 0.05, 0.95)) return t('throttle.mid');
+  if (!ok(s.expo, 0, 1)) return t('throttle.expo');
+  if (!ok(s.min, 0, 0.5) || !ok(s.max, 0.5, 1)) return t('throttle.minmax');
   return null;
 }

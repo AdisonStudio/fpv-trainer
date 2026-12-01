@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { hoverThrottle, thrustN, type DroneSpec } from '../config/drone';
 import type { ControlFrame } from '../input/types';
 import type { Quat } from '../math/quat';
@@ -25,6 +26,6 @@ export function command(frame: ControlFrame, fc: FcSettings, drone: DroneSpec, q
 /** Throttle stick that hovers when level, after the throttle curve. */
 export function hoverStick(fc: FcSettings, drone: DroneSpec): number {
   const stick = stickFor(hoverThrottle(drone), fc.throttle);
-  if (stick === null) throw new Error('目前的 throttle 最小／最大設定無法懸停，請調整 throttle 設定');
+  if (stick === null) throw new Error(t('throttle.cannotHover'));
   return stick;
 }

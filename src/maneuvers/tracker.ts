@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { isStable } from '../analysis/metrics';
 import { pilotRates } from '../fc/rates';
 import type { FlightSample } from '../sim/sample';
@@ -73,9 +74,9 @@ export class ManeuverTracker {
         finished = true;
       }
     }
-    if (s.state.crashed) failReason = `墜毀：${s.state.crashReason ?? ''}`;
-    else if (-turned > d.thresholds.wrongWayDeg) failReason = '方向錯誤：機體往反方向翻';
-    else if (!finished && phaseStart.entry !== undefined && s.t - phaseStart.entry > d.thresholds.timeoutMs) failReason = '逾時：動作沒有在時限內完成並穩定';
+    if (s.state.crashed) failReason = t('fail.crash', { reason: s.state.crashReason ?? '' });
+    else if (-turned > d.thresholds.wrongWayDeg) failReason = t('fail.wrongWay');
+    else if (!finished && phaseStart.entry !== undefined && s.t - phaseStart.entry > d.thresholds.timeoutMs) failReason = t('fail.timeout');
     if (failReason) {
       status = 'Failed';
       finished = true;

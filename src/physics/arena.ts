@@ -30,11 +30,11 @@ export const DOME: DomeShape = { flyRadius: 78, outerRadius: 100, roofHeight: 65
 export const ARENAS: Record<ArenaId, Arena> = {
   // 100 × 50 m floor, 15 m clear height [GUESS]. Seating (3.5 m deep) lines both long walls,
   // so the flyable width is 43 m. Start 20 m from one end, facing the door wall (−Z).
-  gym: { id: 'gym', name: '室內體育館', halfX: 21.5, halfZ: 50, ceiling: 15, start: { x: 0, y: 0, z: 30 } },
+  gym: { id: 'gym', name: 'Indoor gym', halfX: 21.5, halfZ: 50, ceiling: 15, start: { x: 0, y: 0, z: 30 } },
   // Start 20 m behind the centre, facing the big screen at the −Z end.
-  dome: { id: 'dome', name: '巨蛋', halfX: DOME.flyRadius, halfZ: DOME.flyRadius, ceiling: DOME.roofHeight, start: { x: 0, y: 0, z: 20 }, dome: DOME },
+  dome: { id: 'dome', name: 'Dome stadium', halfX: DOME.flyRadius, halfZ: DOME.flyRadius, ceiling: DOME.roofHeight, start: { x: 0, y: 0, z: 20 }, dome: DOME },
   // 200 × 200 m flyable [GUESS], takeoff pad at the origin.
-  grass: { id: 'grass', name: '空曠草地', halfX: 100, halfZ: 100, ceiling: null, start: { x: 0, y: 0, z: 0 } },
+  grass: { id: 'grass', name: 'Open field', halfX: 100, halfZ: 100, ceiling: null, start: { x: 0, y: 0, z: 0 } },
 };
 
 /** Roof height of a dome at distance r from the centre (spherical cap through both heights). */

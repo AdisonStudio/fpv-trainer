@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { PROFILE_VERSION, validateProfile, type ArmBinding, type Profile } from './profile';
 import { STICK_CHANNELS, type RawSample, type StickChannel } from './types';
 import { ArmDetector, PushDetector, StillnessDetector, type PushStatus } from './wizard-detect';
@@ -7,16 +8,7 @@ export type WizardStep = (typeof WIZARD_STEPS)[number];
 export const FULL_TRAVEL = 1.0; // raw units (of 2.0) counted as "moved through full travel"
 const NEEDED_AXES = 4;
 
-export const STEP_PROMPT: Record<WizardStep, string> = {
-  range: '兩支搖桿各繞最大圈數次：油門推到最高與最低，左右都推到底。',
-  center: '放開搖桿讓 yaw、pitch、roll 回中，油門拉到最低，保持靜止。',
-  throttle: '油門（左桿）推到最高並維持，再拉回最低。',
-  yaw: 'Yaw（左桿）往右推到底並維持，再放回中間。',
-  pitch: 'Pitch（右桿）往上推到底並維持，再放回中間。',
-  roll: 'Roll（右桿）往右推到底並維持，再放回中間。',
-  arm: '確認 arm 開關在 OFF，切到 ON，再切回 OFF（Pocket 建議用 SA）。',
-  confirm: '動搖桿確認方向與 arm 狀態，正確就按「保存」。',
-};
+export const stepPrompt = (step: WizardStep): string => t(`wizard.prompt.${step}` as const);
 
 export interface WizardView {
   step: WizardStep;
@@ -30,12 +22,12 @@ export interface WizardView {
 
 function describePush(s: PushStatus): string {
   switch (s.kind) {
-    case 'idle': return '等待推桿…';
-    case 'holding': return `偵測到 axis ${s.index}，請維持…`;
-    case 'ambiguous': return `同時動到 axis ${s.others.join(', ')}：請只推一個方向。`;
-    case 'taken': return `axis ${s.index} 已指派給 ${s.owner}，請推正確的方向。`;
-    case 'release': return `已偵測 axis ${s.index}${s.inverted ? '（反向）' : ''}，請放回。`;
-    case 'done': return `完成：axis ${s.index}${s.inverted ? '（反向）' : ''}。按「下一步」。`;
+    case 'idle': return t('wizard.push.idle');
+    case 'holding': return t('wizard.push.holding', { index: s.index });
+    case 'ambiguous': return t('wizard.push.ambiguous', { axes: s.others.join(', ') });
+    case 'taken': return t('wizard.push.taken', { index: s.index, owner: s.owner });
+    case 'release': return t('wizard.push.release', { index: s.index, inv: s.inverted ? t('wizard.inverted') : '' });
+    case 'done': return t('wizard.push.done', { index: s.index, inv: s.inverted ? t('wizard.inverted') : '' });
   }
 }
 
@@ -51,7 +43,7 @@ export class CalibrationWizard {
   private push: PushDetector | null = null;
   private armDetector: ArmDetector | null = null;
   private ready = false;
-  private status = '等待輸入…';
+  private status = t('wizard.waiting');
 
   constructor(readonly deviceId: string) {}
 
@@ -73,14 +65,14 @@ export class CalibrationWizard {
     if (step === 'range') {
       const moved = this.travel().filter((t) => t >= FULL_TRAVEL).length;
       this.ready = moved >= NEEDED_AXES;
-      this.status = `已偵測 ${moved} 軸完整行程（需要 ${NEEDED_AXES}）。`;
+      this.status = t('wizard.range', { moved, needed: NEEDED_AXES });
     } else if (step === 'center') {
       if (this.ready) return;
       if (this.still.feed(axes, now)) {
         this.rest = [...axes];
         this.ready = true;
-        this.status = '已記錄中點與油門最低值。按「下一步」。';
-      } else this.status = '等待靜止 0.5 秒…';
+        this.status = t('wizard.centerDone');
+      } else this.status = t('wizard.centerWait');
     } else if (this.push) {
       const result = this.push.feed(axes, this.min, this.max, now);
       this.status = describePush(result);
@@ -92,8 +84,8 @@ export class CalibrationWizard {
       this.arm = this.armDetector.feed(sample, now);
       this.ready = this.arm !== null;
       this.status = this.arm
-        ? `arm 綁定到 ${this.arm.kind === 'button' ? 'button' : 'axis'} ${this.arm.index}。按「下一步」。`
-        : this.armDetector.sawOn ? '已偵測 ON，請切回 OFF…' : '等待 arm 開關切換…';
+        ? t('wizard.armBound', { kind: this.arm.kind === 'button' ? 'button' : 'axis', index: this.arm.index })
+        : this.armDetector.sawOn ? t('wizard.armSawOn') : t('wizard.armWait');
     }
   }
 
@@ -127,11 +119,11 @@ export class CalibrationWizard {
   /** The finished profile; throws when calibration is incomplete or inconsistent. */
   profile(): Profile {
     const rest = this.rest;
-    if (!rest || !this.arm || this.step !== 'confirm') throw new Error('校正尚未完成');
+    if (!rest || !this.arm || this.step !== 'confirm') throw new Error(t('wizard.notDone'));
     const ranges = rest.map((center, i) => ({ min: this.min[i]!, center, max: this.max[i]! }));
     const channel = (name: StickChannel) => {
       const a = this.assigned[name];
-      if (!a) throw new Error(`${name} 尚未指派`);
+      if (!a) throw new Error(t('wizard.unassigned', { name }));
       return { index: a.index, ...ranges[a.index]!, inverted: a.inverted };
     };
     const result = validateProfile({
@@ -142,7 +134,7 @@ export class CalibrationWizard {
       arm: this.arm,
       deadzone: 0,
     });
-    if (typeof result === 'string') throw new Error(`校正結果無效：${result}`);
+    if (typeof result === 'string') throw new Error(t('wizard.invalid', { reason: result }));
     return result;
   }
 
@@ -153,7 +145,7 @@ export class CalibrationWizard {
   private enter(): void {
     const step = this.step;
     this.ready = step === 'confirm';
-    this.status = step === 'confirm' ? '請確認後保存。' : '等待輸入…';
+    this.status = step === 'confirm' ? t('wizard.confirmStatus') : t('wizard.waiting');
     this.still = new StillnessDetector();
     this.push = null;
     this.armDetector = null;

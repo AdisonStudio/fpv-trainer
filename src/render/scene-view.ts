@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import * as THREE from 'three';
 import type { Ghost } from '../analysis/ghosts';
 import { DEFAULT_DRONE } from '../config/drone';
@@ -36,7 +37,7 @@ function renderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
   try {
     r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   } catch (error) {
-    throw new Error(`無法建立 WebGL（${error instanceof Error ? error.message : String(error)}）。請確認瀏覽器已開啟硬體加速。`);
+    throw new Error(t('error.webgl', { reason: error instanceof Error ? error.message : String(error) }));
   }
   r.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   r.outputColorSpace = THREE.SRGBColorSpace;

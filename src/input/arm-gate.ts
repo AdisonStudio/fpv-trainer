@@ -1,3 +1,4 @@
+import { t, type CoreKey } from '../i18n/i18n';
 import type { ControlFrame } from './types';
 
 export const ARM_MAX_THROTTLE = 0.05;
@@ -18,12 +19,12 @@ export interface GateState {
 }
 
 const MSG = {
-  disconnected: '遙控器斷線：已暫停、disarm、油門歸零。重新連線後油門低於 5% 並重新切換 arm 才能飛。',
-  inactive: '分頁隱藏或失焦：已暫停並 disarm。回到頁面後重新切換 arm。',
-  uncalibrated: '尚未校正：不可飛行。',
-  switchOn: 'arm 開關目前是 ON：請先切到 OFF，再重新 arm。',
-  throttle: '油門需低於 5% 才能 arm：請把油門拉到最低，arm 開關切回 OFF 再試。',
-} as const;
+  disconnected: 'gate.disconnected',
+  inactive: 'gate.inactive',
+  uncalibrated: 'gate.uncalibrated',
+  switchOn: 'gate.switchOn',
+  throttle: 'gate.throttle',
+} as const satisfies Record<string, CoreKey>;
 
 /**
  * Safety gate between the radio switch and the simulator. Arming needs an OFF→ON
@@ -32,7 +33,7 @@ const MSG = {
 export class ArmGate {
   private armed = false;
   private needsOff = true; // at start the switch must be seen OFF before arming
-  private message: string | null = null;
+  private message: CoreKey | null = null; // translated when reported
 
   update(input: GateInput): GateState {
     const blocked = !input.connected
@@ -73,6 +74,6 @@ export class ArmGate {
   }
 
   private state(paused: boolean): GateState {
-    return { armed: this.armed, message: this.message, paused };
+    return { armed: this.armed, message: this.message && t(this.message), paused };
   }
 }

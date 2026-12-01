@@ -23,7 +23,7 @@ describe('demo backflip (standard record)', () => {
 
   it('is a clean backflip: complete, no flags', () => {
     const e = judge();
-    expect(e.status).toBe('完成');
+    expect(e.status).toBe('complete');
     expect(e.flags).toEqual([]);
     expect(e.passed).toBe(true);
   });
@@ -51,21 +51,21 @@ describe('demo backflip (standard record)', () => {
 describe('evaluation flags', () => {
   it('late release: holding the stick past 360° is flagged', () => {
     const late = generateDemo(BACKFLIP, { ...BACKFLIP.demo, releaseDeg: 390 }, CONFIG);
-    expect(judge(late.samples).flags).toContain('放桿過晚');
+    expect(judge(late.samples).flags).toContain('late-release');
     expect(judge(late.samples).metrics.releaseAngleDeg).toBeGreaterThan(380);
   });
 
   it('rolling during the flip is flagged as off-axis', () => {
     const rolled = replay(edit(demo.inputs, flipFrom, releaseT, { roll: 0.25 }));
     const e = judge(rolled);
-    expect(e.flags).toContain('偏軸過大');
+    expect(e.flags).toContain('off-axis');
     expect(e.metrics.offAxisDeg.roll).toBeGreaterThan(BACKFLIP.thresholds.offAxisDeg);
   });
 
   it('a late throttle catch loses too much height, and the cause is low thrust', () => {
     const dropped = replay(edit(demo.inputs, releaseT, releaseT + 700, { throttle: 0.1 }));
     const e = judge(dropped);
-    expect(e.flags).toContain('掉高過大');
+    expect(e.flags).toContain('too-much-loss');
     expect(e.loss.main).toBe('low-thrust');
     expect(e.loss.brakeT).toBeGreaterThan(releaseT + 650);
   });
@@ -79,12 +79,12 @@ describe('evaluation flags', () => {
 
   it('pushing the stick forward (front flip) is the wrong direction', () => {
     const forward = replay(edit(demo.inputs, flipFrom, releaseT, { pitch: 1 }));
-    expect(judge(forward).flags).toContain('方向錯誤');
+    expect(judge(forward).flags).toContain('wrong-direction');
   });
 
   it('a crash is the main status', () => {
     const cut = edit(demo.inputs, releaseT, 99999, { throttle: 0, arm: false });
     const crash = replay([...cut, { ...cut.at(-1)!, t: 6000 }]); // keep falling until it hits the ground
-    expect(judge(crash).status).toBe('墜毀');
+    expect(judge(crash).status).toBe('crashed');
   });
 });

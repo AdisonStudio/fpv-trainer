@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import type { FlightSample } from '../sim/sample';
 
 /** Samples kept per recording: every 8 ms (125 Hz) is plenty for display; integrals are exact per sample. */
@@ -63,6 +64,6 @@ export function indexAt(samples: readonly FlightSample[], time: number): number 
 
 export function sampleAt(r: Recording, time: number): FlightSample {
   const i = indexAt(r.samples, time);
-  if (i < 0) throw new Error('空的紀錄無法播放');
+  if (i < 0) throw new Error(t('error.emptyReplay'));
   return r.samples[i]!;
 }

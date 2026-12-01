@@ -1,17 +1,18 @@
+import type { UiKey } from '../i18n/i18n';
 import type { ControlFrame } from './types';
 
 /** Keys shown in the help card (same layout as common browser FPV sims). */
-export const KEY_HELP: readonly [keys: string, action: string][] = [
-  ['W S', 'Throttle（放開後保持）'],
-  ['A D', 'Yaw'],
-  ['↑ ↓ ← →', 'Pitch / Roll'],
-  ['Space', 'Arm / Disarm'],
-  ['R', 'Reset'],
-  ['P', '暫停／繼續（回放時為播放／暫停）'],
-  ['C', '切換外部視角'],
-  ['M', '飛控模式 Acro／Angle／Horizon'],
-  ['L', '切換版面（Goggle 主視角）'],
-  ['1–3', '示範／分段／自由練習'],
+export const KEY_HELP: readonly [keys: string, action: UiKey][] = [
+  ['W S', 'keys.throttle'],
+  ['A D', 'keys.yaw'],
+  ['↑ ↓ ← →', 'keys.pitchRoll'],
+  ['Space', 'keys.arm'],
+  ['R', 'keys.reset'],
+  ['P', 'keys.pause'],
+  ['C', 'keys.view'],
+  ['M', 'keys.flightMode'],
+  ['L', 'keys.layout'],
+  ['1–3', 'keys.modes'],
 ];
 
 const HANDLED = new Set(['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);

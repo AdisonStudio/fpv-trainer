@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
 import { hoverStick, type FcSettings } from '../fc/command';
 import type { ControlFrame } from '../input/types';
@@ -107,7 +108,7 @@ export class Session {
       const run = this.demoRun;
       const probe = new ManeuverTracker(def, hover);
       const at = run.samples.find((s) => probe.feed(s, false, true).phase === c.segment);
-      if (!at) throw new Error('示範紀錄裡找不到這一段的起點');
+      if (!at) throw new Error(t('error.segmentStart'));
       start = airborneAt(at.state.pos, at.state.q, at.state.vel, at.state.omega);
       from = { phase: c.segment, turned: probe.view.turned };
       this.releaseThrottle = at.input.throttle;
