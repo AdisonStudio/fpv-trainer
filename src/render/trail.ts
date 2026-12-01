@@ -1,19 +1,37 @@
 import * as THREE from 'three';
 import { DEFAULT_DRONE } from '../config/drone';
 import { rotate } from '../math/quat';
-import { dot, vec3, type Vec3 } from '../math/vec3';
+import { vec3 } from '../math/vec3';
 import { HEADING_COLOR } from './heading-ticks';
 import type { FlightSample } from '../sim/sample';
 import { DRONE_LAYER } from './drone-mesh';
 import { trailColor, type TrailColorBy } from './trail-color';
-import { TubeTrail } from './tube-trail';
+import { TubeTrail, type ProfileVertex } from './tube-trail';
 
 export { PHASE_COLOR } from './trail-color';
 
-const PIPE_RADIUS_M = 0.0175; // × drone display scale: thin, so it does not crowd a flip
-const NOSE_RADIUS_M = 0.035; // the yellow nose arc stands out at the old, wider radius
-const NOSE_QUARTER = Math.SQRT1_2; // within ±45° of the nose = the front quarter of the pipe
+const SIZE_M = 0.035; // apex distance from the path, × drone display scale
 const NOSE = new THREE.Color(HEADING_COLOR);
+const [NOSE_TAG, BODY_TAG] = [0, 1];
+
+/**
+ * Isosceles-triangle cross-section with its apex toward the craft's nose: the front half of each
+ * long side is yellow, the rest takes the trail colour. Vertices repeat at corners for sharp edges.
+ */
+function arrowProfile(): ProfileVertex[] {
+  const apex = { x: 1, y: 0 };
+  const corner = { x: -0.4, y: 0.55 };
+  const mid = { x: (apex.x + corner.x) / 2, y: corner.y / 2 };
+  const side = Math.hypot(0.55, 1.4);
+  const left = { nx: 0.55 / side, ny: 1.4 / side };
+  const right = { nx: left.nx, ny: -left.ny };
+  const base = { nx: -1, ny: 0 };
+  return [
+    { ...apex, ...left, tag: NOSE_TAG }, { ...mid, ...left, tag: NOSE_TAG }, { ...mid, ...left, tag: BODY_TAG }, { ...corner, ...left, tag: BODY_TAG },
+    { ...corner, ...base, tag: BODY_TAG }, { x: corner.x, y: -corner.y, ...base, tag: BODY_TAG },
+    { x: corner.x, y: -corner.y, ...right, tag: BODY_TAG }, { x: mid.x, y: -mid.y, ...right, tag: BODY_TAG }, { x: mid.x, y: -mid.y, ...right, tag: NOSE_TAG }, { ...apex, ...right, tag: NOSE_TAG },
+  ];
+}
 const MARKER_RADIUS_M = 0.12;
 
 /** Flat, see-through disc marking the start (green) or end (red); it never hides the craft. */
@@ -25,12 +43,12 @@ function marker(color: string): THREE.Mesh {
 }
 
 /**
- * Centre of the flight path as a shaded pipe (coloured by the chosen variable) plus start/end discs.
- * The quarter facing the craft's nose is a wider yellow arc, so the heading shows without arrows.
+ * Centre of the flight path as a triangular prism pointing at the craft's nose (yellow tip, rest
+ * coloured by the chosen variable) plus start/end discs, so the heading shows without arrows.
  */
 export class TrailView {
   readonly group = new THREE.Group();
-  private readonly pipe = new TubeTrail(24, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  private readonly pipe = new TubeTrail(arrowProfile(), new THREE.MeshLambertMaterial({ vertexColors: true }));
   private readonly start = marker('#66bb6a');
   private readonly end = marker('#ef5350');
   private first: FlightSample | null = null;
@@ -44,10 +62,9 @@ export class TrailView {
   update(samples: readonly FlightSample[], ended: boolean, scale: number, colorBy: TrailColorBy): void {
     if (samples[0] !== this.first) this.generation++; // a different recording: rebuild
     this.first = samples[0] ?? null;
-    const front = (i: number, dir: Vec3) => dot(dir, rotate(samples[i]!.state.q, vec3(0, 0, -1))) > NOSE_QUARTER;
-    this.pipe.update(samples.length, (i) => samples[i]!.state.pos, (i, dir) => (front(i, dir) ? NOSE_RADIUS_M : PIPE_RADIUS_M) * scale,
-      `${this.generation}:${colorBy}:${scale}`,
-      (i, dir, out) => (front(i, dir) ? out.copy(NOSE) : trailColor(samples[i]!, colorBy, DEFAULT_DRONE, out)));
+    this.pipe.update(samples.length, (i) => samples[i]!.state.pos, SIZE_M * scale, `${this.generation}:${colorBy}:${scale}`,
+      (i, tag, out) => (tag === NOSE_TAG ? out.copy(NOSE) : trailColor(samples[i]!, colorBy, DEFAULT_DRONE, out)),
+      (i) => rotate(samples[i]!.state.q, vec3(0, 0, -1)));
     const a = samples[0];
     const b = samples[samples.length - 1];
     this.start.visible = !!a;

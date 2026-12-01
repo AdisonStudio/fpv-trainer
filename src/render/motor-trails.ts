@@ -4,7 +4,7 @@ import { rotate } from '../math/quat';
 import { add, vec3 } from '../math/vec3';
 import type { FlightSample } from '../sim/sample';
 import { DRONE_LAYER } from './drone-mesh';
-import { TubeTrail } from './tube-trail';
+import { circleProfile, TubeTrail } from './tube-trail';
 
 /** Front-left red, front-right green (navigation-light convention). Rear motors left out on purpose. */
 export const MOTOR_COLOR = { frontLeft: '#ff1744', frontRight: '#00e676' } as const;
@@ -18,7 +18,7 @@ const TUBE_RADIUS_M = 0.008; // × drone display scale: thin tubes, thicker than
  */
 export class MotorTrails {
   readonly group = new THREE.Group();
-  private readonly tubes = [MOTOR_COLOR.frontLeft, MOTOR_COLOR.frontRight].map((color) => new TubeTrail(5, new THREE.MeshLambertMaterial({ color })));
+  private readonly tubes = [MOTOR_COLOR.frontLeft, MOTOR_COLOR.frontRight].map((color) => new TubeTrail(circleProfile(5), new THREE.MeshLambertMaterial({ color })));
   private first: FlightSample | null = null;
   private generation = 0;
 
