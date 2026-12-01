@@ -163,3 +163,12 @@ dialog::backdrop { background: rgba(0,0,0,0.6); }
 .history li { cursor: pointer; padding: 1px 4px; border-radius: 3px; }
 .history li:hover { background: #232933; }
 .history li.on { background: #13303d; }
+/* Floating sponsor button: fixed size, bottom-right, above everything except dialogs. */
+.sponsor { position: fixed; right: 14px; bottom: 14px; z-index: 30; }
+.sponsor-btn { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: none; background: var(--warn); color: #2b1a00; font: 800 20px/36px system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.6); cursor: pointer; }
+.sponsor-btn:hover { filter: brightness(1.1); }
+.sponsor-card { position: absolute; right: 0; bottom: 46px; width: 260px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.6); }
+.sponsor-card h3 { margin: 0 0 6px; font-size: 14px; }
+.sponsor-card p { margin: 0; line-height: 1.5; }
+.sponsor-card ul { margin: 0; padding-left: 18px; }
+.sponsor-card a { color: var(--accent); }

@@ -219,4 +219,6 @@ export const JA_UI: UiTable = {
   'about.licenses': "ライセンス全文（three.js を含む）",
   'about.close': "閉じる",
   'split.title': "ドラッグで幅を調整、ダブルクリックで元に戻す",
+  'sponsor.title': "スポンサー・コミュニティ",
+  'sponsor.placeholder': "準備中：ドローンコミュニティへのリンクとスポンサー情報を掲載予定です。",
 };

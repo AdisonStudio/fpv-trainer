@@ -219,4 +219,6 @@ export const EN_UI: UiTable = {
   'about.licenses': "Full licence texts (incl. three.js)",
   'about.close': "Close",
   'split.title': "Drag to resize, double-click to reset",
+  'sponsor.title': "Sponsors & community",
+  'sponsor.placeholder': "Coming soon: drone community links and sponsor information.",
 };

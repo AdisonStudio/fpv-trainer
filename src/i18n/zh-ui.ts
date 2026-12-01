@@ -218,4 +218,6 @@ export const ZH_UI = {
   'about.licenses': "授權全文（含 three.js）",
   'about.close': "關閉",
   'split.title': "拖曳調整寬度，雙擊還原",
+  'sponsor.title': "贊助與社群",
+  'sponsor.placeholder': "待設定：之後會放上無人機社群連結與贊助資訊。",
 } as const;
