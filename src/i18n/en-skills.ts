@@ -98,4 +98,9 @@ export const EN_SKILLS: SkillTable = {
   'drill.failed': "Not passed",
   'drill.running': "In progress",
   'drill.retry': "Press R to fly again",
+  'drill.check.rotation': "Rotation",
+  'drill.check.maxLoss': "Max height loss",
+  'drill.check.offAxis': "Off-axis",
+  'drill.check.release': "Release angle",
+  'drill.check.recovery': "Recovery time",
 };

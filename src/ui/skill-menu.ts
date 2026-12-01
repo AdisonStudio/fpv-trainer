@@ -1,5 +1,5 @@
 import { t, tOr } from '../i18n/i18n';
-import { LEVELS, SKILLS, skillsOf, type SkillEntry, type SkillKind } from '../maneuvers/catalog';
+import { LEVELS, SKILLS, skillsOf, type SkillEntry, type SkillKind } from '../skills/catalog';
 import { maneuverDescription, maneuverName, mistakeName } from '../maneuvers/text';
 import type { ManeuverDef } from '../maneuvers/types';
 import { byId, h, setText } from './dom';

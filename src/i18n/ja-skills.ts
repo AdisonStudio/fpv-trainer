@@ -98,4 +98,9 @@ export const JA_SKILLS: SkillTable = {
   'drill.failed': "未達成",
   'drill.running': "練習中",
   'drill.retry': "R でやり直し",
+  'drill.check.rotation': "回転角",
+  'drill.check.maxLoss': "最大高度損失",
+  'drill.check.offAxis': "軸ずれ",
+  'drill.check.release': "スティックを戻した角度",
+  'drill.check.recovery': "リカバリー時間",
 };

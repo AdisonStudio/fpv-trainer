@@ -107,8 +107,8 @@ interface SkillResult {                 // 所有技巧共用的結果格式
 
 | 步驟 | 內容 |
 | --- | --- |
-| M1 | 清理：刪除舊的連續達標（streak／passStreak）；修正反向依賴（嘗試紀錄的型別移到 `training/`，`record` 不再依賴 `app`；`isTyping` 移到 `ui/dom`；`stickForRate` 移到 `fc`） |
-| M2 | 建立 `skills/` 契約；Backflip 與 9 個練習改成實作契約（轉接，不改行為）；目錄改為技巧登錄表；加入契約測試 |
+| M1 ✓ | 清理：刪除舊的連續達標（streak／passStreak）；修正反向依賴（嘗試紀錄的型別移到 `training/`，`record` 不再依賴 `app`；`isTyping` 移到 `ui/dom`；`stickForRate` 移到 `fc`） |
+| M2 ✓ | 建立 `skills/` 契約；Backflip 與 9 個練習改成實作契約（轉接，不改行為）；目錄改為技巧登錄表；加入契約測試（2026-12-02 完成） |
 | M3 | `training/`：Session 只留模擬與紀錄；四種 `TrainingRun` 策略；`AttemptLog` 只存 `SkillResult` |
 | M4 | 面板改讀 `SkillResult` 與選配能力，移除所有「招式 vs 練習」分支；`ui/` 不再依賴 `app/`（畫面模型型別移到 `training/`；`app/` 裡操作 DOM 的控制器移到 `ui/`） |
 | M5 | `app/`：本機儲存的共用轉接（讀取、驗證、保留損壞資料）；每幀流程拆成推進 → 畫面模型 → 面板 |

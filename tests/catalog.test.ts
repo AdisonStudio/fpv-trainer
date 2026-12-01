@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { LANGS, setLang, tOr } from '../src/i18n/i18n';
 import { MANEUVERS } from '../src/maneuvers/backflip';
-import { LEVELS, SKILLS, skillOf, skillsOf } from '../src/maneuvers/catalog';
+import { LEVELS, SKILLS, skillOf, skillsOf } from '../src/skills/catalog';
 
 afterEach(() => setLang('zh-TW'));
 const MISSING = '\u0000missing';

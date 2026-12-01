@@ -98,4 +98,9 @@ export const UK_SKILLS: SkillTable = {
   'drill.failed': "Не пройдено",
   'drill.running': "Триває",
   'drill.retry': "R — спробувати знову",
+  'drill.check.rotation': "Обертання",
+  'drill.check.maxLoss': "Макс. втрата висоти",
+  'drill.check.offAxis': "Відхилення осі",
+  'drill.check.release': "Кут відпускання",
+  'drill.check.recovery': "Час виходу",
 };

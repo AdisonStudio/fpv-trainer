@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_DRONE } from '../src/config/drone';
+import { FLYABLE } from '../src/skills/catalog';
+import { hasCourse, hasPhases, hasSegments, type Side, type SkillContext } from '../src/skills/types';
+import { ARENAS } from '../src/physics/arena';
+import { FC } from './helpers';
+
+/**
+ * The skill contract (docs/architecture.md §2), checked for every flyable skill and side:
+ * a new skill gets these tests by being in the registry.
+ */
+const ctx = (side: Side): SkillContext => ({ drone: DEFAULT_DRONE, arena: ARENAS.grass, fc: FC, side });
+const cases = FLYABLE.flatMap((s) => (s.sides ?? ['right' as const]).map((side) => [s.id, side, s] as const));
+const mistakes = FLYABLE.flatMap((s) => s.mistakes().map((m) => [s.id, m.id, m.fails, s] as const));
+const far = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+describe('skill contract', () => {
+  it.each(cases)('%s (%s): the correct demo passes, from the start, and judging is deterministic', (_id, side, skill) => {
+    const run = skill.configure(ctx(side));
+    const demo = run.demo(null);
+    expect(far(demo.samples[0]!.state.pos, run.start.state.pos)).toBeLessThan(0.5); // the demo flies from the run's start
+    const r = run.judge(demo.samples);
+    expect(r.checks.filter((c) => !c.ok).map((c) => `${c.id}=${c.value.toFixed(2)} (${c.target})`)).toEqual([]);
+    expect(r.done && r.success).toBe(true);
+    expect(run.judge(demo.samples)).toEqual(r);
+    expect(run.start.held).toBe(true);
+    expect(run.start.releaseThrottle).toBeGreaterThan(0);
+    expect(skill.name().length).toBeGreaterThan(0);
+  });
+
+  it.each(mistakes)('%s mistake "%s" (fails: %s) is shown: it fails, or at least flies differently', (_id, mistake, fails, skill) => {
+    const side: Side = mistake === 'uneven' ? 'eight' : skill.sides?.[0] ?? 'right';
+    const run = skill.configure(ctx(side));
+    const wrong = run.demo(mistake);
+    if (fails) expect(run.judge(wrong.samples).success).toBe(false);
+    else {
+      const right = run.demo(null);
+      const n = Math.min(right.samples.length, wrong.samples.length);
+      const gap = Math.max(...Array.from({ length: n }, (_, i) => far(right.samples[i]!.state.pos, wrong.samples[i]!.state.pos)));
+      expect(gap).toBeGreaterThan(0.3);
+    }
+  });
+
+  it('capabilities match the kind of skill: drills have a course, maneuvers phases and segments', () => {
+    for (const s of FLYABLE) {
+      const run = s.configure(ctx(s.sides?.[0] ?? 'right'));
+      if (s.level === 1) expect(hasCourse(run) && !hasPhases(run)).toBe(true);
+      else expect(hasPhases(run) && hasSegments(run)).toBe(true);
+      if (hasSegments(run)) {
+        const seg = run.segmentStart('rotate');
+        expect(seg.demoOffset).toBeGreaterThan(0);
+        expect(seg.held).toBe(true);
+      }
+    }
+  });
+});

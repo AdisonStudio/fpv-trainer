@@ -97,4 +97,9 @@ export const ZH_SKILLS = {
   'drill.failed': "未達標",
   'drill.running': "練習中",
   'drill.retry': "按 R 重飛",
+  'drill.check.rotation': "旋轉角度",
+  'drill.check.maxLoss': "最大掉高",
+  'drill.check.offAxis': "偏軸",
+  'drill.check.release': "放桿角度",
+  'drill.check.recovery': "改出時間",
 } as const;

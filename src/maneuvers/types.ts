@@ -52,6 +52,8 @@ export interface MistakeDef {
   phase: PhaseId; // where it happens (its card gets the hint)
   hint: string; // what the sticks do wrong
   demo: Partial<DemoParams>;
+  /** False when the mistake stays within the pass thresholds (visible in the values, not the verdict). */
+  fails?: boolean;
 }
 
 export interface ManeuverDef {
