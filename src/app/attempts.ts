@@ -6,6 +6,7 @@ import { collisionRadiusM, type DroneSpec } from '../config/drone';
 import { evaluate, flagText, statusText, type Evaluation } from '../maneuvers/evaluate';
 import { maneuverName, mistakeName } from '../maneuvers/text';
 import { drillLabel } from '../drills/text';
+import { drillMistake } from '../drills/drill-demo';
 import { DrillRun, type DrillChoice } from '../drills/drill-run';
 import type { DrillResult } from '../drills/types';
 import type { ManeuverDef, PhaseId } from '../maneuvers/types';
@@ -80,7 +81,7 @@ export class AttemptLog {
     const id = this.nextId++;
     const mistake = a.maneuver?.mistakes?.find((m) => m.id === a.mistake);
     const drillResult = a.drill ? DrillRun.of(a.drill, a.arena.start)?.evaluate(samples) ?? null : null;
-    const what = (imported ? `${t('history.imported')} ` : '') + (a.maneuver ? `${maneuverName(a.maneuver)}・${a.mode ? modeLabel(a.mode) : ''}` : a.drill ? drillLabel(a.drill) : t('phase.free'))
+    const what = (imported ? `${t('history.imported')} ` : '') + (a.maneuver ? `${maneuverName(a.maneuver)}・${a.mode ? modeLabel(a.mode) : ''}` : a.drill ? `${drillLabel(a.drill)}${a.mode ? `・${modeLabel(a.mode)}` : ''}${a.mistake ? `・✗ ${drillMistake(a.drill.id, a.mistake)?.name ?? a.mistake}` : ''}` : t('phase.free'))
       + (mistake && a.maneuver ? `・✗ ${mistakeName(a.maneuver, mistake)}` : '');
     const verdict = drillResult ? (drillResult.success ? '✓' : '✗') : evaluation ? `${statusText(evaluation.status)}${evaluation.flags.length ? ` (${evaluation.flags.map(flagText).join(', ')})` : ''}` : `${(durationMs(a.recording) / 1000).toFixed(0)} s`;
     const attempt: Attempt = { ...a, id, label: `#${id} ${what} ${verdict}`, evaluation, metrics, loss, imported, drillResult };

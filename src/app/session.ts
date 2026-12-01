@@ -13,6 +13,7 @@ import type { FlightSample } from '../sim/sample';
 import { AttemptLog, type Attempt, type TrainingMode } from './attempts';
 import { restingAt } from '../physics/state';
 import { DrillRun } from '../drills/drill-run';
+import { drillDemo, drillMistake } from '../drills/drill-demo';
 import { activeMistake, demoTimeAt, DemoRuns, effectiveManeuver, pathUpTo, segmentStart } from './demo-runs';
 
 export interface SessionConfig {
@@ -71,7 +72,10 @@ export class Session {
   get releaseAt(): number { return this.releaseThrottle; }
   get drill(): DrillRun | null { return this.drillRun; }
   /** The mistake being demonstrated (demo mode only). */
-  get mistake(): MistakeDef | null { return activeMistake(this.cfg.maneuver, this.cfg.mode, this.cfg.mistake); }
+  get mistake(): MistakeDef | null {
+    if (this.drillRun) return this.cfg.mode === 'demo' ? drillMistake(this.drillRun.def.id, this.cfg.mistake) : null;
+    return activeMistake(this.cfg.maneuver, this.cfg.mode, this.cfg.mistake);
+  }
 
   private demoTime(t: number): number | null {
     return demoTimeAt(t, this.releasedT, this.demoOffset, this.cfg.mode === 'demo' && this.tracker !== null);
@@ -114,6 +118,14 @@ export class Session {
       this.sim.reset(c, this.drillRun?.startState() ?? restingAt(c.arena.start, collisionRadiusM(c.drone)));
       this.sim.held = this.drillRun !== null;
       this.releaseThrottle = hoverStick(c.fc, c.drone);
+      if (this.drillRun && c.mode === 'demo') { // the demo pilot flies it; a mistake plays its own run beside the correct one
+        this.demoRun = drillDemo(this.drillRun, null, c);
+        const played = this.mistake ? drillDemo(this.drillRun, this.mistake.id, c) : this.demoRun;
+        this.sim.reset(c, this.drillRun.startState(), played.inputs[0]);
+        this.sim.held = false;
+        this.demoOffset = 0;
+        this.timeline = new InputTimeline(played.inputs);
+      }
       this.current = this.sim.latest;
       return;
     }
@@ -138,8 +150,9 @@ export class Session {
    */
   advance(realDtMs: number, flight: ControlFrame | null, armed: boolean, polled: readonly ControlFrame[] = []): void {
     const c = this.cfg;
-    const demo = c.maneuver !== null && c.mode === 'demo';
-    const scale = c.maneuver && c.mode !== 'practice' ? c.speed : 1;
+    const trains = c.maneuver !== null || this.drillRun !== null;
+    const demo = trains && c.mode === 'demo';
+    const scale = trains && c.mode !== 'practice' ? c.speed : 1;
     const base = Math.max(this.target, this.sim.now);
     this.lastArmed = demo || armed;
     if (!demo) {
@@ -192,7 +205,7 @@ export class Session {
     if (!c.maneuver && !airborne) return;
     if (c.maneuver && c.mode === 'demo' && !this.tracker?.view.finished) return; // a demo cut short teaches nothing
     this.result = this.log.add({
-      maneuver: effectiveManeuver(this.cfg), mode: c.maneuver ? c.mode : null, segment: c.maneuver && c.mode === 'segment' ? c.segment : null,
+      maneuver: effectiveManeuver(this.cfg), mode: c.maneuver || this.drillRun ? c.mode : null, segment: c.maneuver && c.mode === 'segment' ? c.segment : null,
       recording, releasedT: this.releasedT, demoOffset: this.demoOffset, demo: this.demoRun,
       completed: this.tracker?.view.status === 'Completed', drone: c.drone, arena: c.arena, mistake: this.mistake?.id ?? null, drill: this.drillRun?.choice ?? null,
     });

@@ -71,7 +71,7 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
       const wrong = (p: PhaseId) => (s.mistake?.phase === p ? [h('div', { class: 'mistake' }, `✗ ${mistakeHint(m, s.mistake)}`)] : []);
       cards.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('div', { class: 'card', 'data-phase': p.id },
         h('b', {}, phaseText(m, p, 'name')), h('div', {}, phaseText(m, p, 'goal')), h('div', {}, t('phase.left', { v: phaseText(m, p, 'left') })), h('div', {}, t('phase.right', { v: phaseText(m, p, 'right') })), ...wrong(p.id))));
-      if (!s.maneuver) cards.replaceChildren(s.drill ? drillCard(s.drill.run) : h('div', { class: 'card free' }, h('b', {}, t('phase.free')), h('div', {}, t('phase.freeGoal')), h('div', {}, t('phase.freeNote'))));
+      if (!s.maneuver) cards.replaceChildren(s.drill ? drillCard(s.drill.run, s.mistake) : h('div', { class: 'card free' }, h('b', {}, t('phase.free')), h('div', {}, t('phase.freeGoal')), h('div', {}, t('phase.freeNote'))));
       segment.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('option', { value: p.id }, p.id === 'prep' ? t('phase.whole') : phaseText(m, p, 'name'))));
     }
     const tr = s.tracker;
@@ -89,7 +89,7 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
     let hint = hintKey ? t(hintKey) : '';
     if (s.drill) hint = r?.done ? t('drill.retry') : r?.step ?? '';
     if ((s.maneuver || s.drill) && s.held && s.armed) hint = t('phase.release', { p: (s.releaseAt * 100).toFixed(0) });
-    if (s.maneuver && s.mode === 'demo') hint = s.mistake ? t('phase.mistakeDemo', { name: mistakeName(s.maneuver, s.mistake) }) : t('phase.demo');
+    if ((s.maneuver || s.drill) && s.mode === 'demo' && !r?.done) hint = s.mistake ? t('phase.mistakeDemo', { name: s.maneuver ? mistakeName(s.maneuver, s.mistake) : s.mistake.name }) : t('phase.demo');
     if (tr?.failReason) hint = t('phase.failHint', { reason: tr.failReason });
     if (s.maneuver && s.mode !== 'demo' && !s.replaying && s.flightMode === 'angle') hint = t('phase.angle');
     setText(statusHint, hint);
@@ -106,8 +106,8 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
 }
 
 /** The drill as one card: name, what to do, and what counts as success (targets are [GUESS]). */
-function drillCard(run: DrillRun): HTMLElement {
+function drillCard(run: DrillRun, mistake: MistakeDef | null): HTMLElement {
   const id = run.def.id;
   return h('div', { class: 'card free' }, h('b', {}, drillLabel(run.choice)), h('div', {}, tOr(`skill.${id}.desc`, '')),
-    h('div', {}, `${t('skill.success')}：${tOr(`skill.${id}.success`, '')}`));
+    h('div', {}, `${t('skill.success')}：${tOr(`skill.${id}.success`, '')}`), ...(mistake ? [h('div', { class: 'mistake' }, `✗ ${mistake.name}`)] : []));
 }

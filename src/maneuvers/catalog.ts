@@ -1,6 +1,7 @@
 import { BACKFLIP } from './backflip';
 import type { ManeuverDef } from './types';
 import { drillById } from '../drills/drills';
+import { DRILL_MISTAKES } from '../drills/drill-demo';
 import type { DrillDef } from '../drills/types';
 
 /**
@@ -25,21 +26,21 @@ export interface SkillEntry {
   needsReference?: boolean; // community-defined: needs a reference video before it is built
 }
 
-const drill = (id: string, name: string, mistakes: readonly string[], sides = false): SkillEntry =>
-  ({ id, level: 1, kind: 'path', name, maneuver: null, drill: drillById(id), planned: { mistakes }, sides });
+const drill = (id: string, name: string, sides = false): SkillEntry =>
+  ({ id, level: 1, kind: 'path', name, maneuver: null, drill: drillById(id), planned: { mistakes: DRILL_MISTAKES[id] ?? [] }, sides });
 const trick = (level: Level, kind: SkillKind, name: string, needsReference = false): SkillEntry =>
   ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), level, kind, name, maneuver: null, drill: null, needsReference });
 
 export const SKILLS: readonly SkillEntry[] = [
-  drill('hover', 'Hover hold', ['oscillation', 'drift']),
-  drill('altitude', 'Altitude control', ['overshoot', 'hunting']),
-  drill('line', 'Straight line and stop', ['no-throttle', 'late-brake']),
-  drill('speed', 'Speed control', ['no-decel']),
-  drill('sideways', 'Sideways flight', ['over-roll'], true),
-  drill('reverse', 'Reverse flight', ['confused', 'too-fast']),
-  drill('turns', '90° / 180° turns', ['wide', 'drift'], true),
-  drill('circle', 'Circles and figure 8', ['spiral', 'uneven'], true),
-  drill('landing', 'Landing', ['chop', 'drift']),
+  drill('hover', 'Hover hold'),
+  drill('altitude', 'Altitude control'),
+  drill('line', 'Straight line and stop'),
+  drill('speed', 'Speed control'),
+  drill('sideways', 'Sideways flight', true),
+  drill('reverse', 'Reverse flight'),
+  drill('turns', '90° / 180° turns', true),
+  drill('circle', 'Circles and figure 8', true),
+  drill('landing', 'Landing'),
 
   trick(2, 'rotation', 'Half Roll'),
   trick(2, 'rotation', 'Roll'),

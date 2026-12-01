@@ -11,6 +11,7 @@ import type { FlightSample } from '../sim/sample';
 import type { Attempt } from './attempts';
 import type { Session } from './session';
 import { DrillRun } from '../drills/drill-run';
+import { drillMistake } from '../drills/drill-demo';
 import type { DrillResult } from '../drills/types';
 
 /** What every panel shows this frame: one sample plus the recording around it. */
@@ -129,7 +130,7 @@ export class Display {
         sample, replaying: false, samples: all, upTo: all, cursorT: sample.t, ended: false, ghosts: g(all), loss: null,
         tracker: session.trackerView, attempt: session.result, rotation0: all[0]?.rotation.pitch ?? sample.rotation.pitch,
         demo: session.demoFrame(sample.t), reference: session.reference(sample.t), mistake: session.mistake, label: t('disp.live'),
-        sticksBy: sticksBy(!!maneuver && session.config.mode === 'demo', session.mistake),
+        sticksBy: sticksBy((!!maneuver || !!session.drill) && session.config.mode === 'demo', session.mistake),
         drill: session.drill && { run: session.drill, result: session.drill.evaluate(session.recording) },
       };
     }
@@ -139,7 +140,7 @@ export class Display {
     const a = this.attempt;
     const at = a?.demo && a.demoOffset !== null ? sample.t - a.releasedT + a.demoOffset : null;
     const demo = at !== null ? demoFrameAt(a!.demo!, at) : null;
-    const mistake = a?.maneuver?.mistakes?.find((m) => m.id === a.mistake) ?? null;
+    const mistake = a?.maneuver?.mistakes?.find((m) => m.id === a.mistake) ?? (a?.drill ? drillMistake(a.drill.id, a.mistake ?? null) : null) ?? null;
     const ref = mistake && at !== null ? a!.demo!.samples : null; // imported attempts have no demo samples: empty
     const reference = ref?.length ? ref.slice(0, indexAt(ref, at!) + 1) : null;
     return {

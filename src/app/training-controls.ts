@@ -6,6 +6,7 @@ import { modeLabel, type TrainingMode } from './attempts';
 import { mistakeName } from '../maneuvers/text';
 import { createSkillMenu } from '../ui/skill-menu';
 import { drillById, sideFor } from '../drills/drills';
+import { DRILL_MISTAKES, drillMistake } from '../drills/drill-demo';
 import { sideName } from '../drills/text';
 import { isTyping } from './view-controls';
 
@@ -41,14 +42,16 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void): T
     skillMenu(choice);
     modeSel.value = choice.mode;
     modeWrap.hidden = !choice.maneuver;
-    const mistakes = choice.maneuver?.mistakes ?? [];
+    const drill = drillById(choice.drill);
+    const mistakes = choice.maneuver?.mistakes ?? (drill ? (DRILL_MISTAKES[drill.id] ?? []).map((id) => drillMistake(drill.id, id)!) : []);
     if (!mistakes.some((x) => x.id === choice.mistake)) choice.mistake = null;
     mistakeSel.replaceChildren(h('option', { value: '' }, t('mistake.correct')),
-      ...mistakes.map((x) => h('option', { value: x.id }, `✗ ${mistakeName(choice.maneuver!, x)}`)));
+      ...mistakes.map((x) => h('option', { value: x.id }, `✗ ${choice.maneuver ? mistakeName(choice.maneuver, x) : x.name}`)));
     mistakeSel.value = choice.mistake ?? '';
     mistakeWrap.hidden = !mistakes.length || choice.mode !== 'demo';
-    const drill = drillById(choice.drill);
-    modeWrap.hidden = !choice.maneuver; // drills: practice only for now
+    if (drill && choice.mode === 'segment') choice.mode = 'practice'; // drills have no segments
+    modeWrap.hidden = !choice.maneuver && !drill;
+    for (const o of modeSel.options) o.disabled = !!drill && o.value === 'segment';
     choice.side = drill ? sideFor(drill, choice.side) : null;
     sideSel.replaceChildren(...(drill?.sides ?? []).map((s) => h('option', { value: s }, sideName(s))));
     sideSel.value = choice.side ?? '';
@@ -65,7 +68,7 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void): T
   sideSel.addEventListener('change', () => set({ side: sideSel.value }));
   window.addEventListener('keydown', (e) => {
     const n = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code);
-    if (n >= 0 && choice.maneuver && !isTyping(e) && !e.repeat) set({ mode: MODES[n]! });
+    if (n >= 0 && (choice.maneuver || choice.drill) && !isTyping(e) && !e.repeat) set({ mode: MODES[n]! }); // a drill turns 2 into practice
   });
   sync();
   return { ...choice };
