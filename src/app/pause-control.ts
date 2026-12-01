@@ -16,10 +16,10 @@ export interface PauseControl {
 /**
  * Pause from the P key or a radio control, and reset from a radio control (R stays in the view
  * controls). During a replay, pause plays/pauses the replay instead. A pause only freezes time —
- * arm state and settings are untouched.
+ * arm state and settings are untouched. `startPaused`: wait for ▶ / P before the first frame runs.
  */
-export function createPauseControl(display: Display, reset: () => void): PauseControl {
-  let paused = false;
+export function createPauseControl(display: Display, reset: () => void, startPaused = false): PauseControl {
+  let paused = startPaused;
   const toggle = () => {
     if (display.playback) display.playback.togglePlay();
     else paused = !paused;

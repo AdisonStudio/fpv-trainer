@@ -113,7 +113,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const flightMode = createFlightModeControl(choice.maneuver ? 'acro' : prefs.flightMode, (m) => savePrefs({ flightMode: m }));
   createLayoutControl(storage);
   createLangControl(storage, () => session.log.all.length > 0);
-  const pause = createPauseControl(display, () => configure({})); // P key + radio pause / reset
+  const pause = createPauseControl(display, () => configure({}), !!choice.maneuver); // P key + radio pause / reset; a maneuver waits for ▶
   const sound = createSoundDriver(storage, notice);
   let controllerWasReady = false;
   let last = performance.now();
