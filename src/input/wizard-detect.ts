@@ -6,7 +6,8 @@ export const STILL_MS = 500;
 export const STILL_SPREAD = 0.04;
 export const PUSH_FRACTION = 0.7;
 export const PUSH_HOLD_MS = 400;
-export const OTHER_AXIS_FRACTION = 0.3;
+// Was 0.3 (spec); the Pocket test (2026-12-01) showed thumb cross-talk up to 0.41 on full pushes.
+export const OTHER_AXIS_FRACTION = 0.5;
 export const RETURN_FRACTION = 0.2;
 export const ARM_JUMP = 0.5;
 export const ARM_HOLD_MS = 300;
@@ -110,7 +111,7 @@ export type PushStatus =
   | { kind: 'done'; index: number; inverted: boolean };
 
 /**
- * Finds the one axis pushed ≥70% from rest for 400 ms while no other axis is ≥30%,
+ * Finds the one axis pushed ≥70% from rest for 400 ms while no other axis is ≥50%,
  * then waits for it to return below 20%. Expected direction is positive (up / right);
  * a negative deflection means the axis is inverted.
  */

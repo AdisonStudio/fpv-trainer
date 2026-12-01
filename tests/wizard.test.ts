@@ -63,7 +63,7 @@ describe('calibration wizard', () => {
     expect(wizard.view().canAdvance).toBe(true);
   });
 
-  it('rejects a push that moves two axes as ambiguous', () => {
+  const atThrottleStep = () => {
     const wizard = new CalibrationWizard('test-radio');
     const driver = new Driver(wizard);
     for (const s of [{ throttle: 1 }, { yaw: 1 }, { pitch: 1 }, { roll: 1 }, { yaw: -1 }, { pitch: -1 }, { roll: -1 }, {}]) {
@@ -72,9 +72,22 @@ describe('calibration wizard', () => {
     wizard.next();
     driver.hold({}, 600);
     wizard.next();
-    driver.hold({ throttle: 1, yaw: 0.5 }, 600);
+    return { wizard, driver };
+  };
+
+  it('rejects a push that clearly moves two axes as ambiguous', () => {
+    const { wizard, driver } = atThrottleStep();
+    driver.hold({ throttle: 1, yaw: 0.6 }, 600);
     expect(wizard.view().status).toMatch(/只推一個方向/);
     expect(wizard.view().canAdvance).toBe(false);
+  });
+
+  it('accepts the thumb cross-talk measured on the Pocket (other axis up to 0.41)', () => {
+    const { wizard, driver } = atThrottleStep();
+    driver.hold({ throttle: 1, yaw: 0.41 }, 600);
+    driver.hold({}, 100);
+    expect(wizard.view().canAdvance).toBe(true);
+    expect(wizard.view().assigned.throttle).toBeDefined();
   });
 
   it('requires the stick to come back before the step completes', () => {

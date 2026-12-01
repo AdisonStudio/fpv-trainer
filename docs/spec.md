@@ -163,7 +163,7 @@ interface InputSource {
 | --- | --- |
 | 偵測 | 提示先動搖桿；多裝置由使用者選（[DJI 實測紀錄](https://github.com/AndriiShramko/ShramkoGSFPV/blob/main/docs/research/radios/dji-rc3.md)：Chrome 140 靜止時未露出裝置） |
 | 步驟 | 全行程 → 置中且 throttle 最低 → throttle、yaw、pitch、roll 逐一推 → arm → 確認並測試；按下一步才前進 |
-| 門檻 | 靜止 500 ms 內變動 ≤ 0.04；推桿行程 ≥ 70% 維持 400 ms，另一軸 ≥ 30% 視為不明確；放回 < 20%（[Open-World-FPV wizard](https://github.com/ItsBlunty/Open-World-FPV-Simulator/blob/main/packages/input/src/wizard.ts)） |
+| 門檻 | 靜止 500 ms 內變動 ≤ 0.04；推桿行程 ≥ 70% 維持 400 ms，另一軸 ≥ 50% 視為不明確（原 30%，2026-12-01 Pocket 實測拇指偏移達 0.41 後放寬）；放回 < 20%（[Open-World-FPV wizard](https://github.com/ItsBlunty/Open-World-FPV-Simulator/blob/main/packages/input/src/wizard.ts)） |
 | Arm | 軸或按鈕皆可；ON 再回 OFF 才綁定，跳變 > 0.5 維持 300 ms；Pocket 建議用 SA |
 | Deadzone | 遙控器預設 0，可調；throttle 不設；套用後重新縮放 |
 | 修改 | 可改軸指派、反向、重設、重新校正 |
