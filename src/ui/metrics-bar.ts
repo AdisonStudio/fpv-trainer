@@ -3,6 +3,7 @@ import { lossLabel, type LossKind } from '../analysis/altitude-loss';
 import { flagText, statusText } from '../maneuvers/evaluate';
 import type { Attempt } from '../app/attempts';
 import { byId, h } from './dom';
+import { checkText } from '../drills/text';
 
 const f1 = (v: number | null, unit: string) => (v === null ? '—' : `${v.toFixed(1)} ${unit}`);
 const f0 = (v: number | null, unit: string) => (v === null ? '—' : `${v.toFixed(0)} ${unit}`);
@@ -21,6 +22,12 @@ export function createMetricsBar(): (attempt: Attempt | null, streak: number, li
     shownLive = live;
     if (!a) {
       root.replaceChildren(h('h2', {}, t('met.title')), h('span', { class: 'muted' }, live ?? t('met.empty')));
+      return;
+    }
+    if (a.drillResult) { // a drill: each check with its target
+      const r = a.drillResult;
+      root.replaceChildren(h('h2', {}, a.label.split(' ')[0] ?? t('met.title')), h('span', { class: `verdict ${r.success ? 'ok' : 'bad'}` }, t(r.success ? 'drill.passed' : 'drill.failed')),
+        ...r.checks.map((c) => h('span', { class: c.ok ? '' : 'flag' }, checkText(c))));
       return;
     }
     const m = a.metrics;

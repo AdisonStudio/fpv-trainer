@@ -20,7 +20,7 @@ export type Mark =
   | { kind: 'line'; from: Vec3; to: Vec3 } // line on the ground
   | { kind: 'band'; at: Vec3; radius: number; low: number; high: number } // height band (see-through cylinder)
   | { kind: 'gate'; at: Vec3; dirDeg: number; width: number; low: number; high: number } // fly through along dirDeg
-  | { kind: 'ring'; center: Vec3; radius: number; height: number }; // circle path in the air
+  | { kind: 'ring'; center: Vec3; radius: number; height: number }; // circle path, flown at `height` (drawn on the ground)
 
 /** One flown moment in pad-local terms. */
 export interface Point {

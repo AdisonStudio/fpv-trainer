@@ -37,7 +37,7 @@ describe('Backflip mistakes, flown by the same scripted pilot', () => {
   });
 
   it('demo mode plays the mistake, keeps the correct demo as the stick overlay and reference, and logs it', () => {
-    const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.grass, fc: FC, maneuver: BACKFLIP, mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null, mistake: 'throttle-held' });
+    const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.grass, fc: FC, maneuver: BACKFLIP, mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null, mistake: 'throttle-held', drill: null, side: null });
     expect(s.mistake?.id).toBe('throttle-held');
     let maxGap = 0;
     for (let i = 0; i < 300; i++) {

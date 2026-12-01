@@ -53,3 +53,9 @@ export function demoTimeAt(t: number, releasedT: number | null, offset: number |
 
 /** A demo run's path up to demo time `at`. */
 export const pathUpTo = (run: DemoRun, at: number): readonly FlightSample[] => run.samples.slice(0, indexAt(run.samples, at) + 1);
+
+/** The maneuver as configured: start altitude, demo parameters and pass streak from the options. */
+export function effectiveManeuver(c: { maneuver: ManeuverDef | null; startAltitude: number; demo: ManeuverDef['demo'] | null; passStreak: number }): ManeuverDef | null {
+  const m = c.maneuver;
+  return m && { ...m, start: { ...m.start, altitude: c.startAltitude }, demo: c.demo ?? m.demo, passStreak: c.passStreak };
+}

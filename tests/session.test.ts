@@ -11,7 +11,7 @@ import { FC } from './helpers';
 const HOVER = hoverStick(FC, DEFAULT_DRONE);
 const base: SessionConfig = {
   drone: DEFAULT_DRONE, arena: ARENAS.gym, fc: FC, maneuver: BACKFLIP, mode: 'practice',
-  segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null, mistake: null,
+  segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null, mistake: null, drill: null, side: null,
 };
 const FRAME = 1000 / 60;
 const run = (s: Session, ms: number, sticks: Partial<ControlFrame> = {}, armed = true) => {
@@ -125,3 +125,22 @@ describe('stick timing finer than the display', () => {
     expect(coarse.latest.t).toBe(fine.latest.t);
   });
 });
+
+describe('Level 1 drills in the session', () => {
+  it('a drill starts held mid-air, releases at hover throttle, ends by its evaluation and is logged', () => {
+    const s = new Session({ ...base, maneuver: null, arena: ARENAS.grass, drill: 'hover', side: null });
+    const start = ARENAS.grass.start;
+    expect(s.held).toBe(true);
+    expect(s.latest.state.pos.y - start.y).toBeCloseTo(3, 1);
+    expect(s.latest.state.pos.z - start.z).toBeCloseTo(-6, 1);
+    run(s, 300, { throttle: HOVER }); // released
+    expect(s.held).toBe(false);
+    run(s, 11_000, { throttle: HOVER });
+    const a = s.log.last;
+    expect(a?.drill).toEqual({ id: 'hover', side: 'right' });
+    expect(a?.drillResult?.done).toBe(true);
+    expect(a?.drillResult?.checks.find((c) => c.id === 'drift')?.ok).toBe(true); // hands off at hover: stays put
+    expect(a?.label).toMatch(/懸停定點/);
+  });
+});
+

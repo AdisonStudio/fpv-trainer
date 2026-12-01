@@ -10,7 +10,7 @@ import { FC } from './helpers';
 
 /** A finished demo attempt, made the way the app makes them. */
 function demoAttempt(): Attempt {
-  const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.dome, fc: FC, maneuver: BACKFLIP, mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null, mistake: null });
+  const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.dome, fc: FC, maneuver: BACKFLIP, mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null, mistake: null, drill: null, side: null });
   for (let i = 0; i < 300; i++) s.advance(1000 / 60, { ...NEUTRAL }, false);
   return s.log.last!;
 }

@@ -94,4 +94,8 @@ export const EN_SKILLS: SkillTable = {
   'drill.side.right': "Right",
   'drill.side.eight': "Figure 8",
   'drill.side': "Direction",
+  'drill.passed': "Passed",
+  'drill.failed': "Not passed",
+  'drill.running': "In progress",
+  'drill.retry': "Press R to fly again",
 };

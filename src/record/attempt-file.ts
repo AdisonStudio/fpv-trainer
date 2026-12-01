@@ -24,7 +24,7 @@ const round = (_k: string, v: unknown) => (typeof v === 'number' && !Number.isIn
 export function exportAttempts(attempts: readonly Attempt[]): string {
   const list: FileAttempt[] = attempts.map((a) => ({
     maneuver: a.maneuver, mode: a.mode, segment: a.segment, recording: a.recording, releasedT: a.releasedT,
-    demoOffset: a.demoOffset, completed: a.completed, drone: a.drone, arena: a.arena.id, demoInputs: a.demo?.inputs ?? null, mistake: a.mistake ?? null,
+    demoOffset: a.demoOffset, completed: a.completed, drone: a.drone, arena: a.arena.id, demoInputs: a.demo?.inputs ?? null, mistake: a.mistake ?? null, drill: a.drill ?? null,
   }));
   return JSON.stringify({ format: ATTEMPT_FILE_FORMAT, version: ATTEMPT_FILE_VERSION, attempts: list }, round);
 }
@@ -101,6 +101,7 @@ function toInput(raw: unknown): AttemptInput {
   if (a.maneuver !== null) checkManeuver(a.maneuver);
   need(a.mode === null || ['demo', 'segment', 'practice'].includes(a.mode), 'mode');
   need(a.mistake === undefined || a.mistake === null || typeof a.mistake === 'string', 'mistake');
+  need(a.drill === undefined || a.drill === null || (isObj(a.drill) && typeof a.drill.id === 'string' && ['left', 'right', 'eight'].includes(a.drill.side)), 'drill');
   need(a.segment === null || PHASE_IDS.includes(a.segment), 'segment');
   need(isNum(a.releasedT) && (a.demoOffset === null || isNum(a.demoOffset)) && typeof a.completed === 'boolean', 'releasedT');
   nums(a.drone, ['propInch', 'motorCount', 'motorThrustKgf', 'massKg', 'wheelbaseMm', 'cameraUptiltDeg', 'dragCoeff', 'linearDrag', 'rateTimeConstantS'], 'drone');
@@ -112,6 +113,6 @@ function toInput(raw: unknown): AttemptInput {
   need(a.demoInputs === null || (Array.isArray(a.demoInputs) && a.demoInputs.every((f) => isObj(f) && isNum(f.t) && isNum(f.pitch) && isNum(f.throttle))), 'demoInputs');
   return {
     maneuver: a.maneuver, mode: a.mode, segment: a.segment, recording: a.recording, releasedT: a.releasedT, demoOffset: a.demoOffset,
-    completed: a.completed, drone: a.drone, arena: ARENAS[a.arena], demo: a.demoInputs ? { inputs: a.demoInputs, samples: [] } : null, mistake: a.mistake ?? null,
+    completed: a.completed, drone: a.drone, arena: ARENAS[a.arena], demo: a.demoInputs ? { inputs: a.demoInputs, samples: [] } : null, mistake: a.mistake ?? null, drill: a.drill ?? null,
   };
 }

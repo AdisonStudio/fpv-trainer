@@ -52,24 +52,22 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const display = new Display(prefs.replaySpeed, (s) => savePrefs({ replaySpeed: s }));
   const options: PhaseOptions = { segment: 'prep', startAltitude: 10, punchThrottle: 0.6, passStreak: 3 };
   const choice = createTrainingControls((c) => {
-    configure({ maneuver: c.maneuver, mode: c.mode, mistake: c.mistake });
-    if (c.maneuver) { flightMode.set('acro'); pause.set(true); } // a flip needs Acro; wait for ▶ / P to start
+    const grass = c.drill ? ARENAS.grass : null; // drills are laid out on the grass field (trees as references)
+    configure({ maneuver: c.maneuver, mode: c.mode, mistake: c.mistake, drill: c.drill, side: c.side, ...(grass && { arena: grass }) });
+    if (grass) byId<HTMLSelectElement>('arena-select').value = grass.id;
+    if (c.maneuver) flightMode.set('acro'); // a flip needs Acro
+    if (c.maneuver || c.drill) pause.set(true); // wait for ▶ / P to start
   });
   const session = new Session({
-    drone: DEFAULT_DRONE, arena: ARENAS[prefs.arena], fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
-    segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, passStreak: options.passStreak, demo: null, mistake: choice.mistake,
+    drone: DEFAULT_DRONE, arena: choice.drill ? ARENAS.grass : ARENAS[prefs.arena], fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
+    segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, passStreak: options.passStreak, demo: null, mistake: choice.mistake, drill: choice.drill, side: choice.side,
   });
   /** Any change of maneuver/mode/arena/options restarts the attempt; errors are shown, not thrown. */
   function configure(change: Parameters<Session['configure']>[0]): void {
-    try {
-      display.live();
-      session.configure(change);
-    } catch (e) {
-      notice(errorText(e));
-    }
+    try { display.live(); session.configure(change); } catch (e) { notice(errorText(e)); }
   }
   let sceneArena: ArenaId = 'gym';
-  const view = createViewControls(settings.camera, prefs, savePrefs, {
+  const view = createViewControls(settings.camera, choice.drill ? { ...prefs, arena: 'grass' } : prefs, savePrefs, {
     onArena: (id: ArenaId) => configure({ arena: ARENAS[id] }),
     onDroneScale: (s) => scene.setDroneScale(s),
     onReset: () => configure({}),
@@ -113,7 +111,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const flightMode = createFlightModeControl(choice.maneuver ? 'acro' : prefs.flightMode, (m) => savePrefs({ flightMode: m }));
   createLayoutControl(storage);
   createLangControl(storage, () => session.log.all.length > 0);
-  const pause = createPauseControl(display, () => configure({}), !!choice.maneuver); // P key + radio pause / reset; a maneuver waits for ▶
+  const pause = createPauseControl(display, () => configure({}), !!(choice.maneuver || choice.drill)); // P key + radio pause / reset; a maneuver waits for ▶
   const sound = createSoundDriver(storage, notice);
   let controllerWasReady = false;
   let last = performance.now();
@@ -167,7 +165,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       ruler(f.upTo, f.sample, arena, collisionRadiusM(DEFAULT_DRONE));
       phasePanel({
         maneuver, mode: session.config.mode, tracker: f.tracker, held: session.held && !f.replaying, armed: live.armed,
-        releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options, mistake: f.mistake,
+        releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options, mistake: f.mistake, drill: f.drill,
       });
       timeline({
         samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? !pause.paused,
@@ -181,6 +179,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       inspect(f.upTo);
       scene.render(f.sample, view.rig, view.goggle, arena, {
         trail: f.upTo, ended: f.ended, ghosts: f.ghosts, ...trail(), showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked, showNose: toggles.nose.checked, reference: f.reference,
+        course: f.drill && { marks: f.drill.run.marks(), origin: f.drill.run.origin },
       });
       fps(now);
       requestAnimationFrame(frame);

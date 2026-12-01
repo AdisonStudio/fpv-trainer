@@ -93,4 +93,8 @@ export const ZH_SKILLS = {
   'drill.side.right': "右",
   'drill.side.eight': "8 字",
   'drill.side': "方向",
+  'drill.passed': "達標",
+  'drill.failed': "未達標",
+  'drill.running': "練習中",
+  'drill.retry': "按 R 重飛",
 } as const;

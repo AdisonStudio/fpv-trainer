@@ -19,7 +19,7 @@ function details(s: SkillEntry): HTMLElement[] {
   if (versions.length) out.push(line(t('skill.versions'), [t('skill.correct'), ...versions.map((v) => `✗ ${v}`)].join('、')));
   if (s.sides) out.push(h('p', { class: 'muted' }, t('skill.sides')));
   if (s.needsReference) out.push(h('p', { class: 'muted' }, t('skill.needsReference')));
-  if (!m) out.push(h('p', { class: 'muted' }, t('skill.planned')));
+  if (!m && !s.drill) out.push(h('p', { class: 'muted' }, t('skill.planned')));
   return out;
 }
 
@@ -27,30 +27,33 @@ function details(s: SkillEntry): HTMLElement[] {
  * "Trick ▾" popover in the top bar: free flight plus every skill by level, numbered in the
  * suggested order. Planned skills are greyed out (details on hover) and cannot be picked.
  */
-export function createSkillMenu(onPick: (m: ManeuverDef | null) => void): (current: ManeuverDef | null) => void {
+export interface SkillPick { maneuver: ManeuverDef | null; drill: string | null }
+
+export function createSkillMenu(onPick: (p: SkillPick) => void): (current: SkillPick) => void {
   const menu = byId<HTMLDetailsElement>('skill-menu');
   const summary = h('summary');
   const detail = h('div', { class: 'skill-detail' }, h('p', { class: 'muted' }, t('skill.hint')));
   const show = (s: SkillEntry | null) => detail.replaceChildren(...(s ? details(s) : [h('p', { class: 'muted' }, t('skill.hint'))]));
-  const pick = (m: ManeuverDef | null) => {
+  const pick = (p: SkillPick) => {
     menu.open = false;
-    onPick(m);
+    onPick(p);
   };
   const items = new Map<string, HTMLElement>();
   const item = (s: SkillEntry, n: number) => {
-    const el = h('button', { class: `skill-item${s.maneuver ? '' : ' planned'}`, 'aria-disabled': String(!s.maneuver), title: s.maneuver ? '' : t('skill.planned'),
-      onclick: () => s.maneuver && pick(s.maneuver) },
+    const flyable = !!(s.maneuver || s.drill);
+    const el = h('button', { class: `skill-item${flyable ? '' : ' planned'}`, 'aria-disabled': String(!flyable), title: flyable ? '' : t('skill.planned'),
+      onclick: () => flyable && pick({ maneuver: s.maneuver, drill: s.drill?.id ?? null }) },
     h('span', { class: 'n' }, String(n)), h('span', { class: 'name' }, skillName(s)), h('span', { class: 'kind', title: t(`skill.kind.${s.kind}`) }, KIND_ICON[s.kind]));
     el.addEventListener('mouseenter', () => show(s));
     el.addEventListener('focus', () => show(s));
     items.set(s.id, el);
     return el;
   };
-  const free = h('button', { class: 'skill-item', onclick: () => pick(null) }, h('span', { class: 'n' }), h('span', { class: 'name' }, t('phase.free')));
+  const free = h('button', { class: 'skill-item', onclick: () => pick({ maneuver: null, drill: null }) }, h('span', { class: 'n' }), h('span', { class: 'name' }, t('phase.free')));
   free.addEventListener('mouseenter', () => show(null));
   const levels = LEVELS.map((level) => {
     const list = skillsOf(level);
-    const built = list.filter((s) => s.maneuver).length;
+    const built = list.filter((s) => s.maneuver || s.drill).length;
     return h('div', { class: 'skill-level' },
       h('div', { class: 'skill-level-head' }, `${level} ${t(`skill.level.${level}`)}`, h('span', { class: 'muted' }, `${built}/${list.length}`)),
       ...list.map((s, i) => item(s, i + 1)));
@@ -59,9 +62,9 @@ export function createSkillMenu(onPick: (m: ManeuverDef | null) => void): (curre
   document.addEventListener('pointerdown', (e) => menu.open && !menu.contains(e.target as Node) && (menu.open = false));
 
   return (current) => {
-    const s = current ? SKILLS.find((x) => x.maneuver?.id === current.id) : null;
+    const s = SKILLS.find((x) => (current.maneuver && x.maneuver?.id === current.maneuver.id) || (current.drill && x.drill?.id === current.drill)) ?? null;
     setText(summary, `${t('top.maneuver')}：${s ? `${s.level}-${skillsOf(s.level).indexOf(s) + 1} ${skillName(s)}` : t('phase.free')} ▾`);
-    free.classList.toggle('on', !current);
+    free.classList.toggle('on', !s);
     for (const [id, el] of items) el.classList.toggle('on', id === s?.id);
   };
 }

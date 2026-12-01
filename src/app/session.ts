@@ -12,7 +12,8 @@ import { InputTimeline, NEUTRAL } from '../sim/input-timeline';
 import type { FlightSample } from '../sim/sample';
 import { AttemptLog, type Attempt, type TrainingMode } from './attempts';
 import { restingAt } from '../physics/state';
-import { activeMistake, demoTimeAt, DemoRuns, pathUpTo, segmentStart } from './demo-runs';
+import { DrillRun } from '../drills/drill-run';
+import { activeMistake, demoTimeAt, DemoRuns, effectiveManeuver, pathUpTo, segmentStart } from './demo-runs';
 
 export interface SessionConfig {
   drone: DroneSpec;
@@ -26,10 +27,13 @@ export interface SessionConfig {
   passStreak: number; // clean practice runs in a row needed to pass
   demo: DemoParams | null; // overrides the maneuver's demo parameters
   mistake: string | null; // demo mode: fly this mistake, the correct demo alongside
+  drill: string | null; // a Level 1 drill (free flight from its held start; maneuver must be null)
+  side: string | null; // the drill's side (left/right/eight)
 }
 
 const KEEP_INPUT_MS = 5000;
 const TAIL_MS = 600; // keep recording briefly after the attempt ends
+const DRILL_RELEASE_TOL = 0.05; // hover ±5%, as for maneuvers
 
 /** Simulation + maneuver tracking + recording for the live view. No DOM; the app feeds it. */
 export class Session {
@@ -38,6 +42,7 @@ export class Session {
   private recorder = new Recorder();
   private tracker: ManeuverTracker | null = null;
   private demoRun: DemoRun | null = null; // the correct demo (stick overlay, reference)
+  private drillRun: DrillRun | null = null;
   private readonly demos = new DemoRuns();
   private releaseThrottle = 0;
   private releasedT: number | null = null;
@@ -64,6 +69,7 @@ export class Session {
   get recording(): readonly FlightSample[] { return this.recorder.view(); }
   /** Throttle stick that releases a held craft (hover, or the demo's throttle at a segment start). */
   get releaseAt(): number { return this.releaseThrottle; }
+  get drill(): DrillRun | null { return this.drillRun; }
   /** The mistake being demonstrated (demo mode only). */
   get mistake(): MistakeDef | null { return activeMistake(this.cfg.maneuver, this.cfg.mode, this.cfg.mistake); }
 
@@ -98,14 +104,16 @@ export class Session {
     this.finishAttempt();
     this.result = null;
     const c = this.cfg;
-    const def = this.effectiveManeuver();
+    const def = effectiveManeuver(this.cfg);
     this.timeline = new InputTimeline();
     this.target = 0;
     this.newRecording();
     this.demoOffset = this.tracker = this.demoRun = null;
-    if (!def) {
-      this.sim.reset(c, restingAt(c.arena.start, collisionRadiusM(c.drone)));
-      this.sim.held = false;
+    this.drillRun = def ? null : DrillRun.of({ id: c.drill, side: c.side }, c.arena.start);
+    if (!def) { // free flight, or a drill: held mid-air at its start until hover throttle
+      this.sim.reset(c, this.drillRun?.startState() ?? restingAt(c.arena.start, collisionRadiusM(c.drone)));
+      this.sim.held = this.drillRun !== null;
+      this.releaseThrottle = hoverStick(c.fc, c.drone);
       this.current = this.sim.latest;
       return;
     }
@@ -136,7 +144,7 @@ export class Session {
     this.lastArmed = demo || armed;
     if (!demo) {
       const frame = { ...(flight ?? NEUTRAL), t: 0 }; // t = real ms into this interval
-      if (this.sim.held && armed && Math.abs(frame.throttle - this.releaseThrottle) <= (this.cfg.maneuver?.thresholds.releaseThrottleTol ?? 0)) {
+      if (this.sim.held && armed && Math.abs(frame.throttle - this.releaseThrottle) <= (this.cfg.maneuver?.thresholds.releaseThrottleTol ?? DRILL_RELEASE_TOL)) {
         this.sim.held = false;
       }
       const last = this.timeline.all().at(-1)?.t ?? 0;
@@ -145,10 +153,11 @@ export class Session {
     this.target = base + realDtMs * scale;
     this.sim.advanceTo(this.target, this.timeline);
     if (!demo) this.timeline.trimBefore(this.sim.now - KEEP_INPUT_MS);
+    if (this.drillRun && this.releasedT !== null && this.endT === null && this.drillRun.evaluate(this.recorder.view()).done) this.endT = this.sim.now;
     if (this.endT !== null && this.sim.now - this.endT >= TAIL_MS) {
       this.finishAttempt();
       // Free flight: every takeoff→landing is its own attempt; after a crash wait for reset.
-      if (!this.tracker && !this.current.state.crashed) this.newRecording();
+      if (!this.tracker && !this.drillRun && !this.current.state.crashed) this.newRecording(); // a drill waits for reset
     }
   }
 
@@ -162,7 +171,7 @@ export class Session {
   private onSample(s: FlightSample): void {
     let phase = 'free';
     if (!this.tracker) {
-      if (this.releasedT === null && !s.state.landed && !s.state.crashed) this.releasedT = s.t;
+      if (this.releasedT === null && !s.state.landed && !s.state.crashed && !this.sim.held) this.releasedT = s.t;
       if (this.releasedT !== null && this.endT === null && (s.state.landed || s.state.crashed)) this.endT = s.t;
     } else {
       const v = this.tracker.feed(s, this.sim.held, this.lastArmed);
@@ -182,17 +191,10 @@ export class Session {
     const airborne = recording.samples.some((s) => !s.state.landed);
     if (!c.maneuver && !airborne) return;
     if (c.maneuver && c.mode === 'demo' && !this.tracker?.view.finished) return; // a demo cut short teaches nothing
-    const attempt = this.log.add({
-      maneuver: this.effectiveManeuver(), mode: c.maneuver ? c.mode : null, segment: c.maneuver && c.mode === 'segment' ? c.segment : null,
+    this.result = this.log.add({
+      maneuver: effectiveManeuver(this.cfg), mode: c.maneuver ? c.mode : null, segment: c.maneuver && c.mode === 'segment' ? c.segment : null,
       recording, releasedT: this.releasedT, demoOffset: this.demoOffset, demo: this.demoRun,
-      completed: this.tracker?.view.status === 'Completed', drone: c.drone, arena: c.arena, mistake: this.mistake?.id ?? null,
+      completed: this.tracker?.view.status === 'Completed', drone: c.drone, arena: c.arena, mistake: this.mistake?.id ?? null, drill: this.drillRun?.choice ?? null,
     });
-    this.result = attempt;
-  }
-
-  private effectiveManeuver(): ManeuverDef | null {
-    const m = this.cfg.maneuver;
-    if (!m) return null;
-    return { ...m, start: { ...m.start, altitude: this.cfg.startAltitude }, demo: this.cfg.demo ?? m.demo, passStreak: this.cfg.passStreak };
   }
 }

@@ -5,12 +5,16 @@ import { byId, h } from '../ui/dom';
 import { modeLabel, type TrainingMode } from './attempts';
 import { mistakeName } from '../maneuvers/text';
 import { createSkillMenu } from '../ui/skill-menu';
+import { drillById, sideFor } from '../drills/drills';
+import { sideName } from '../drills/text';
 import { isTyping } from './view-controls';
 
 export interface TrainingChoice {
   maneuver: ManeuverDef | null;
   mode: TrainingMode;
   mistake: string | null; // demo mode: which mistake to show (null = the correct move)
+  drill: string | null; // a Level 1 drill instead of a maneuver
+  side: string | null; // the drill's side
 }
 
 const MODES: readonly TrainingMode[] = ['demo', 'segment', 'practice'];
@@ -21,15 +25,20 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void): T
   const modeWrap = byId('mode-wrap');
   const mistakeSel = byId<HTMLSelectElement>('mistake-select');
   const mistakeWrap = byId('mistake-wrap');
+  const sideSel = byId<HTMLSelectElement>('side-select');
+  const sideWrap = byId('side-wrap');
   modeSel.append(...MODES.map((m, i) => h('option', { value: m }, `${i + 1} ${modeLabel(m)}`)));
   const params = new URLSearchParams(location.search);
   const choice: TrainingChoice = {
     maneuver: MANEUVERS.find((m) => m.id === params.get('maneuver')) ?? null,
     mode: MODES.find((m) => m === params.get('mode')) ?? 'demo',
     mistake: params.get('mistake'),
+    drill: drillById(params.get('drill'))?.id ?? null,
+    side: params.get('side'),
   };
+  if (choice.drill) choice.maneuver = null;
   const sync = () => {
-    skillMenu(choice.maneuver);
+    skillMenu(choice);
     modeSel.value = choice.mode;
     modeWrap.hidden = !choice.maneuver;
     const mistakes = choice.maneuver?.mistakes ?? [];
@@ -38,8 +47,14 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void): T
       ...mistakes.map((x) => h('option', { value: x.id }, `✗ ${mistakeName(choice.maneuver!, x)}`)));
     mistakeSel.value = choice.mistake ?? '';
     mistakeWrap.hidden = !mistakes.length || choice.mode !== 'demo';
+    const drill = drillById(choice.drill);
+    modeWrap.hidden = !choice.maneuver; // drills: practice only for now
+    choice.side = drill ? sideFor(drill, choice.side) : null;
+    sideSel.replaceChildren(...(drill?.sides ?? []).map((s) => h('option', { value: s }, sideName(s))));
+    sideSel.value = choice.side ?? '';
+    sideWrap.hidden = !drill?.sides;
   };
-  const skillMenu = createSkillMenu((maneuver) => set({ maneuver }));
+  const skillMenu = createSkillMenu((p) => set(p));
   const set = (c: Partial<TrainingChoice>) => {
     Object.assign(choice, c);
     sync();
@@ -47,6 +62,7 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void): T
   };
   modeSel.addEventListener('change', () => set({ mode: modeSel.value as TrainingMode }));
   mistakeSel.addEventListener('change', () => set({ mistake: mistakeSel.value || null }));
+  sideSel.addEventListener('change', () => set({ side: sideSel.value }));
   window.addEventListener('keydown', (e) => {
     const n = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code);
     if (n >= 0 && choice.maneuver && !isTyping(e) && !e.repeat) set({ mode: MODES[n]! });

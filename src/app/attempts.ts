@@ -5,6 +5,9 @@ import type { DemoRun } from '../maneuvers/demo';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
 import { evaluate, flagText, statusText, type Evaluation } from '../maneuvers/evaluate';
 import { maneuverName, mistakeName } from '../maneuvers/text';
+import { drillLabel } from '../drills/text';
+import { DrillRun, type DrillChoice } from '../drills/drill-run';
+import type { DrillResult } from '../drills/types';
 import type { ManeuverDef, PhaseId } from '../maneuvers/types';
 import { ceilingAt, type Arena } from '../physics/arena';
 import { durationMs, type Recording } from '../record/recording';
@@ -31,6 +34,8 @@ export interface Attempt {
   drone: DroneSpec;
   imported: boolean; // loaded from a file: shown as such, never counts toward the streak
   mistake?: string | null; // demo of a mistake (id in maneuver.mistakes)
+  drill?: DrillChoice | null;
+  drillResult: DrillResult | null; // recomputed from the recording, like the evaluation
 }
 
 export interface AttemptInput {
@@ -45,6 +50,7 @@ export interface AttemptInput {
   drone: DroneSpec;
   arena: Arena;
   mistake?: string | null; // demo of a mistake (id in maneuver.mistakes)
+  drill?: DrillChoice | null; // a Level 1 drill (maneuver is null)
 }
 
 /** Keeps the last attempts and the clean-attempt streak (spec: 通過條件預設連續 3 次達標). */
@@ -73,10 +79,11 @@ export class AttemptLog {
     const loss = evaluation?.loss ?? withNotableLoss(analyzeAltitudeLoss(window.length > 1 ? window : samples, a.drone), metrics.maxLoss);
     const id = this.nextId++;
     const mistake = a.maneuver?.mistakes?.find((m) => m.id === a.mistake);
-    const what = (imported ? `${t('history.imported')} ` : '') + (a.maneuver ? `${maneuverName(a.maneuver)}・${a.mode ? modeLabel(a.mode) : ''}` : t('phase.free'))
+    const drillResult = a.drill ? DrillRun.of(a.drill, a.arena.start)?.evaluate(samples) ?? null : null;
+    const what = (imported ? `${t('history.imported')} ` : '') + (a.maneuver ? `${maneuverName(a.maneuver)}・${a.mode ? modeLabel(a.mode) : ''}` : a.drill ? drillLabel(a.drill) : t('phase.free'))
       + (mistake && a.maneuver ? `・✗ ${mistakeName(a.maneuver, mistake)}` : '');
-    const verdict = evaluation ? `${statusText(evaluation.status)}${evaluation.flags.length ? ` (${evaluation.flags.map(flagText).join(', ')})` : ''}` : `${(durationMs(a.recording) / 1000).toFixed(0)} s`;
-    const attempt: Attempt = { ...a, id, label: `#${id} ${what} ${verdict}`, evaluation, metrics, loss, imported };
+    const verdict = drillResult ? (drillResult.success ? '✓' : '✗') : evaluation ? `${statusText(evaluation.status)}${evaluation.flags.length ? ` (${evaluation.flags.map(flagText).join(', ')})` : ''}` : `${(durationMs(a.recording) / 1000).toFixed(0)} s`;
+    const attempt: Attempt = { ...a, id, label: `#${id} ${what} ${verdict}`, evaluation, metrics, loss, imported, drillResult };
     // Only full practice runs count toward passing; demos and segments are for learning.
     if (a.maneuver && a.mode === 'practice' && !imported) this.streak = evaluation?.passed ? this.streak + 1 : 0;
     this.list = [...this.list, attempt].slice(-HISTORY_LIMIT);

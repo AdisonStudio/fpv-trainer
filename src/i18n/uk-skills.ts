@@ -94,4 +94,8 @@ export const UK_SKILLS: SkillTable = {
   'drill.side.right': "Право",
   'drill.side.eight': "Вісімка",
   'drill.side': "Напрям",
+  'drill.passed': "Пройдено",
+  'drill.failed': "Не пройдено",
+  'drill.running': "Триває",
+  'drill.retry': "R — спробувати знову",
 };

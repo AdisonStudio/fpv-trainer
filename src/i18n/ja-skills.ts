@@ -94,4 +94,8 @@ export const JA_SKILLS: SkillTable = {
   'drill.side.right': "右",
   'drill.side.eight': "8 の字",
   'drill.side': "方向",
+  'drill.passed': "達成",
+  'drill.failed': "未達成",
+  'drill.running': "練習中",
+  'drill.retry': "R でやり直し",
 };

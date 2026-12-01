@@ -10,6 +10,8 @@ import { indexAt, type Recording } from '../record/recording';
 import type { FlightSample } from '../sim/sample';
 import type { Attempt } from './attempts';
 import type { Session } from './session';
+import { DrillRun } from '../drills/drill-run';
+import type { DrillResult } from '../drills/types';
 
 /** What every panel shows this frame: one sample plus the recording around it. */
 export interface Frame {
@@ -29,6 +31,8 @@ export interface Frame {
   mistake: MistakeDef | null;
   /** Who flew the sticks shown: the pilot, the demo, or a mistake demo (then `demo` is the correct one). */
   sticksBy: SticksBy;
+  /** A Level 1 drill on screen: its course and its result so far (live) or final (replay). */
+  drill: { run: DrillRun; result: DrillResult | null } | null;
   label: string;
 }
 
@@ -98,6 +102,15 @@ export class Display {
     this.player.seek(t);
   }
 
+  /** The replayed attempt's drill, built once per attempt. */
+  private replayDrill(a: Attempt | null): Frame['drill'] {
+    if (this.drillCache?.attempt !== a) this.drillCache = { attempt: a, run: a?.drill ? DrillRun.of(a.drill, a.arena.start) : null };
+    const run = this.drillCache.run;
+    return run && { run, result: a?.drillResult ?? null };
+  }
+
+  private drillCache: { attempt: Attempt | null; run: DrillRun | null } | null = null;
+
   live(): void {
     this.player = null;
     this.attempt = null;
@@ -117,6 +130,7 @@ export class Display {
         tracker: session.trackerView, attempt: session.result, rotation0: all[0]?.rotation.pitch ?? sample.rotation.pitch,
         demo: session.demoFrame(sample.t), reference: session.reference(sample.t), mistake: session.mistake, label: t('disp.live'),
         sticksBy: sticksBy(!!maneuver && session.config.mode === 'demo', session.mistake),
+        drill: session.drill && { run: session.drill, result: session.drill.evaluate(session.recording) },
       };
     }
     const rec = this.player.recording;
@@ -131,7 +145,7 @@ export class Display {
     return {
       sample, replaying: true, samples: rec.samples, upTo: rec.samples.slice(0, indexAt(rec.samples, sample.t) + 1),
       cursorT: sample.t, ended: true, ghosts: this.ghostCache.ghosts.filter((x) => x.sample.t <= sample.t || !this.player!.playing),
-      loss: a?.loss ?? null, tracker: replayTracker(sample), attempt: a, rotation0: rec.samples[0]!.rotation.pitch, demo, reference, mistake, sticksBy: sticksBy(a?.mode === 'demo', mistake),
+      loss: a?.loss ?? null, tracker: replayTracker(sample), attempt: a, rotation0: rec.samples[0]!.rotation.pitch, demo, reference, mistake, sticksBy: sticksBy(a?.mode === 'demo', mistake), drill: this.replayDrill(a),
       label: a ? t('disp.replay', { label: a.label }) : t('disp.replayCurrent'),
     };
   }
