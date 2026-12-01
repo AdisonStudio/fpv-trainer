@@ -15,7 +15,7 @@
 
 ## 程式規則
 - 先讀現有檔案再寫；有疑慮先停下詢問。優先修改，不整檔重寫。
-- 檔案上限：動態程式 200 行、靜態 250 行。
+- 檔案上限：動態程式 200 行、靜態 250 行；翻譯表（`src/i18n/*`）與純資料表不受限（保留 TypeScript，漏翻譯才會編譯失敗）。
 - Composition over inheritance；explicit over implicit。
 - 測行為，不測實作。完成前執行 `npm test` 與 `npm run build`。
 - 取捨順序：可測試性 → 可讀性 → 簡單 → 可還原。
