@@ -1,6 +1,6 @@
 import { t } from '../i18n/i18n';
 import type { LossReport } from '../analysis/altitude-loss';
-import { PHASE_COLOR } from '../render/trail';
+import { PHASE_COLOR } from '../render/trail-color';
 import type { FlightSample } from '../sim/sample';
 
 export const CURVES = [
