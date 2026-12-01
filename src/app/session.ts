@@ -6,13 +6,13 @@ import { demoFrameAt, maneuverStart, type DemoRun } from '../maneuvers/demo';
 import { ManeuverTracker, type TrackerView } from '../maneuvers/tracker';
 import type { DemoParams, ManeuverDef, MistakeDef, PhaseId } from '../maneuvers/types';
 import type { Arena } from '../physics/arena';
-import { indexAt, Recorder } from '../record/recording';
+import { Recorder } from '../record/recording';
 import { FlightSim } from '../sim/flight-sim';
 import { InputTimeline, NEUTRAL } from '../sim/input-timeline';
 import type { FlightSample } from '../sim/sample';
 import { AttemptLog, type Attempt, type TrainingMode } from './attempts';
 import { restingAt } from '../physics/state';
-import { activeMistake, DemoRuns, segmentStart } from './demo-runs';
+import { activeMistake, demoTimeAt, DemoRuns, pathUpTo, segmentStart } from './demo-runs';
 
 export interface SessionConfig {
   drone: DroneSpec;
@@ -67,15 +67,14 @@ export class Session {
   /** The mistake being demonstrated (demo mode only). */
   get mistake(): MistakeDef | null { return activeMistake(this.cfg.maneuver, this.cfg.mode, this.cfg.mistake); }
 
-  /** Time in the correct demo matching sample time t (the demo starts at release), or null. */
   private demoTime(t: number): number | null {
-    return this.releasedT !== null && this.demoOffset !== null ? t - this.releasedT + this.demoOffset : null;
+    return demoTimeAt(t, this.releasedT, this.demoOffset, this.cfg.mode === 'demo' && this.tracker !== null);
   }
 
   /** While a mistake plays: the correct demo's path up to sample time t, for comparison. */
   reference(t: number): readonly FlightSample[] | null {
     const at = this.demoTime(t);
-    return this.mistake && this.demoRun && at !== null ? this.demoRun.samples.slice(0, indexAt(this.demoRun.samples, at) + 1) : null;
+    return this.mistake && this.demoRun && at !== null ? pathUpTo(this.demoRun, at) : null;
   }
 
   /** The correct demo's stick input matching sample time t (stick overlay), or null. */
@@ -84,15 +83,9 @@ export class Session {
     return this.demoRun && at !== null ? demoFrameAt(this.demoRun, at) : null;
   }
 
-  configure(change: Partial<SessionConfig>): void {
-    this.cfg = { ...this.cfg, ...change };
-    this.reset();
-  }
-
+  configure(change: Partial<SessionConfig>): void { this.cfg = { ...this.cfg, ...change }; this.reset(); }
   /** Demo/segment speed changes at once, without restarting the attempt. */
-  setSpeed(speed: number): void {
-    this.cfg = { ...this.cfg, speed };
-  }
+  setSpeed(speed: number): void { this.cfg = { ...this.cfg, speed }; }
 
   /** Rates/throttle apply immediately (no reset) for free flight. */
   setFc(fc: FcSettings): void {
@@ -123,10 +116,11 @@ export class Session {
       : { start: maneuverStart(def, c), from: { phase: 'prep' as PhaseId, turned: 0 }, releaseThrottle: hover, demoOffset: 0 };
     this.releaseThrottle = releaseThrottle;
     this.demoOffset = demoOffset;
-    this.sim.reset(c, start);
+    const played = c.mode === 'demo' ? this.demos.get(def, c, this.mistake) : null; // a mistake plays its own run
+    this.sim.reset(c, start, played?.inputs[0]); // paused before ▶, the sticks already show the demo's first input
     this.sim.held = c.mode !== 'demo';
     this.tracker = new ManeuverTracker(def, hover, from);
-    if (c.mode === 'demo') this.timeline = new InputTimeline(this.demos.get(def, c, this.mistake).inputs); // a mistake plays its own run
+    if (played) this.timeline = new InputTimeline(played.inputs);
     this.current = this.sim.latest;
   }
 

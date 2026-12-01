@@ -49,6 +49,9 @@ describe('Backflip mistakes, flown by the same scripted pilot', () => {
     expect(s.reference(s.latest.t)?.length).toBeGreaterThan(100);
     expect(s.log.last?.mistake).toBe('throttle-held');
     expect(s.log.last?.label).toContain('✗');
+    s.configure({ mistake: 'late-brake' }); // switching version: paused before ▶
+    expect(s.latest.input.throttle).toBeLessThan(0.5); // the new demo's first input, not the last one of the old run
+    expect(s.demoFrame(s.latest.t)).not.toBeNull(); // the correct sticks show before ▶ too
     s.configure({ mode: 'practice' });
     expect(s.mistake).toBeNull(); // mistakes are demo-only
   });

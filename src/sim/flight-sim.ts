@@ -62,13 +62,16 @@ export class FlightSim {
     }
   }
 
-  /** Back to the start pad, or to `start` (e.g. mid-air for a maneuver). Time restarts at 0. */
-  reset(config: SimConfig = this.config, start?: DroneState): void {
+  /**
+   * Back to the start pad, or to `start` (e.g. mid-air for a maneuver). Time restarts at 0. The
+   * first sample keeps the last stick input unless `input` (e.g. a demo's first frame) is given.
+   */
+  reset(config: SimConfig = this.config, start?: DroneState, input: ControlFrame = this.sample.input): void {
     this.config = config;
     this.time = 0;
     this.state = start ?? this.padState();
     this.rotation = ZERO_ROTATION;
-    this.sample = this.makeSample({ ...this.sample.input, t: 0 });
+    this.sample = this.makeSample({ ...input, t: 0 });
   }
 
   setFc(fc: FcSettings): void {
