@@ -3,7 +3,9 @@ import { ceilingAt, type Arena } from '../physics/arena';
 import { pilotRates } from '../fc/rates';
 import { rotate, tiltDeg } from '../math/quat';
 import { DEG, length, scale, vec3 } from '../math/vec3';
+import type { GoggleSettings } from '../render/scene-view';
 import type { FlightSample } from '../sim/sample';
+import { createGoggleOsd } from './goggle-osd';
 import { byId, h, setText } from './dom';
 
 const fmt = (v: number, digits = 0) => (Object.is(Math.round(v), -0) ? 0 : v).toFixed(digits);
@@ -51,7 +53,9 @@ export function createFlightPanels() {
   });
 
   /** `rotation0`: pitch integral at the attempt start, so the OSD shows how far into the flip we are. */
-  return (s: FlightSample, armed: boolean, rotation0: number, arena: Arena): void => {
+  const scale = createGoggleOsd();
+  return (s: FlightSample, armed: boolean, rotation0: number, arena: Arena, goggle: GoggleSettings): void => {
+    scale(s, goggle);
     const r = readings(s);
     const sticks = [s.input.pitch * 100, s.input.roll * 100, s.input.yaw * 100];
     const target = [r.targetRates.pitch, r.targetRates.roll, r.targetRates.yaw];

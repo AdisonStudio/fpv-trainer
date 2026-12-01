@@ -59,6 +59,7 @@ button.mini { padding: 0 6px; font-size: 11px; }
 
 .right { grid-area: right; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .goggle { padding: 0; aspect-ratio: 4 / 3; flex: none; }
+.goggle canvas.osd-canvas { pointer-events: none; z-index: 1; }
 .osd { position: absolute; inset: 0; pointer-events: none; font: 600 14px ui-monospace, monospace; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; }
 .osd span { position: absolute; }
 .osd .tl { left: 10px; top: 8px; } .osd .tr { right: 10px; top: 8px; } .osd .tc { left: 50%; top: 8px; transform: translateX(-50%); }
