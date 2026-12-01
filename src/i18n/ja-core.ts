@@ -125,4 +125,8 @@ export const JA_CORE: CoreTable = {
   'error.emptyReplay': '再生できる記録がありません',
   'error.fatal': 'プログラムエラーのため停止しました：{reason}\nページを再読み込みしてください。繰り返し発生する場合はこのメッセージを報告してください。',
   'error.startup': '起動できません：{reason}',
+  'file.format': "FPV トリックトレーナーの軌跡ファイルではありません",
+  'file.version': "軌跡ファイルのバージョン {got} には対応していません（必要：{need}）",
+  'file.empty': "軌跡ファイルに記録がありません",
+  'file.bad': "{n} 件目の記録の形式が正しくありません（{what}）",
 };

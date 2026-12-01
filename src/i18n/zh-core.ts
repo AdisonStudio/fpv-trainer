@@ -124,4 +124,8 @@ export const ZH_CORE = {
   'error.emptyReplay': '沒有可回放的紀錄',
   'error.fatal': '程式錯誤，已停止：{reason}\n請重新整理頁面；若重複發生，請回報此訊息。',
   'error.startup': '無法啟動：{reason}',
+  'file.format': "不是 FPV 動作教練的軌跡檔",
+  'file.version': "軌跡檔版本 {got} 不支援（需要 {need}）",
+  'file.empty': "軌跡檔裡沒有紀錄",
+  'file.bad': "第 {n} 筆紀錄格式錯誤（{what}）",
 } as const;

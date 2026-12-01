@@ -125,4 +125,8 @@ export const EN_CORE: CoreTable = {
   'error.emptyReplay': 'No recording to replay',
   'error.fatal': 'Program error, stopped: {reason}\nPlease reload the page; if it keeps happening, report this message.',
   'error.startup': 'Cannot start: {reason}',
+  'file.format': "Not an FPV Trick Trainer trajectory file",
+  'file.version': "Trajectory file version {got} is not supported (need {need})",
+  'file.empty': "The trajectory file has no attempts",
+  'file.bad': "Attempt {n} is malformed ({what})",
 };

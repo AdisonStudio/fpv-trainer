@@ -94,7 +94,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     live: () => display.live(),
     replayLast: () => session.log.last && display.replay(session.log.last),
   });
-  const history = createHistoryPanel((a) => display.replay(a));
+  const history = createHistoryPanel(session.log, (a) => display.replay(a));
   const trail = createTrailMenu(storage, () => (display.trailClearedAt = session.latest.t));
   const inspect = createTrailInspect(scene, (t) => display.seek(t, session));
   wireTabs();

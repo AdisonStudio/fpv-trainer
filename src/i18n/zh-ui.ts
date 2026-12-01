@@ -116,7 +116,7 @@ export const ZH_UI = {
   'layout.goggle': "Goggle｜外部",
 
   'history.title': '歷史紀錄',
-  'history.note': '紀錄只存在這個分頁的記憶體，重新整理會清空（最多 20 筆）。點一筆即可回放。',
+  'history.note': "紀錄只存在這個分頁的記憶體，重新整理會清空（最多 20 筆）；要保留請匯出成檔案。點一筆即可回放。",
   'history.empty': '還沒有紀錄',
   'set.applied': '已套用並保存',
   'set.linear': '線性',
@@ -243,4 +243,10 @@ export const ZH_UI = {
   'trail.heading': "機頭箭頭",
   'trail.motorsHint': "紅＝左前馬達、綠＝右前馬達；管子黃色那面＋黃箭頭＝機頭方向；鬼影（或灰盤）＝當時姿態、白線＝推力方向",
   'trail.strobeLite': "省效能：改用灰色圓盤",
+  'history.imported': "[匯入]",
+  'history.import': "匯入",
+  'history.exportAll': "全部匯出",
+  'history.exportOne': "匯出這筆軌跡",
+  'history.importDone': "已匯入 {n} 筆，正在回放第一筆",
+  'history.importFail': "匯入失敗：{reason}",
 } as const;

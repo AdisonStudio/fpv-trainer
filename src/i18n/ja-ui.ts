@@ -117,7 +117,7 @@ export const JA_UI: UiTable = {
   'layout.goggle': "Goggle｜外部",
 
   'history.title': '履歴',
-  'history.note': '記録はこのタブのメモリにのみ保存され、再読み込みで消去されます（最大 20 件）。クリックで再生。',
+  'history.note': "記録はこのタブのメモリにだけあり、再読み込みで消えます（最大 20 件）。残すにはファイルに書き出してください。クリックで再生。",
   'history.empty': 'まだ記録がありません',
   'set.applied': '適用して保存しました',
   'set.linear': 'リニア',
@@ -244,4 +244,10 @@ export const JA_UI: UiTable = {
   'trail.heading': "機首矢印",
   'trail.motorsHint': "赤＝左前モーター、緑＝右前モーター；パイプの黄色い面と黄色の矢印＝機首方向；ゴースト（または灰色の円盤）＝その時の姿勢、白線＝推力方向",
   'trail.strobeLite': "軽量：灰色の円盤にする",
+  'history.imported': "[読込]",
+  'history.import': "読み込み",
+  'history.exportAll': "すべて書き出し",
+  'history.exportOne': "この軌跡を書き出す",
+  'history.importDone': "{n} 件を読み込みました。最初の記録を再生中",
+  'history.importFail': "読み込みに失敗しました：{reason}",
 };

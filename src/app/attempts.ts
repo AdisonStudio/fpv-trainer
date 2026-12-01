@@ -25,8 +25,11 @@ export interface Attempt {
   evaluation: Evaluation | null; // maneuvers only
   metrics: Metrics; // free flight: auto-detected flip; maneuvers: same as evaluation.metrics
   loss: LossReport; // free flight: from the flip start (if any) to its recovery or the end
-  demo: DemoRun | null;
+  demo: DemoRun | null; // imported attempts carry the demo sticks only (samples empty)
   arena: Arena;
+  completed: boolean;
+  drone: DroneSpec;
+  imported: boolean; // loaded from a file: shown as such, never counts toward the streak
 }
 
 export interface AttemptInput {
@@ -56,7 +59,7 @@ export class AttemptLog {
     return this.list[this.list.length - 1] ?? null;
   }
 
-  add(a: AttemptInput): Attempt {
+  add(a: AttemptInput, imported = false): Attempt {
     const samples = a.recording.samples;
     const evaluation = a.maneuver ? evaluate(a.maneuver, samples, a.completed, a.drone, a.arena) : null;
     const metrics = evaluation?.metrics ?? computeMetrics(samples, {
@@ -67,11 +70,11 @@ export class AttemptLog {
     const window = samples.filter((s) => s.t >= from && s.t <= to);
     const loss = evaluation?.loss ?? withNotableLoss(analyzeAltitudeLoss(window.length > 1 ? window : samples, a.drone), metrics.maxLoss);
     const id = this.nextId++;
-    const what = a.maneuver ? `${maneuverName(a.maneuver)}・${a.mode ? modeLabel(a.mode) : ''}` : t('phase.free');
+    const what = (imported ? `${t('history.imported')} ` : '') + (a.maneuver ? `${maneuverName(a.maneuver)}・${a.mode ? modeLabel(a.mode) : ''}` : t('phase.free'));
     const verdict = evaluation ? `${statusText(evaluation.status)}${evaluation.flags.length ? ` (${evaluation.flags.map(flagText).join(', ')})` : ''}` : `${(durationMs(a.recording) / 1000).toFixed(0)} s`;
-    const attempt: Attempt = { ...a, id, label: `#${id} ${what} ${verdict}`, evaluation, metrics, loss };
+    const attempt: Attempt = { ...a, id, label: `#${id} ${what} ${verdict}`, evaluation, metrics, loss, imported };
     // Only full practice runs count toward passing; demos and segments are for learning.
-    if (a.maneuver && a.mode === 'practice') this.streak = evaluation?.passed ? this.streak + 1 : 0;
+    if (a.maneuver && a.mode === 'practice' && !imported) this.streak = evaluation?.passed ? this.streak + 1 : 0;
     this.list = [...this.list, attempt].slice(-HISTORY_LIMIT);
     return attempt;
   }

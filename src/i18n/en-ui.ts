@@ -117,7 +117,7 @@ export const EN_UI: UiTable = {
   'layout.goggle': "Goggle | External",
 
   'history.title': 'History',
-  'history.note': 'History lives only in this tab\'s memory and is cleared on reload (max 20). Click an entry to replay.',
+  'history.note': "Attempts live only in this tab's memory and are cleared on reload (20 max); export them to keep them. Click one to replay it.",
   'history.empty': 'No history yet',
   'set.applied': 'Applied and saved',
   'set.linear': 'Linear',
@@ -244,4 +244,10 @@ export const EN_UI: UiTable = {
   'trail.heading': "Nose arrows",
   'trail.motorsHint': "Red = front-left motor, green = front-right motor; the yellow side of the pipe and yellow arrows = nose direction; ghosts (or grey discs) = attitude at that moment, white line = thrust direction",
   'trail.strobeLite': "Lite: grey discs instead",
+  'history.imported': "[imported]",
+  'history.import': "Import",
+  'history.exportAll': "Export all",
+  'history.exportOne': "Export this trajectory",
+  'history.importDone': "Imported {n}; replaying the first",
+  'history.importFail': "Import failed: {reason}",
 };
