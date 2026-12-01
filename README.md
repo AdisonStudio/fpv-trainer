@@ -64,8 +64,8 @@ npm run build
 | 時間軸：pitch、throttle、旋轉角、高度曲線；掉高區段底色；煞車時間；拖曳游標同步所有面板 | Phase 3，已做 |
 | Replay：播放、暫停、重頭、0.1–2×、切視角；搖桿與 goggle 同步 | Phase 3，已做 |
 | LOS（飛手站在起點後 10 m、眼高 1.6 m）；滑鼠拖曳自由旋轉 | Phase 3，已做 |
-| Actual rates（Betaflight 公式，逐軸 center／max／expo）、線性 rates、3 組 rate profile | Phase 3，已做 |
-| Throttle 曲線 mid／expo／最小／最大（Betaflight 雙段 Bézier 形狀） | Phase 3，已做 |
+| Betaflight 全部 5 種 rates（Actual、Betaflight、Quick、KISS、Raceflight，含 `quickrates_rc_expo`）＋線性；數值照 Configurator 畫面單位輸入，欄位名稱隨類型改變，另顯示全桿 °/s；3 組 rate profile | Phase 3，已做（2026-12-01 擴充） |
+| Throttle：MID、Hover、EXPO、Throttle Limit（Off／Scale／Clip＋%）；曲線版本可選 Betaflight 2025.12 以後（Bézier）或 4.5 以前（三次 expo），都照韌體查表＋內插 | Phase 3，已做（2026-12-01 擴充） |
 | 設定保存於本機；JSON 匯出／匯入（帶版本號、載入驗證、損毀時保留原始資料） | Phase 3，已做 |
 | Backflip 招式模組（資料）、四階段狀態機、三種模式 | Phase 4，已做 |
 | 示範：腳本飛手閉迴路飛一次並錄下搖桿；可調起始高度與起跳推力、0.25–1× | Phase 4，已做 |
@@ -92,7 +92,7 @@ npm run build
 | 上一次嘗試可播放、暫停、變速、切視角 | 單元 + headless ✓ | ✓ |
 | 旋轉角、旋轉時間、最大掉高、淨空對標準紀錄算出固定值 | 單元測試 ✓（示範紀錄） | — |
 | LOS 與自由視角 | 截圖 ✓ | 站位是否合理 |
-| Actual rates 與 Betaflight 同參數誤差 < 1%；throttle 設定生效 | 單元測試 ✓（公式對照 rc.c） | 用 Betaflight Configurator 抽幾點比對 |
+| 各類 rates 與 Betaflight 同參數一致；throttle 設定生效 | 單元測試 ✓（公式逐行對照 rc.c、mixer.c；單位對照 Configurator 原始碼） | 用 Betaflight Configurator 抽幾點比對 |
 | 設定保存、匯出再匯入結果相同 | 單元測試 ✓ | ✓ |
 
 | Phase 4 驗收項目 | 自動驗證 | 需要你確認 |
@@ -121,7 +121,7 @@ Phase 1、2 的實機項目：Pocket 已讀取成功、更新頻率實測移動�
 - 物理：推力 = 最大推力 × throttle²（[INFERRED]）；懸停油門約 33%；阻力 0.03 N/(m/s)² + 0.25 N/(m/s)；角速度一階延遲 30 ms。
 - 撞擊判定：撞擊速度 > 3 m/s 或落地傾角 > 45°。
 - 預設 rates 改為 Betaflight 預設 Actual（center 70、max 670、expo 0）；Phase 2 的線性 600/600/400 保留為 profile 2。
-- Throttle 曲線：Betaflight 另有 `thr_hover` 參數，這裡固定 hover 點 = mid；Betaflight 用 12 點查表，這裡直接算曲線。
+- Throttle 曲線照韌體：2025.12 以後 12 點 Bézier 查表（含 `thr_hover`）、4.5 以前 11 點三次 expo 查表，點之間線性內插；最後套 throttle limit。舊版設定（v1）自動升級：原本的最大值 < 1 轉成 Scale limit，最小值不再使用。
 - Backflip：起始 10 m；旋轉開始 100°/s、完成 350°；放桿 = pitch 回到 20% 以內；改出條件傾角 < 10°、角速度 < 30°/s、垂直速度 < 0.3 m/s 持續 0.5 s。
 - 評估門檻：掉高 > 3 m、偏軸 > 20°、改出 > 1.5 s、回正後再晃 > 25°、放桿 > 350°、反向 > 90°、起翻後 6 s 未完成。
 - 掉高原因：垂直推力 < 0 為「推力向下」，< 0.5 倍重量且下墜為「低推力下墜」；回正後到推力 > 重量之前為「煞車太晚」；掉高 < 0.2 m 不指出主因。

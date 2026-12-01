@@ -111,12 +111,8 @@ export const EN_CORE: CoreTable = {
   'settings.unusable': 'Settings file unusable: {reason}',
   'settings.storedInvalid': 'Stored settings invalid ({reason}); using defaults. Original data kept in {key}',
   'rates.unknownType': 'Unknown rates type {type}',
-  'rates.max': '{axis} max rate must be 1–{max} °/s',
-  'rates.center': '{axis} center must be 0–{max} °/s',
-  'rates.expo': '{axis} expo must be 0–1',
   'throttle.mid': 'Throttle mid must be 0.05–0.95',
   'throttle.expo': 'Throttle expo must be 0–1',
-  'throttle.minmax': 'Throttle min must be 0–0.5, max must be 0.5–1',
   'throttle.cannotHover': 'Current throttle min/max cannot hover; adjust the throttle settings',
 
   'error.webgl': 'Cannot create WebGL ({reason}). Make sure hardware acceleration is enabled in the browser.',
@@ -129,4 +125,8 @@ export const EN_CORE: CoreTable = {
   'file.version': "Trajectory file version {got} is not supported (need {need})",
   'file.empty': "The trajectory file has no attempts",
   'file.bad': "Attempt {n} is malformed ({what})",
+  'rates.range': "{axis} {field} must be between {min} and {max}",
+  'throttle.curve': "Unknown throttle curve version",
+  'throttle.hover': "Throttle Hover must be between 0.05 and 0.95",
+  'throttle.limit': "Throttle Limit type must be Off, Scale or Clip, and the percentage 25–100",
 };

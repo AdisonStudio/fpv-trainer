@@ -111,12 +111,8 @@ export const JA_CORE: CoreTable = {
   'settings.unusable': '設定ファイルを使用できません：{reason}',
   'settings.storedInvalid': '保存された設定が無効なため（{reason}）、既定値を使用します。元データは {key} に保存されています',
   'rates.unknownType': '不明な rates タイプ {type}',
-  'rates.max': '{axis} 最大角速度は 1–{max} °/s の範囲で指定してください',
-  'rates.center': '{axis} center は 0–{max} °/s の範囲で指定してください',
-  'rates.expo': '{axis} expo は 0–1 の範囲で指定してください',
   'throttle.mid': 'Throttle mid は 0.05–0.95 の範囲で指定してください',
   'throttle.expo': 'Throttle expo は 0–1 の範囲で指定してください',
-  'throttle.minmax': 'Throttle 最小は 0–0.5、最大は 0.5–1 の範囲で指定してください',
   'throttle.cannotHover': '現在の throttle 最小／最大設定ではホバリングできません。throttle 設定を調整してください',
 
   'error.webgl': 'WebGL を作成できません（{reason}）。ブラウザのハードウェアアクセラレーションが有効か確認してください。',
@@ -129,4 +125,8 @@ export const JA_CORE: CoreTable = {
   'file.version': "軌跡ファイルのバージョン {got} には対応していません（必要：{need}）",
   'file.empty': "軌跡ファイルに記録がありません",
   'file.bad': "{n} 件目の記録の形式が正しくありません（{what}）",
+  'rates.range': "{axis} の {field} は {min}〜{max} にしてください",
+  'throttle.curve': "不明なスロットルカーブのバージョン",
+  'throttle.hover': "Throttle Hover は 0.05〜0.95 にしてください",
+  'throttle.limit': "Throttle Limit の種類は Off／Scale／Clip、割合は 25〜100 にしてください",
 };

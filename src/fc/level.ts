@@ -1,7 +1,7 @@
 import type { ControlFrame } from '../input/types';
 import { rotate, tiltDeg, type Quat } from '../math/quat';
 import { DEG, vec3, type Vec3 } from '../math/vec3';
-import { axisRate, type RateProfile } from './rates';
+import { axisRate, maxRate, type RateProfile } from './rates';
 
 export const FLIGHT_MODES = ['acro', 'angle', 'horizon'] as const;
 export type FlightMode = (typeof FLIGHT_MODES)[number];
@@ -29,7 +29,7 @@ const clamp = (v: number, lim: number) => Math.max(-lim, Math.min(lim, v));
  */
 export function levelRates(frame: ControlFrame, q: Quat, rates: RateProfile, mode: 'angle' | 'horizon'): Vec3 {
   const att = attitudeDeg(q);
-  const yaw = axisRate(frame.yaw, rates.yaw, rates.type);
+  const yaw = axisRate(frame.yaw, rates, 'yaw');
   let roll: number;
   let pitch: number;
   if (mode === 'angle') {
@@ -39,10 +39,10 @@ export function levelRates(frame: ControlFrame, q: Quat, rates: RateProfile, mod
     const [full, none] = HORIZON_FADE_DEG;
     const upright = Math.max(0, Math.min(1, (none - tiltDeg(q)) / (none - full)));
     const strength = (1 - Math.max(Math.abs(frame.roll), Math.abs(frame.pitch))) * upright;
-    roll = axisRate(frame.roll, rates.roll, rates.type) - strength * LEVEL_GAIN * att.roll;
-    pitch = axisRate(frame.pitch, rates.pitch, rates.type) - strength * LEVEL_GAIN * att.pitch;
+    roll = axisRate(frame.roll, rates, 'roll') - strength * LEVEL_GAIN * att.roll;
+    pitch = axisRate(frame.pitch, rates, 'pitch') - strength * LEVEL_GAIN * att.pitch;
   }
-  roll = clamp(roll, rates.roll.max);
-  pitch = clamp(pitch, rates.pitch.max);
+  roll = clamp(roll, maxRate(rates, 'roll'));
+  pitch = clamp(pitch, maxRate(rates, 'pitch'));
   return { x: -pitch * DEG, y: -yaw * DEG, z: -roll * DEG };
 }

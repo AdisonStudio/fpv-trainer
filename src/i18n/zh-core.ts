@@ -110,12 +110,8 @@ export const ZH_CORE = {
   'settings.unusable': '設定檔無法使用：{reason}',
   'settings.storedInvalid': '儲存的設定無效（{reason}），已改用預設值；原始資料保留在 {key}',
   'rates.unknownType': '未知的 rates 類型 {type}',
-  'rates.max': '{axis} 最大角速度需介於 1–{max} °/s',
-  'rates.center': '{axis} center 需介於 0–{max} °/s',
-  'rates.expo': '{axis} expo 需介於 0–1',
   'throttle.mid': 'Throttle mid 需介於 0.05–0.95',
   'throttle.expo': 'Throttle expo 需介於 0–1',
-  'throttle.minmax': 'Throttle 最小需介於 0–0.5、最大需介於 0.5–1',
   'throttle.cannotHover': '目前的 throttle 最小／最大設定無法懸停，請調整 throttle 設定',
 
   'error.webgl': '無法建立 WebGL（{reason}）。請確認瀏覽器已開啟硬體加速。',
@@ -128,4 +124,8 @@ export const ZH_CORE = {
   'file.version': "軌跡檔版本 {got} 不支援（需要 {need}）",
   'file.empty': "軌跡檔裡沒有紀錄",
   'file.bad': "第 {n} 筆紀錄格式錯誤（{what}）",
+  'rates.range': "{axis} 的 {field} 需介於 {min}–{max}",
+  'throttle.curve': "未知的 Throttle 曲線版本",
+  'throttle.hover': "Throttle Hover 需介於 0.05–0.95",
+  'throttle.limit': "Throttle Limit 類型需為 Off／Scale／Clip，百分比需介於 25–100",
 } as const;

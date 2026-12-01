@@ -1,6 +1,6 @@
 import { isStable } from '../analysis/metrics';
 import { hoverStick } from '../fc/command';
-import { axisRate, type AxisRates, type RatesType } from '../fc/rates';
+import { axisRate, type RateAxis, type RateProfile } from '../fc/rates';
 import type { ControlFrame } from '../input/types';
 import { fromAxisAngle, rotate, tiltDeg } from '../math/quat';
 import { DEG, vec3 } from '../math/vec3';
@@ -26,12 +26,12 @@ export function maneuverStart(def: ManeuverDef, config: SimConfig): DroneState {
 }
 
 /** Stick value whose rate equals `dps` (rates are monotonic in the stick). */
-export function stickForRate(dps: number, a: AxisRates, type: RatesType): number {
+export function stickForRate(dps: number, profile: RateProfile, which: RateAxis): number {
   let lo = -1;
   let hi = 1;
   for (let i = 0; i < 30; i++) {
     const mid = (lo + hi) / 2;
-    if (axisRate(mid, a, type) < dps) lo = mid;
+    if (axisRate(mid, profile, which) < dps) lo = mid;
     else hi = mid;
   }
   return (lo + hi) / 2;
@@ -87,7 +87,7 @@ export function generateDemo(def: ManeuverDef, params: DemoParams, config: SimCo
     if (stage === 'recover') {
       const tilt = tiltDeg(s.state.q);
       const rate = Math.max(-300, Math.min(300, LEVEL_GAIN * noseUpDeg(s)));
-      frame.pitch = t - releasedAt < COAST_MS ? 0 : stickForRate(rate, rates.pitch, rates.type);
+      frame.pitch = t - releasedAt < COAST_MS ? 0 : stickForRate(rate, rates, 'pitch');
       const upright = tilt < 70;
       const tiltComp = hover / Math.sqrt(Math.max(Math.cos(tilt * DEG), 0.5));
       frame.throttle = upright ? Math.max(0.05, Math.min(0.95, tiltComp + BRAKE_GAIN * -s.state.vel.y)) : params.flipThrottle;

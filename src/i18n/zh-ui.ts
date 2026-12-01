@@ -249,4 +249,11 @@ export const ZH_UI = {
   'history.exportOne': "匯出這筆軌跡",
   'history.importDone': "已匯入 {n} 筆，正在回放第一筆",
   'history.importFail': "匯入失敗：{reason}",
+  'set.ratesSource': "照 Betaflight Configurator「PID Tuning → Rateprofile Settings」畫面上的數字填；欄位名稱隨類型改變。",
+  'set.fullStick': "全桿 °/s",
+  'set.quickRcExpo': "quickrates_rc_expo（只能在 CLI 設定）",
+  'set.curve': "曲線版本",
+  'set.curve.bezier': "Betaflight 2025.12 以後",
+  'set.curve.legacy': "Betaflight 4.5 以前",
+  'set.limit': "Throttle Limit",
 } as const;

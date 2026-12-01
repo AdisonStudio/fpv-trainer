@@ -111,12 +111,8 @@ export const UK_CORE: CoreTable = {
   'settings.unusable': 'Профіль непридатний: {reason}',
   'settings.storedInvalid': 'Збережені налаштування недійсні ({reason}), застосовано типові; вихідні дані збережено в {key}',
   'rates.unknownType': 'Невідомий тип rates {type}',
-  'rates.max': '{axis}: макс. кутова швидкість має бути 1–{max} °/s',
-  'rates.center': '{axis}: center має бути 0–{max} °/s',
-  'rates.expo': '{axis}: expo має бути 0–1',
   'throttle.mid': 'Throttle mid має бути 0.05–0.95',
   'throttle.expo': 'Throttle expo має бути 0–1',
-  'throttle.minmax': 'Throttle: мінімум 0–0.5, максимум 0.5–1',
   'throttle.cannotHover': 'З поточними мін./макс. throttle зависання неможливе, змініть налаштування throttle',
 
   'error.webgl': 'Не вдалося створити WebGL ({reason}). Перевірте, чи ввімкнено апаратне прискорення в браузері.',
@@ -129,4 +125,8 @@ export const UK_CORE: CoreTable = {
   'file.version': "Версія файлу траєкторій {got} не підтримується (потрібна {need})",
   'file.empty': "У файлі траєкторій немає спроб",
   'file.bad': "Спроба {n} має неправильний формат ({what})",
+  'rates.range': "{axis}: {field} має бути від {min} до {max}",
+  'throttle.curve': "Невідома версія кривої газу",
+  'throttle.hover': "Throttle Hover має бути від 0.05 до 0.95",
+  'throttle.limit': "Тип Throttle Limit має бути Off, Scale або Clip, а відсоток — 25–100",
 };

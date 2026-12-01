@@ -250,4 +250,11 @@ export const EN_UI: UiTable = {
   'history.exportOne': "Export this trajectory",
   'history.importDone': "Imported {n}; replaying the first",
   'history.importFail': "Import failed: {reason}",
+  'set.ratesSource': "Copy the numbers shown in Betaflight Configurator under PID Tuning → Rateprofile Settings; the column names follow the rates type.",
+  'set.fullStick': "Full stick °/s",
+  'set.quickRcExpo': "quickrates_rc_expo (CLI only)",
+  'set.curve': "Curve version",
+  'set.curve.bezier': "Betaflight 2025.12 and later",
+  'set.curve.legacy': "Betaflight 4.5 and earlier",
+  'set.limit': "Throttle Limit",
 };

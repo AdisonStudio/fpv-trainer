@@ -1,10 +1,17 @@
 import { t } from '../i18n/i18n';
 import { DEFAULT_SETTINGS, exportSettings, importSettings, PROFILE_SLOTS, validateSettings, type UserSettings } from '../config/settings';
-import { axisRate, RATE_AXES, type AxisRates, type RateProfile } from '../fc/rates';
-import { throttleCurve, type ThrottleSettings } from '../fc/throttle';
+import { axisRate, maxRate, RATE_AXES, RATE_LABELS, RATE_LIMITS, RATES_TYPES, type AxisRates, type RateAxis, type RateProfile, type RatesType } from '../fc/rates';
+import { THROTTLE_CURVES, THROTTLE_LIMIT_TYPES, throttleCurve, type ThrottleSettings } from '../fc/throttle';
 import { byId, guarded, h, setText } from './dom';
 
 const AXIS_COLOR = { roll: '#4fc3f7', pitch: '#ef5350', yaw: '#ffd54f' } as const;
+const FIELDS = ['rcRate', 'rate', 'expo'] as const;
+const TYPE_NAME: Record<RatesType, string> = { actual: 'Actual', betaflight: 'Betaflight', quick: 'Quick', kiss: 'KISS', raceflight: 'Raceflight', linear: 'Linear' };
+/** Starting values per type, each about 670 °/s at full stick like the Betaflight default. */
+const TYPE_START: Record<RatesType, AxisRates> = {
+  actual: { rcRate: 70, rate: 670, expo: 0 }, betaflight: { rcRate: 1, rate: 0.7, expo: 0 }, quick: { rcRate: 1, rate: 670, expo: 0 },
+  kiss: { rcRate: 1, rate: 0.7, expo: 0 }, raceflight: { rcRate: 370, rate: 80, expo: 0 }, linear: { rcRate: 0, rate: 670, expo: 0 },
+};
 
 function plot(canvas: HTMLCanvasElement, curves: { color: string; f: (x: number) => number }[], yMax: number, from = 0): void {
   const ctx = canvas.getContext('2d');
@@ -27,7 +34,7 @@ function plot(canvas: HTMLCanvasElement, curves: { color: string; f: (x: number)
   }
 }
 
-/** Rates (3 profiles, Actual/linear, per-axis expo), throttle curve, JSON export/import. */
+/** Rates (3 profiles, every Betaflight rates type in Configurator units), throttle curve and limit, JSON export/import. */
 export function createSettingsPanel(initial: UserSettings, onChange: (s: UserSettings) => void): (s: UserSettings) => void {
   const root = byId('settings-panel');
   let settings = initial;
@@ -49,19 +56,33 @@ export function createSettingsPanel(initial: UserSettings, onChange: (s: UserSet
   const slot = h('select', { onchange: () => apply({ ...settings, activeProfile: Number(slot.value) }) });
   const name = h('input', { type: 'text', maxlength: 40, size: 14 });
   name.addEventListener('change', () => setProfile({ ...profile(), name: name.value }));
-  const type = h('select', { onchange: () => setProfile({ ...profile(), type: type.value as RateProfile['type'] }) },
-    h('option', { value: 'actual' }, 'Actual'), h('option', { value: 'linear' }, t('set.linear')));
-  const cells = Object.fromEntries(RATE_AXES.map((axis) => [axis, Object.fromEntries((['center', 'max', 'expo'] as const).map((k) => {
-    const el = h('input', { type: 'number', step: k === 'expo' ? 0.01 : 10, min: 0 });
+  // A new type starts from values giving about the same 670 °/s at full stick (numbers mean different things per type).
+  const type = h('select', { onchange: () => {
+    const v = type.value as RatesType;
+    setProfile({ ...profile(), type: v, roll: { ...TYPE_START[v] }, pitch: { ...TYPE_START[v] }, yaw: { ...TYPE_START[v] } });
+  } }, ...RATES_TYPES.map((v) => h('option', { value: v }, v === 'linear' ? t('set.linear') : TYPE_NAME[v])));
+  const quickExpo = h('input', { type: 'checkbox', onchange: () => setProfile({ ...profile(), quickRcExpo: quickExpo.checked }) });
+  const quickLabel = h('label', {}, quickExpo, ` ${t('set.quickRcExpo')}`);
+  const cells = Object.fromEntries(RATE_AXES.map((axis) => [axis, Object.fromEntries(FIELDS.map((k) => {
+    const el = h('input', { type: 'number', min: 0 });
     el.addEventListener('change', () => setProfile({ ...profile(), [axis]: { ...profile()[axis], [k]: Number(el.value) } }));
     return [k, el];
-  })) as Record<keyof AxisRates, HTMLInputElement>])) as Record<(typeof RATE_AXES)[number], Record<keyof AxisRates, HTMLInputElement>>;
+  })) as Record<keyof AxisRates, HTMLInputElement>])) as Record<RateAxis, Record<keyof AxisRates, HTMLInputElement>>;
+  const full = Object.fromEntries(RATE_AXES.map((a) => [a, h('td', { class: 'num' }) as HTMLElement])) as Record<RateAxis, HTMLElement>;
+  const heads = FIELDS.map(() => h('th'));
   const rateCanvas = h('canvas', { width: 150, height: 96, title: t('set.rateTitle') });
-  const thr = Object.fromEntries((['mid', 'expo', 'min', 'max'] as const).map((k) => {
-    const el = h('input', { type: 'number', step: 0.01, min: 0, max: 1 });
-    el.addEventListener('change', () => apply({ ...settings, throttle: { ...settings.throttle, [k]: Number(el.value) } }));
+
+  const setThrottle = (change: Partial<ThrottleSettings>) => apply({ ...settings, throttle: { ...settings.throttle, ...change } });
+  const thr = Object.fromEntries((['mid', 'hover', 'expo', 'limitPercent'] as const).map((k) => {
+    const el = h('input', k === 'limitPercent' ? { type: 'number', step: 1, min: 25, max: 100 } : { type: 'number', step: 0.01, min: 0, max: 1 });
+    el.addEventListener('change', () => setThrottle({ [k]: Number(el.value) }));
     return [k, el];
-  })) as Record<keyof ThrottleSettings, HTMLInputElement>;
+  })) as Record<'mid' | 'hover' | 'expo' | 'limitPercent', HTMLInputElement>;
+  const curve = h('select', { onchange: () => setThrottle({ curve: curve.value as ThrottleSettings['curve'] }) },
+    ...THROTTLE_CURVES.map((v) => h('option', { value: v }, t(`set.curve.${v}` as const))));
+  const limitType = h('select', { onchange: () => setThrottle({ limitType: limitType.value as ThrottleSettings['limitType'] }) },
+    ...THROTTLE_LIMIT_TYPES.map((v) => h('option', { value: v }, v[0]!.toUpperCase() + v.slice(1))));
+  const hoverLabel = h('label', {}, 'Hover ', thr.hover);
   const thrCanvas = h('canvas', { width: 96, height: 96, title: t('set.thrTitle') });
 
   const file = h('input', { type: 'file', accept: 'application/json,.json' });
@@ -83,12 +104,15 @@ export function createSettingsPanel(initial: UserSettings, onChange: (s: UserSet
   const resetBtn = h('button', { onclick: () => apply(DEFAULT_SETTINGS) }, t('set.reset'));
 
   root.append(
-    h('div', {}, h('h2', {}, 'Rate profile'), slot, name, h('label', {}, `${t('set.type')} `, type)),
+    h('div', {}, h('h2', {}, 'Rate profile'), slot, name, h('label', {}, `${t('set.type')} `, type), quickLabel,
+      h('p', { class: 'muted' }, t('set.ratesSource'))),
     h('div', {}, h('table', {},
-      h('tr', {}, h('th'), h('th', {}, 'center °/s'), h('th', {}, 'max °/s'), h('th', {}, 'expo')),
-      ...RATE_AXES.map((axis) => h('tr', {}, h('th', { style: `color:${AXIS_COLOR[axis]}` }, axis), h('td', {}, cells[axis].center), h('td', {}, cells[axis].max), h('td', {}, cells[axis].expo))))),
+      h('tr', {}, h('th'), ...heads, h('th', {}, t('set.fullStick'))),
+      ...RATE_AXES.map((axis) => h('tr', {}, h('th', { style: `color:${AXIS_COLOR[axis]}` }, axis), ...FIELDS.map((k) => h('td', {}, cells[axis][k])), full[axis])))),
     h('div', {}, h('h2', {}, t('set.rateCurve')), rateCanvas),
-    h('div', {}, h('h2', {}, 'Throttle'), ...(['mid', 'expo', 'min', 'max'] as const).map((k) => h('label', {}, `${k} `, thr[k]))),
+    h('div', {}, h('h2', {}, 'Throttle'), h('label', {}, `${t('set.curve')} `, curve),
+      h('label', {}, 'MID ', thr.mid), hoverLabel, h('label', {}, 'EXPO ', thr.expo),
+      h('label', {}, `${t('set.limit')} `, limitType, thr.limitPercent, '%')),
     h('div', {}, h('h2', {}, t('set.thrCurve')), thrCanvas),
     h('div', {}, h('h2', {}, t('set.save')), exportBtn, importBtn, resetBtn, file, msg),
   );
@@ -100,12 +124,22 @@ export function createSettingsPanel(initial: UserSettings, onChange: (s: UserSet
     slot.value = String(s.activeProfile);
     name.value = p.name;
     type.value = p.type;
+    quickExpo.checked = p.quickRcExpo;
+    quickLabel.hidden = p.type !== 'quick';
+    FIELDS.forEach((k, i) => setText(heads[i]!, RATE_LABELS[p.type][k]));
     for (const axis of RATE_AXES) {
-      for (const k of ['center', 'max', 'expo'] as const) cells[axis][k].value = String(p[axis][k]);
-      cells[axis].center.disabled = cells[axis].expo.disabled = p.type === 'linear';
+      for (const k of FIELDS) {
+        const [lo, hi] = RATE_LIMITS[p.type][k];
+        Object.assign(cells[axis][k], { value: String(p[axis][k]), min: lo, max: hi, step: hi <= 2.55 ? 0.01 : 1, disabled: p.type === 'linear' && k !== 'rate' });
+      }
+      setText(full[axis], maxRate(p, axis).toFixed(0));
     }
-    for (const k of ['mid', 'expo', 'min', 'max'] as const) thr[k].value = String(s.throttle[k]);
-    plot(rateCanvas, RATE_AXES.map((axis) => ({ color: AXIS_COLOR[axis], f: (x: number) => axisRate(x, p[axis], p.type) })), 2000);
+    curve.value = s.throttle.curve;
+    limitType.value = s.throttle.limitType;
+    for (const k of ['mid', 'hover', 'expo', 'limitPercent'] as const) thr[k].value = String(s.throttle[k]);
+    hoverLabel.hidden = s.throttle.curve === 'legacy'; // 4.5 has no hover setting
+    thr.limitPercent.disabled = s.throttle.limitType === 'off';
+    plot(rateCanvas, RATE_AXES.map((axis) => ({ color: AXIS_COLOR[axis], f: (x: number) => axisRate(x, p, axis) })), 2000);
     plot(thrCanvas, [{ color: '#66bb6a', f: (x: number) => throttleCurve(x, s.throttle) }], 1);
   };
   render(initial);

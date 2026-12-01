@@ -250,4 +250,11 @@ export const JA_UI: UiTable = {
   'history.exportOne': "この軌跡を書き出す",
   'history.importDone': "{n} 件を読み込みました。最初の記録を再生中",
   'history.importFail': "読み込みに失敗しました：{reason}",
+  'set.ratesSource': "Betaflight Configurator の「PID Tuning → Rateprofile Settings」に表示される数値をそのまま入力してください。列名はレートの種類で変わります。",
+  'set.fullStick': "フルスティック °/s",
+  'set.quickRcExpo': "quickrates_rc_expo（CLI でのみ設定可）",
+  'set.curve': "カーブのバージョン",
+  'set.curve.bezier': "Betaflight 2025.12 以降",
+  'set.curve.legacy': "Betaflight 4.5 以前",
+  'set.limit': "Throttle Limit",
 };

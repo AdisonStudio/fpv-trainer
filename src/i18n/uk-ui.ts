@@ -250,4 +250,11 @@ export const UK_UI: UiTable = {
   'history.exportOne': "Експортувати цю траєкторію",
   'history.importDone': "Імпортовано {n}; відтворюється перша",
   'history.importFail': "Не вдалося імпортувати: {reason}",
+  'set.ratesSource': "Перенесіть числа з Betaflight Configurator: PID Tuning → Rateprofile Settings; назви стовпців залежать від типу rates.",
+  'set.fullStick': "Повний стік °/s",
+  'set.quickRcExpo': "quickrates_rc_expo (лише в CLI)",
+  'set.curve': "Версія кривої",
+  'set.curve.bezier': "Betaflight 2025.12 і новіші",
+  'set.curve.legacy': "Betaflight 4.5 і старіші",
+  'set.limit': "Throttle Limit",
 };

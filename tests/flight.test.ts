@@ -12,7 +12,7 @@ import { InputTimeline } from '../src/sim/input-timeline';
 type Seg = [ms: number, sticks: Partial<ControlFrame>];
 const HOVER = hoverThrottle(DEFAULT_DRONE);
 const FC = { rates: LINEAR_PHASE2, throttle: DEFAULT_THROTTLE };
-const PITCH_RATE = LINEAR_PHASE2.pitch.max;
+const PITCH_RATE = LINEAR_PHASE2.pitch.rate;
 
 /** Scripted flight: each segment holds its sticks for `ms`. Armed unless stated. */
 function script(segments: Seg[], every = 5): InputTimeline {
