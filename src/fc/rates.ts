@@ -146,3 +146,15 @@ export const RATE_LABELS: Record<RatesType, Record<keyof AxisRates, string>> = {
   raceflight: { rcRate: 'Rate', rate: 'Acro+', expo: 'Expo' },
   linear: { rcRate: '—', rate: 'Max Rate', expo: '—' },
 };
+
+/** Stick value whose rate equals `dps` (rates are monotonic in the stick). */
+export function stickForRate(dps: number, profile: RateProfile, which: RateAxis): number {
+  let lo = -1;
+  let hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (axisRate(mid, profile, which) < dps) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}

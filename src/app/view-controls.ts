@@ -3,7 +3,7 @@ import { CHASE_DISTANCE_RANGE, CHASE_HEIGHT_RANGE, type ViewPrefs } from './view
 import type { ArenaId } from '../physics/arena';
 import { DEFAULT_RIG, EXTERNAL_VIEWS, orbitPitchRange, viewLabel, ZOOM_RANGE, type RigSettings } from '../render/camera-rig';
 import type { GoggleSettings } from '../render/scene-view';
-import { byId, h } from '../ui/dom';
+import { byId, h, isTyping } from '../ui/dom';
 
 export interface ViewSettings {
   rig: RigSettings;
@@ -109,10 +109,6 @@ export function createViewControls(camera: CameraSettings, prefs: ViewPrefs, sav
   });
   return settings;
 }
-
-/** Keys typed into a form field are not shortcuts. */
-export const isTyping = (e: KeyboardEvent): boolean =>
-  e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement;
 
 const ORBIT_DEG_PER_PX = 0.3;
 

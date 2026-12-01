@@ -1,7 +1,7 @@
 import { t } from '../i18n/i18n';
 import { lossLabel, type LossKind } from '../analysis/altitude-loss';
 import { flagText, statusText } from '../maneuvers/evaluate';
-import type { Attempt } from '../app/attempts';
+import type { Attempt } from '../training/attempt-types';
 import { byId, h } from './dom';
 import { checkText } from '../drills/text';
 import type { SkillProgress } from '../app/progress';

@@ -1,7 +1,7 @@
 import { RadioControls } from '../input/radio-controls';
 import type { Display } from './display';
 import type { InputSnapshot } from './input-controller';
-import { isTyping } from './view-controls';
+import { isTyping } from '../ui/dom';
 
 export interface PauseControl {
   readonly paused: boolean;

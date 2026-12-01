@@ -1,7 +1,7 @@
 import { t } from '../i18n/i18n';
 import { MANEUVERS } from '../maneuvers/backflip';
 import type { ManeuverDef } from '../maneuvers/types';
-import { byId, h } from '../ui/dom';
+import { byId, h, isTyping } from '../ui/dom';
 import { modeLabel, type TrainingMode } from './attempts';
 import { mistakeName } from '../maneuvers/text';
 import { createSkillMenu } from '../ui/skill-menu';
@@ -9,7 +9,6 @@ import type { Progress } from './progress';
 import { drillById, sideFor } from '../drills/drills';
 import { DRILL_MISTAKES, drillMistake } from '../drills/drill-demo';
 import { sideName } from '../drills/text';
-import { isTyping } from './view-controls';
 
 export interface TrainingChoice {
   maneuver: ManeuverDef | null;

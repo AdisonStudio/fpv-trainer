@@ -1,7 +1,8 @@
 import { hoverStick } from '../fc/command';
 import { ANGLE_LIMIT_DEG } from '../fc/level';
 import type { ControlFrame } from '../input/types';
-import { stickForRate, type DemoRun } from '../maneuvers/demo';
+import { stickForRate } from '../fc/rates';
+import type { DemoRun } from '../maneuvers/demo';
 import { DEG, sub, vec3, type Vec3 } from '../math/vec3';
 import { FlightSim, type SimConfig } from '../sim/flight-sim';
 import { InputTimeline } from '../sim/input-timeline';

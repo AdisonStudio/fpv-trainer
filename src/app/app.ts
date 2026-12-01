@@ -52,7 +52,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const savePrefs = viewPrefsSaver(storage, prefs);
   const display = new Display(prefs.replaySpeed, (s) => savePrefs({ replaySpeed: s }));
   const progress = new Progress(storage);
-  const options: PhaseOptions = { segment: 'prep', startAltitude: 10, punchThrottle: 0.6, passStreak: 3 };
+  const options: PhaseOptions = { segment: 'prep', startAltitude: 10, punchThrottle: 0.6 };
   const choice = createTrainingControls((c) => {
     const grass = c.drill ? ARENAS.grass : null; // drills are laid out on the grass field (trees as references)
     configure({ maneuver: c.maneuver, mode: c.mode, mistake: c.mistake, drill: c.drill, side: c.side, ...(grass && { arena: grass }) });
@@ -62,7 +62,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   }, progress);
   const session = new Session({
     drone: DEFAULT_DRONE, arena: choice.drill ? ARENAS.grass : ARENAS[prefs.arena], fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
-    segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, passStreak: options.passStreak, demo: null, mistake: choice.mistake, drill: choice.drill, side: choice.side,
+    segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, demo: null, mistake: choice.mistake, drill: choice.drill, side: choice.side,
   });
   /** Any change of maneuver/mode/arena/options restarts the attempt; errors are shown, not thrown. */
   function configure(change: Parameters<Session['configure']>[0]): void {

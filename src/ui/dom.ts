@@ -42,3 +42,7 @@ export function guarded(report: (msg: string) => void, action: () => void): () =
     }
   };
 }
+
+/** Keys typed into a form field are not shortcuts. */
+export const isTyping = (e: KeyboardEvent): boolean =>
+  e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement;

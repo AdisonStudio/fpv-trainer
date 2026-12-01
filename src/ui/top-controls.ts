@@ -1,6 +1,5 @@
 import { FLIGHT_MODE_LABEL, FLIGHT_MODES, type FlightMode } from '../fc/level';
-import { isTyping } from '../app/view-controls';
-import { byId, h, setText } from './dom';
+import { byId, h, isTyping, setText } from './dom';
 
 /** Frames-per-second readout in the title bar (spec: 60 fps target). Call once per frame. */
 export function createFpsCounter(): (now: number) => void {

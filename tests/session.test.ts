@@ -11,7 +11,7 @@ import { FC } from './helpers';
 const HOVER = hoverStick(FC, DEFAULT_DRONE);
 const base: SessionConfig = {
   drone: DEFAULT_DRONE, arena: ARENAS.gym, fc: FC, maneuver: BACKFLIP, mode: 'practice',
-  segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null, mistake: null, drill: null, side: null,
+  segment: 'prep', speed: 1, startAltitude: 10, demo: null, mistake: null, drill: null, side: null,
 };
 const FRAME = 1000 / 60;
 const run = (s: Session, ms: number, sticks: Partial<ControlFrame> = {}, armed = true) => {
@@ -87,13 +87,12 @@ describe('modes', () => {
     expect(s.demoFrame(s.latest.t)?.pitch).toBe(-1); // overlay lines up with the demo
   });
 
-  it('only clean full practice runs build the pass streak', () => {
+  it('a practice run that never flips is logged as incomplete', () => {
     const s = new Session(base);
     run(s, 50, { throttle: HOVER });
     run(s, 3000, { throttle: HOVER }); // hovers but never flips
     s.reset();
     expect(s.log.last?.evaluation?.status).toBe('incomplete');
-    expect(s.log.streak).toBe(0);
   });
 });
 

@@ -1,7 +1,6 @@
-import { isTyping } from '../app/view-controls';
 import { t } from '../i18n/i18n';
 import type { KeyValueStore } from '../input/profile-store';
-import { byId, h } from './dom';
+import { byId, h, isTyping } from './dom';
 import { createSplitter, createTrackResizers } from './splitter';
 
 /** Which view sits on the left of the top row (the ids keep earlier saved choices valid). */

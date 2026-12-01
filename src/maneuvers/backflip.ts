@@ -30,7 +30,6 @@ export const BACKFLIP: ManeuverDef = {
     releaseThrottleTol: 0.05, // spec: 懸停值 ±5%
   },
   demo: { hoverMs: 1000, punchThrottle: 0.6, punchMs: 200, flipThrottle: 0.12, releaseDeg: 340 },
-  passStreak: 3,
   mistakes: [
     // Holding only hover throttle barely differs at 670 °/s (vertical thrust over a full turn nearly cancels); holding the punch does.
     { id: 'throttle-held', name: '起跳後油門沒收', phase: 'rotate', hint: '左桿：起跳的油門一直沒收，翻正時高速往下掉，要補很多油才煞得住', demo: { flipThrottle: 0.6 } },

@@ -68,6 +68,5 @@ export interface ManeuverDef {
   recovery: RecoveryRule;
   thresholds: Thresholds;
   demo: DemoParams;
-  passStreak: number; // consecutive clean attempts to pass
   mistakes?: readonly MistakeDef[]; // demo-only wrong versions
 }

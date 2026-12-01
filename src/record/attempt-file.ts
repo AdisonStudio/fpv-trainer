@@ -1,4 +1,4 @@
-import type { Attempt, AttemptInput } from '../app/attempts';
+import type { Attempt, AttemptInput } from '../training/attempt-types';
 import { t } from '../i18n/i18n';
 import type { ControlFrame } from '../input/types';
 import { PHASE_IDS, type ManeuverDef, type PhaseId } from '../maneuvers/types';
@@ -81,7 +81,7 @@ function checkSample(s: unknown, path: string): void {
 }
 
 function checkManeuver(m: unknown): void {
-  nums(m, ['direction', 'rotationDeg', 'doneDeg', 'startRateDps', 'ghostStepDeg', 'passStreak'], 'maneuver');
+  nums(m, ['direction', 'rotationDeg', 'doneDeg', 'startRateDps', 'ghostStepDeg'], 'maneuver');
   const d = m as ManeuverDef;
   need(typeof d.id === 'string' && typeof d.name === 'string' && typeof d.description === 'string', 'maneuver.id');
   nums(d.start, ['altitude', 'pitchDeg', 'speed'], 'maneuver.start');

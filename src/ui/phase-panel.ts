@@ -12,7 +12,6 @@ export interface PhaseOptions {
   segment: PhaseId;
   startAltitude: number;
   punchThrottle: number;
-  passStreak: number;
 }
 
 export interface PhasePanelState {

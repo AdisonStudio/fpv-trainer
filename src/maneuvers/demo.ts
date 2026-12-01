@@ -1,6 +1,6 @@
 import { isStable } from '../analysis/metrics';
 import { hoverStick } from '../fc/command';
-import { axisRate, type RateAxis, type RateProfile } from '../fc/rates';
+import { stickForRate } from '../fc/rates';
 import type { ControlFrame } from '../input/types';
 import { fromAxisAngle, rotate, tiltDeg } from '../math/quat';
 import { DEG, vec3 } from '../math/vec3';
@@ -25,17 +25,6 @@ export function maneuverStart(def: ManeuverDef, config: SimConfig): DroneState {
   return airborneAt(vec3(p.x, p.y + start.altitude, p.z), q, rotate(q, vec3(0, 0, -start.speed)));
 }
 
-/** Stick value whose rate equals `dps` (rates are monotonic in the stick). */
-export function stickForRate(dps: number, profile: RateProfile, which: RateAxis): number {
-  let lo = -1;
-  let hi = 1;
-  for (let i = 0; i < 30; i++) {
-    const mid = (lo + hi) / 2;
-    if (axisRate(mid, profile, which) < dps) lo = mid;
-    else hi = mid;
-  }
-  return (lo + hi) / 2;
-}
 
 /** Nose-up angle relative to level, deg (+ = nose up), read from the world up vector in body axes. */
 function noseUpDeg(s: FlightSample): number {

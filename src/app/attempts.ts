@@ -11,54 +11,18 @@ import { DrillRun, type DrillChoice } from '../drills/drill-run';
 import type { DrillResult } from '../drills/types';
 import type { ManeuverDef, PhaseId } from '../maneuvers/types';
 import { ceilingAt, type Arena } from '../physics/arena';
-import { durationMs, type Recording } from '../record/recording';
+import { durationMs } from '../record/recording';
+import type { Attempt, AttemptInput, TrainingMode } from '../training/attempt-types';
 
-export type TrainingMode = 'demo' | 'segment' | 'practice';
+export type { Attempt, AttemptInput, TrainingMode } from '../training/attempt-types';
+
 export const modeLabel = (m: TrainingMode): string => t(`mode.${m}` as const);
 export const HISTORY_LIMIT = 20;
 
-export interface Attempt {
-  id: number;
-  label: string;
-  maneuver: ManeuverDef | null;
-  mode: TrainingMode | null;
-  segment: PhaseId | null; // segment practice starting phase
-  recording: Recording;
-  releasedT: number; // sim time the craft was released (attempt start)
-  demoOffset: number | null; // demo time = sample time − releasedT + demoOffset
-  evaluation: Evaluation | null; // maneuvers only
-  metrics: Metrics; // free flight: auto-detected flip; maneuvers: same as evaluation.metrics
-  loss: LossReport; // free flight: from the flip start (if any) to its recovery or the end
-  demo: DemoRun | null; // imported attempts carry the demo sticks only (samples empty)
-  arena: Arena;
-  completed: boolean;
-  drone: DroneSpec;
-  imported: boolean; // loaded from a file: shown as such, never counts toward the streak
-  mistake?: string | null; // demo of a mistake (id in maneuver.mistakes)
-  drill?: DrillChoice | null;
-  drillResult: DrillResult | null; // recomputed from the recording, like the evaluation
-}
-
-export interface AttemptInput {
-  maneuver: ManeuverDef | null;
-  mode: TrainingMode | null;
-  segment: PhaseId | null;
-  recording: Recording;
-  releasedT: number;
-  demoOffset: number | null;
-  demo: DemoRun | null;
-  completed: boolean;
-  drone: DroneSpec;
-  arena: Arena;
-  mistake?: string | null; // demo of a mistake (id in maneuver.mistakes)
-  drill?: DrillChoice | null; // a Level 1 drill (maneuver is null)
-}
-
-/** Keeps the last attempts and the clean-attempt streak (spec: 通過條件預設連續 3 次達標). */
+/** Keeps the last attempts (newest last, at most HISTORY_LIMIT); progress is counted elsewhere. */
 export class AttemptLog {
   private list: Attempt[] = [];
   private nextId = 1;
-  streak = 0;
 
   get all(): readonly Attempt[] {
     return this.list;
@@ -85,13 +49,7 @@ export class AttemptLog {
       + (mistake && a.maneuver ? `・✗ ${mistakeName(a.maneuver, mistake)}` : '');
     const verdict = drillResult ? (drillResult.success ? '✓' : '✗') : evaluation ? `${statusText(evaluation.status)}${evaluation.flags.length ? ` (${evaluation.flags.map(flagText).join(', ')})` : ''}` : `${(durationMs(a.recording) / 1000).toFixed(0)} s`;
     const attempt: Attempt = { ...a, id, label: `#${id} ${what} ${verdict}`, evaluation, metrics, loss, imported, drillResult };
-    // Only full practice runs count toward passing; demos and segments are for learning.
-    if (a.maneuver && a.mode === 'practice' && !imported) this.streak = evaluation?.passed ? this.streak + 1 : 0;
     this.list = [...this.list, attempt].slice(-HISTORY_LIMIT);
     return attempt;
-  }
-
-  resetStreak(): void {
-    this.streak = 0;
   }
 }

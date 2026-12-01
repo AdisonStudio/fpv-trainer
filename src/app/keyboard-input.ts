@@ -1,7 +1,7 @@
 import { ArmGate, type GateState } from '../input/arm-gate';
 import { KeyboardSticks } from '../input/keyboard';
 import type { ControlFrame } from '../input/types';
-import { isTyping } from './view-controls';
+import { isTyping } from '../ui/dom';
 
 export interface KeyboardRead {
   frame: ControlFrame; // raw keyboard sticks (for the stick display)

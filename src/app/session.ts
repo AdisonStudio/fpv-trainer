@@ -25,7 +25,6 @@ export interface SessionConfig {
   segment: PhaseId; // segment mode: phase to start from ('prep' = whole maneuver)
   speed: number; // simulation speed in demo/segment modes (the timeline's speed, 0.1–2)
   startAltitude: number;
-  passStreak: number; // clean practice runs in a row needed to pass
   demo: DemoParams | null; // overrides the maneuver's demo parameters
   mistake: string | null; // demo mode: fly this mistake, the correct demo alongside
   drill: string | null; // a Level 1 drill (free flight from its held start; maneuver must be null)

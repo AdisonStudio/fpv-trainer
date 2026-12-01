@@ -10,13 +10,13 @@ import { FC } from './helpers';
 
 /** A finished demo attempt, made the way the app makes them. */
 function demoAttempt(): Attempt {
-  const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.dome, fc: FC, maneuver: BACKFLIP, mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, passStreak: 3, demo: null, mistake: null, drill: null, side: null });
+  const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.dome, fc: FC, maneuver: BACKFLIP, mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, demo: null, mistake: null, drill: null, side: null });
   for (let i = 0; i < 300; i++) s.advance(1000 / 60, { ...NEUTRAL }, false);
   return s.log.last!;
 }
 
 describe('trajectory files', () => {
-  it('round-trips an attempt: same evaluation, arena and demo sticks; marked imported, no streak', () => {
+  it('round-trips an attempt: same evaluation, arena and demo sticks; marked imported', () => {
     const a = demoAttempt();
     const log = new AttemptLog();
     const [input] = parseAttempts(exportAttempts([a]));
@@ -29,9 +29,6 @@ describe('trajectory files', () => {
     expect(b.evaluation?.flags).toEqual(a.evaluation?.flags);
     expect(b.metrics.maxLoss).toBeCloseTo(a.metrics.maxLoss, 3);
     expect(b.demo?.inputs.length).toBe(a.demo?.inputs.length);
-    const practice = parseAttempts(exportAttempts([{ ...a, mode: 'practice' }]))[0]!;
-    log.add(practice, true);
-    expect(log.streak).toBe(0);
   });
 
   it('keeps the mistake id of a mistake demo', () => {
