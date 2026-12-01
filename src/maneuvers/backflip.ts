@@ -37,5 +37,3 @@ export const BACKFLIP: ManeuverDef = {
     { id: 'late-brake', name: '翻正後補油太晚', phase: 'recover', hint: '左桿：回正後 0.4 秒才加油煞車', demo: { brakeDelayMs: 400 }, fails: false }, // 0.35 m more loss: within the [GUESS] 3 m limit
   ],
 };
-
-export const MANEUVERS: readonly ManeuverDef[] = [BACKFLIP];

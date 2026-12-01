@@ -2,17 +2,15 @@ import { t } from '../i18n/i18n';
 import type { LossReport } from '../analysis/altitude-loss';
 import { ghostSamples, type Ghost } from '../analysis/ghosts';
 import { demoFrameAt } from '../maneuvers/demo';
-import type { TrackerView } from '../maneuvers/tracker';
-import type { ManeuverDef, MistakeDef, PhaseId } from '../maneuvers/types';
+import type { FcSettings } from '../fc/command';
+import { skillById } from '../skills/catalog';
+import type { LiveView, MistakeInfo, Skill, SkillResult, SkillRun } from '../skills/types';
 import type { ControlFrame } from '../input/types';
 import { Player } from '../record/player';
 import { indexAt, type Recording } from '../record/recording';
 import type { FlightSample } from '../sim/sample';
-import type { Attempt } from './attempts';
-import type { Session } from './session';
-import { DrillRun } from '../drills/drill-run';
-import { drillMistake } from '../drills/drill-demo';
-import type { DrillResult } from '../drills/types';
+import type { Attempt } from '../training/attempt-log';
+import type { Session } from '../training/session';
 
 /** What every panel shows this frame: one sample plus the recording around it. */
 export interface Frame {
@@ -24,30 +22,32 @@ export interface Frame {
   ended: boolean;
   ghosts: readonly Ghost[];
   loss: LossReport | null;
-  tracker: TrackerView | null;
+  tracker: LiveView | null; // skills followed sample by sample (phases)
   attempt: Attempt | null; // for the metrics row
   rotation0: number;
   demo: ControlFrame | null; // the correct demo's sticks at this moment
   reference: readonly FlightSample[] | null; // a mistake demo: the correct demo's path so far
-  mistake: MistakeDef | null;
+  mistake: MistakeInfo | null;
   /** Who flew the sticks shown: the pilot, the demo, or a mistake demo (then `demo` is the correct one). */
   sticksBy: SticksBy;
-  /** A Level 1 drill on screen: its course and its result so far (live) or final (replay). */
-  drill: { run: DrillRun; result: DrillResult | null } | null;
+  /** The skill on screen: its configured run (course, phases) and its result so far (live) or final (replay). */
+  skill: { skill: Skill; run: SkillRun; result: SkillResult | null } | null;
   label: string;
 }
 
-export type SticksBy = 'pilot' | 'demo' | 'mistake';
-const sticksBy = (demoMode: boolean, mistake: MistakeDef | null): SticksBy => (mistake ? 'mistake' : demoMode ? 'demo' : 'pilot');
+import type { SticksBy } from '../ui/stick-view';
+
+export type { SticksBy };
+const sticksBy = (demoMode: boolean, mistake: MistakeInfo | null): SticksBy => (mistake ? 'mistake' : demoMode ? 'demo' : 'pilot');
 
 const PHASES: readonly string[] = ['prep', 'entry', 'rotate', 'recover'];
 
 /** Status for a recorded sample's phase tag (replay has no live tracker). */
-function replayTracker(s: FlightSample): TrackerView | null {
+function replayTracker(s: FlightSample): LiveView | null {
   if (s.phase === 'free') return null;
-  const phase = (PHASES.includes(s.phase) ? s.phase : s.phase === 'done' || s.phase === 'failed' ? 'recover' : 'prep') as PhaseId;
+  const phase = PHASES.includes(s.phase) ? s.phase : s.phase === 'done' || s.phase === 'failed' ? 'recover' : 'prep';
   const status = s.phase === 'done' ? 'Completed' : s.phase === 'failed' ? 'Failed' : phase === 'prep' ? 'Flying' : phase === 'recover' ? 'Recovering' : 'Maneuver Active';
-  return { status, phase, turned: 0, releasedT: null, phaseStart: {}, failReason: null, finished: s.phase === 'done' || s.phase === 'failed' };
+  return { status, phase, releasedT: null, failReason: null, finished: s.phase === 'done' || s.phase === 'failed' };
 }
 
 /** Live view or replay of a recording; seeking while live freezes the simulation and replays it. */
@@ -104,13 +104,17 @@ export class Display {
   }
 
   /** The replayed attempt's drill, built once per attempt. */
-  private replayDrill(a: Attempt | null): Frame['drill'] {
-    if (this.drillCache?.attempt !== a) this.drillCache = { attempt: a, run: a?.drill ? DrillRun.of(a.drill, a.arena.start) : null };
-    const run = this.drillCache.run;
-    return run && { run, result: a?.drillResult ?? null };
+  /** The replayed attempt's skill run (course, phases), configured once per attempt. */
+  private replaySkill(a: Attempt | null, fc: FcSettings): Frame['skill'] {
+    if (this.skillCache?.attempt !== a) {
+      const skill = skillById(a?.skill?.id);
+      const run = skill && a?.skill ? skill.configure({ drone: a.drone, arena: a.arena, fc: a.fc ?? fc, side: a.skill.side, startAltitude: a.skill.startAltitude, punchThrottle: a.skill.punchThrottle }) : null;
+      this.skillCache = { attempt: a, value: skill && run ? { skill, run, result: a?.result ?? null } : null };
+    }
+    return this.skillCache.value;
   }
 
-  private drillCache: { attempt: Attempt | null; run: DrillRun | null } | null = null;
+  private skillCache: { attempt: Attempt | null; value: Frame['skill'] } | null = null;
 
   live(): void {
     this.player = null;
@@ -121,8 +125,8 @@ export class Display {
     this.player?.tick(realDtMs);
   }
 
-  frame(session: Session, maneuver: ManeuverDef | null): Frame {
-    const g = (samples: readonly FlightSample[]) => ghostSamples(samples, maneuver?.ghostStepDeg ?? 45, maneuver?.startRateDps ?? 100, maneuver?.direction);
+  frame(session: Session): Frame {
+    const g = (samples: readonly FlightSample[]) => ghostSamples(samples, 45, 100); // every 45° of a flip, from 100 °/s, either direction
     if (!this.player) {
       const all = session.recording.filter((s) => s.t >= this.trailClearedAt);
       const sample = session.latest;
@@ -130,8 +134,8 @@ export class Display {
         sample, replaying: false, samples: all, upTo: all, cursorT: sample.t, ended: false, ghosts: g(all), loss: null,
         tracker: session.trackerView, attempt: session.result, rotation0: all[0]?.rotation.pitch ?? sample.rotation.pitch,
         demo: session.demoFrame(sample.t), reference: session.reference(sample.t), mistake: session.mistake, label: t('disp.live'),
-        sticksBy: sticksBy((!!maneuver || !!session.drill) && session.config.mode === 'demo', session.mistake),
-        drill: session.drill && { run: session.drill, result: session.drill.evaluate(session.recording) },
+        sticksBy: sticksBy(session.skill !== null && session.mode === 'demo', session.mistake),
+        skill: session.skill && session.skillRun && { skill: session.skill, run: session.skillRun, result: session.liveResult() },
       };
     }
     const rec = this.player.recording;
@@ -140,13 +144,14 @@ export class Display {
     const a = this.attempt;
     const at = a?.demo && a.demoOffset !== null ? sample.t - a.releasedT + a.demoOffset : null;
     const demo = at !== null ? demoFrameAt(a!.demo!, at) : null;
-    const mistake = a?.maneuver?.mistakes?.find((m) => m.id === a.mistake) ?? (a?.drill ? drillMistake(a.drill.id, a.mistake ?? null) : null) ?? null;
+    const skill = this.replaySkill(a, session.config.fc);
+    const mistake = skill?.skill.mistakes().find((m) => m.id === a?.mistake) ?? null;
     const ref = mistake && at !== null ? a!.demo!.samples : null; // imported attempts have no demo samples: empty
     const reference = ref?.length ? ref.slice(0, indexAt(ref, at!) + 1) : null;
     return {
       sample, replaying: true, samples: rec.samples, upTo: rec.samples.slice(0, indexAt(rec.samples, sample.t) + 1),
       cursorT: sample.t, ended: true, ghosts: this.ghostCache.ghosts.filter((x) => x.sample.t <= sample.t || !this.player!.playing),
-      loss: a?.loss ?? null, tracker: replayTracker(sample), attempt: a, rotation0: rec.samples[0]!.rotation.pitch, demo, reference, mistake, sticksBy: sticksBy(a?.mode === 'demo', mistake), drill: this.replayDrill(a),
+      loss: a?.loss ?? null, tracker: replayTracker(sample), attempt: a, rotation0: rec.samples[0]!.rotation.pitch, demo, reference, mistake, sticksBy: sticksBy(a?.mode === 'demo', mistake), skill,
       label: a ? t('disp.replay', { label: a.label }) : t('disp.replayCurrent'),
     };
   }

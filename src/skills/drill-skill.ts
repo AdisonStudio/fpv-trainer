@@ -1,4 +1,5 @@
 import { hoverStick } from '../fc/command';
+import { tOr } from '../i18n/i18n';
 import { DRILL_MISTAKES, drillDemo, drillMistake } from '../drills/drill-demo';
 import { DrillRun } from '../drills/drill-run';
 import { sideFor } from '../drills/drills';
@@ -13,10 +14,11 @@ export function drillSkill(def: DrillDef): Skill {
     level: 1,
     kind: 'path',
     name: () => drillName(def.id),
+    description: () => tOr(`skill.${def.id}.desc`, ''),
     modes: ['demo', 'practice'],
     sides: def.sides,
     suitability: 'full',
-    mistakes: () => (DRILL_MISTAKES[def.id] ?? []).map((id) => ({ id, name: drillMistake(def.id, id)!.name, fails: true })),
+    mistakes: () => (DRILL_MISTAKES[def.id] ?? []).map((id) => { const name = drillMistake(def.id, id)!.name; return { id, name, fails: true, phase: null, hint: name }; }),
     configure(ctx): SkillRun & HasCourse {
       const run = new DrillRun(def, sideFor(def, ctx.side), ctx.arena.start);
       const config = { drone: ctx.drone, arena: ctx.arena, fc: ctx.fc };

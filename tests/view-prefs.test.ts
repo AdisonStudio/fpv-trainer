@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Display } from '../src/app/display';
 import { DEFAULT_VIEW_PREFS, loadViewPrefs, VIEW_PREFS_KEY, viewPrefsSaver } from '../src/app/view-prefs';
-import { AttemptLog, type Attempt } from '../src/app/attempts';
+import { AttemptLog, type Attempt } from '../src/training/attempt-log';
 import { DEFAULT_DRONE } from '../src/config/drone';
 import { generateDemo } from '../src/maneuvers/demo';
 import { BACKFLIP } from '../src/maneuvers/backflip';
@@ -45,8 +45,8 @@ describe('replay speed', () => {
   it('stays as chosen when another attempt is replayed', () => {
     const log = new AttemptLog();
     const run = generateDemo(BACKFLIP, BACKFLIP.demo, CONFIG);
-    const add = (): Attempt => log.add({ maneuver: null, mode: null, segment: null, recording: { samples: run.samples, truncated: false }, releasedT: 0,
-      demoOffset: null, demo: null, completed: true, drone: DEFAULT_DRONE, arena: ARENAS.grass });
+    const add = (): Attempt => log.add({ skill: null, mode: null, segment: null, mistake: null, recording: { samples: run.samples, truncated: false }, releasedT: 0,
+      demoOffset: null, demo: null, drone: DEFAULT_DRONE, arena: ARENAS.grass });
     const saved: number[] = [];
     const display = new Display(1, (s) => saved.push(s));
     display.replay(add());

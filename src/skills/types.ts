@@ -23,6 +23,8 @@ export interface MistakeInfo {
   name: string; // translated
   /** False when the mistake is real but stays within the pass thresholds (it shows in the values, not the verdict). */
   fails: boolean;
+  phase: string | null; // where it happens (a skill with phases shows the hint on that phase)
+  hint: string; // what the sticks do wrong (translated)
 }
 
 /** What a run is configured with. */
@@ -72,10 +74,15 @@ export interface HasCourse { marks(): readonly Mark[] }
 export interface PhaseGuideItem { id: string; name: string; goal: string; left: string; right: string }
 export interface HasPhases { phases: readonly PhaseGuideItem[] }
 export interface HasSegments { segmentStart(phase: string): StartSpec & { demoOffset: number } }
+/** Live status sample by sample (phase, Ready/Armed/…, failure), for skills whose phases follow the flight. */
+export interface LiveView { status: string; phase: string; finished: boolean; releasedT: number | null; failReason: string | null }
+export interface LiveTracker { readonly view: LiveView; feed(s: FlightSample, held: boolean, armed: boolean): LiveView }
+export interface HasLiveTracking { track(segment: string | null): LiveTracker }
 
 export const hasCourse = (r: SkillRun): r is SkillRun & HasCourse => 'marks' in r;
 export const hasPhases = (r: SkillRun): r is SkillRun & HasPhases => 'phases' in r;
 export const hasSegments = (r: SkillRun): r is SkillRun & HasSegments => 'segmentStart' in r;
+export const hasLiveTracking = (r: SkillRun): r is SkillRun & HasLiveTracking => 'track' in r;
 
 /** A flyable skill. */
 export interface Skill {
@@ -83,6 +90,7 @@ export interface Skill {
   level: Level;
   kind: SkillKind;
   name(): string; // translated
+  description(): string; // translated: what to do
   modes: readonly SkillMode[];
   sides: readonly Side[] | null; // null = one way only
   mistakes(): readonly MistakeInfo[];

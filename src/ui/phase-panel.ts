@@ -1,31 +1,26 @@
-import { t, type UiKey } from '../i18n/i18n';
-import { mistakeHint, mistakeName, phaseText } from '../maneuvers/text';
-import type { TrackerView } from '../maneuvers/tracker';
-import { PHASE_IDS, type ManeuverDef, type MistakeDef, type PhaseId } from '../maneuvers/types';
+import { t, tOr, type UiKey } from '../i18n/i18n';
+import { sideName } from '../drills/text';
+import { hasPhases, type LiveView, type MistakeInfo, type PhaseGuideItem, type Side, type Skill, type SkillResult, type SkillRun } from '../skills/types';
 import { byId, h, setText } from './dom';
-import type { DrillRun } from '../drills/drill-run';
-import type { DrillResult } from '../drills/types';
-import { drillLabel } from '../drills/text';
-import { tOr } from '../i18n/i18n';
 
 export interface PhaseOptions {
-  segment: PhaseId;
+  segment: string;
   startAltitude: number;
   punchThrottle: number;
 }
 
 export interface PhasePanelState {
-  maneuver: ManeuverDef | null;
+  skill: { skill: Skill; run: SkillRun; result: SkillResult | null } | null; // null = free flight
+  side: Side | null;
   mode: 'demo' | 'segment' | 'practice';
-  tracker: TrackerView | null; // live or replay-derived
+  tracker: LiveView | null; // live or replay-derived, for skills with phases
   held: boolean;
   armed: boolean;
   releaseAt: number; // throttle that releases the craft
   replaying: boolean;
   flightMode: 'acro' | 'angle' | 'horizon';
   options: PhaseOptions;
-  mistake: MistakeDef | null; // a mistake demo: its phase card says what goes wrong
-  drill: { run: DrillRun; result: DrillResult | null } | null; // a Level 1 drill (maneuver is null)
+  mistake: MistakeInfo | null; // a mistake demo: its phase (or the skill card) says what goes wrong
 }
 
 const STATUS_HINT: Partial<Record<string, UiKey>> = {
@@ -36,13 +31,26 @@ const STATUS_HINT: Partial<Record<string, UiKey>> = {
   Failed: 'phase.failed',
 };
 
-/** Phase indicator: status, four phase cards with stick hints, and mode options (spec 階段指示). */
+const wrong = (m: MistakeInfo | null) => (m ? [h('div', { class: 'mistake' }, `✗ ${m.hint}`)] : []);
+
+/** One card per phase with its stick hints; the mistake's hint on its phase. */
+const phaseCards = (phases: readonly PhaseGuideItem[], mistake: MistakeInfo | null) => phases.map((p) => h('div', { class: 'card', 'data-phase': p.id },
+  h('b', {}, p.name), h('div', {}, p.goal), h('div', {}, t('phase.left', { v: p.left })), h('div', {}, t('phase.right', { v: p.right })), ...wrong(mistake?.phase === p.id ? mistake : null)));
+
+/** A skill without phases as one card: name (and side), what to do, what counts as success (targets are [GUESS]). */
+function skillCard(skill: Skill, side: Side | null, mistake: MistakeInfo | null): HTMLElement {
+  const success = tOr(`skill.${skill.id}.success`, '');
+  return h('div', { class: 'card free' }, h('b', {}, `${skill.name()}${skill.sides && side ? `（${sideName(side)}）` : ''}`), h('div', {}, skill.description()),
+    ...(success ? [h('div', {}, `${t('skill.success')}：${success}`)] : []), ...wrong(mistake));
+}
+
+/** Phase indicator: status, phase cards (or the skill card) with stick hints, and skill options (spec 階段指示). */
 export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void): (s: PhasePanelState) => void {
   const root = byId('phase-panel');
   const statusName = h('b');
   const statusHint = h('span', { class: 'muted' });
   const cards = h('div', { class: 'cards' });
-  const segment = h('select', { onchange: () => onOptions({ segment: segment.value as PhaseId }) });
+  const segment = h('select', { onchange: () => onOptions({ segment: segment.value }) });
   const alt = h('input', { type: 'number', min: 3, max: 14, step: 0.5 });
   alt.addEventListener('change', () => onOptions({ startAltitude: Number(alt.value) }));
   const punch = h('input', { type: 'number', min: 0.4, max: 1, step: 0.05 });
@@ -54,54 +62,44 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
   };
   const opts = h('div', { class: 'opts' }, ...Object.values(rows).flat());
   root.append(h('div', { class: 'status' }, h('h2', {}, t('phase.title')), statusName, statusHint), cards, opts);
-  let built: ManeuverDef | null | undefined;
-  let builtMistake: MistakeDef | null = null;
-  let builtDrill: DrillRun | null = null;
+  let built: { run: SkillRun | null; mistake: MistakeInfo | null; side: Side | null } | null = null;
 
   return (s) => {
-    if (built !== s.maneuver || builtMistake !== s.mistake || builtDrill !== (s.drill?.run ?? null)) {
-      built = s.maneuver;
-      builtMistake = s.mistake;
-      builtDrill = s.drill?.run ?? null;
-      const m = s.maneuver!; // only dereferenced when there is a maneuver
-      const wrong = (p: PhaseId) => (s.mistake?.phase === p ? [h('div', { class: 'mistake' }, `✗ ${mistakeHint(m, s.mistake)}`)] : []);
-      cards.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('div', { class: 'card', 'data-phase': p.id },
-        h('b', {}, phaseText(m, p, 'name')), h('div', {}, phaseText(m, p, 'goal')), h('div', {}, t('phase.left', { v: phaseText(m, p, 'left') })), h('div', {}, t('phase.right', { v: phaseText(m, p, 'right') })), ...wrong(p.id))));
-      if (!s.maneuver) cards.replaceChildren(s.drill ? drillCard(s.drill.run, s.mistake) : h('div', { class: 'card free' }, h('b', {}, t('phase.free')), h('div', {}, t('phase.freeGoal')), h('div', {}, t('phase.freeNote'))));
-      segment.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('option', { value: p.id }, p.id === 'prep' ? t('phase.whole') : phaseText(m, p, 'name'))));
+    const run = s.skill?.run ?? null;
+    const phases = run && hasPhases(run) ? run.phases : null;
+    if (!built || built.run !== run || built.mistake !== s.mistake || built.side !== s.side) {
+      built = { run, mistake: s.mistake, side: s.side };
+      if (phases) cards.replaceChildren(...phaseCards(phases, s.mistake));
+      else if (s.skill) cards.replaceChildren(skillCard(s.skill.skill, s.side, s.mistake));
+      else cards.replaceChildren(h('div', { class: 'card free' }, h('b', {}, t('phase.free')), h('div', {}, t('phase.freeGoal')), h('div', {}, t('phase.freeNote'))));
+      segment.replaceChildren(...(phases ?? []).map((p, i) => h('option', { value: p.id }, i === 0 ? t('phase.whole') : p.name)));
     }
     const tr = s.tracker;
-    const curIdx = tr ? PHASE_IDS.indexOf(tr.phase) : -1;
+    const ids = (phases ?? []).map((p) => p.id);
+    const curIdx = tr ? ids.indexOf(tr.phase) : -1;
     for (const card of cards.children) {
-      const idx = PHASE_IDS.indexOf((card as HTMLElement).dataset.phase as PhaseId);
+      const idx = ids.indexOf((card as HTMLElement).dataset.phase ?? '');
       if (idx < 0) continue;
       card.classList.toggle('cur', idx === curIdx && !tr?.finished);
       card.classList.toggle('done', idx < curIdx || (!!tr?.finished && tr.status === 'Completed'));
     }
-    const r = s.drill?.result;
-    const status = s.drill ? t(r?.done ? (r.success ? 'drill.passed' : 'drill.failed') : 'drill.running') : !s.maneuver ? t('phase.free') : tr?.status ?? 'Ready';
+    const r = s.skill?.result ?? null;
+    const status = !s.skill ? t('phase.free') : phases ? tr?.status ?? 'Ready' : t(r?.done ? (r.success ? 'drill.passed' : 'drill.failed') : 'drill.running');
     setText(statusName, s.replaying ? t('phase.replay', { status }) : status);
-    const hintKey = s.maneuver ? STATUS_HINT[status] : undefined;
+    const hintKey = phases ? STATUS_HINT[status] : undefined;
     let hint = hintKey ? t(hintKey) : '';
-    if (s.drill) hint = r?.done ? t('drill.retry') : r?.step ?? '';
-    if ((s.maneuver || s.drill) && s.held && s.armed) hint = t('phase.release', { p: (s.releaseAt * 100).toFixed(0) });
-    if ((s.maneuver || s.drill) && s.mode === 'demo' && !r?.done) hint = s.mistake ? t('phase.mistakeDemo', { name: s.maneuver ? mistakeName(s.maneuver, s.mistake) : s.mistake.name }) : t('phase.demo');
+    if (s.skill && !phases) hint = r?.done ? t('drill.retry') : r?.step ?? '';
+    if (s.skill && s.held && s.armed) hint = t('phase.release', { p: (s.releaseAt * 100).toFixed(0) });
+    if (s.skill && s.mode === 'demo' && !r?.done) hint = s.mistake ? t('phase.mistakeDemo', { name: s.mistake.name }) : t('phase.demo');
     if (tr?.failReason) hint = t('phase.failHint', { reason: tr.failReason });
-    if (s.maneuver && s.mode !== 'demo' && !s.replaying && s.flightMode === 'angle') hint = t('phase.angle');
+    if (s.skill && s.skill.skill.level >= 2 && s.mode !== 'demo' && !s.replaying && s.flightMode === 'angle') hint = t('phase.angle');
     setText(statusHint, hint);
     const show = (row: HTMLElement[], on: boolean) => row.forEach((el) => (el.hidden = !on));
-    show(rows.segment, !!s.maneuver && s.mode === 'segment');
-    show(rows.alt, !!s.maneuver);
-    show(rows.punch, !!s.maneuver && s.mode === 'demo');
+    show(rows.segment, !!phases && s.mode === 'segment');
+    show(rows.alt, !!phases); // start height and punch are options of the phased tricks
+    show(rows.punch, !!phases && s.mode === 'demo');
     if (document.activeElement !== segment) segment.value = s.options.segment;
     if (document.activeElement !== alt) alt.value = String(s.options.startAltitude);
     if (document.activeElement !== punch) punch.value = String(s.options.punchThrottle);
   };
-}
-
-/** The drill as one card: name, what to do, and what counts as success (targets are [GUESS]). */
-function drillCard(run: DrillRun, mistake: MistakeDef | null): HTMLElement {
-  const id = run.def.id;
-  return h('div', { class: 'card free' }, h('b', {}, drillLabel(run.choice)), h('div', {}, tOr(`skill.${id}.desc`, '')),
-    h('div', {}, `${t('skill.success')}：${tOr(`skill.${id}.success`, '')}`), ...(mistake ? [h('div', { class: 'mistake' }, `✗ ${mistake.name}`)] : []));
 }

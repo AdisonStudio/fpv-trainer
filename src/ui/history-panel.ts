@@ -1,6 +1,6 @@
 import { t } from '../i18n/i18n';
-import type { Attempt, AttemptLog } from '../app/attempts';
-import { exportAttempts, parseAttempts } from '../record/attempt-file';
+import type { Attempt, AttemptLog } from '../training/attempt-log';
+import { exportAttempts, parseAttempts } from '../training/attempt-file';
 import { byId, h } from './dom';
 
 function download(name: string, text: string): void {
@@ -49,7 +49,6 @@ export function createHistoryPanel(log: AttemptLog, onSelect: (a: Attempt) => vo
         download(`fpv-trainer-${a.id}.json`, exportAttempts([a]));
       } }, '⤓');
       const li = h('li', { onclick: () => onSelect(a), class: a === selected ? 'on' : '' }, save, ` ${a.label}`);
-      if (a.evaluation?.passed) li.append(' ✓');
       return li;
     }));
     if (!attempts.length) list.replaceChildren(h('li', { class: 'muted' }, t('history.empty')));

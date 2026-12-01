@@ -2,15 +2,8 @@ import { fromAxisAngle } from '../math/quat';
 import { add, DEG, vec3, type Vec3 } from '../math/vec3';
 import { airborneAt, type DroneState } from '../physics/state';
 import type { FlightSample } from '../sim/sample';
-import { drillById, sideFor } from './drills';
 import { toPoint } from './geometry';
 import type { DrillDef, DrillResult, DrillSide, Mark, Point } from './types';
-
-/** Which drill and which way: what a session, an attempt and a trajectory file store. */
-export interface DrillChoice {
-  id: string;
-  side: DrillSide;
-}
 
 /**
  * One drill flown from one arena's take-off point: the held start state, the course marks,
@@ -20,16 +13,6 @@ export class DrillRun {
   private cache: { first: FlightSample | undefined; n: number; result: DrillResult } | null = null;
 
   constructor(readonly def: DrillDef, readonly side: DrillSide, readonly origin: Vec3) {}
-
-  /** Null when the id is unknown (e.g. an attempt from a newer version). */
-  static of(choice: { id: string | null; side: string | null }, origin: Vec3): DrillRun | null {
-    const def = drillById(choice.id);
-    return def ? new DrillRun(def, sideFor(def, choice.side), origin) : null;
-  }
-
-  get choice(): DrillChoice {
-    return { id: this.def.id, side: this.side };
-  }
 
   startState(): DroneState {
     const s = this.def.start(this.side);

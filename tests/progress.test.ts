@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { passes, Progress, PROGRESS_KEY } from '../src/app/progress';
-import type { Attempt } from '../src/app/attempts';
+import { passes, Progress, PROGRESS_KEY } from '../src/training/progress';
+import type { Attempt } from '../src/training/attempt-log';
 
 const store = () => {
   const map = new Map<string, string>();
   return { map, s: { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) } };
 };
 const attempt = (ok: boolean, over: Partial<Attempt> = {}): Attempt => ({
-  mode: 'practice', imported: false, maneuver: null, evaluation: null, drill: { id: 'hover', side: 'right' },
-  drillResult: { done: true, success: ok, checks: [], step: null },
+  mode: 'practice', imported: false, skill: { id: 'hover', side: 'right' },
+  result: { done: true, success: ok, phase: null, checks: [], flags: [], insights: [], step: null },
   recording: { samples: [{ input: { mode: 'angle' } }], truncated: false }, ...over,
 } as unknown as Attempt);
 
@@ -45,7 +45,7 @@ describe('progress', () => {
     const p = new Progress(s);
     expect(p.track(attempt(true, { mode: 'demo' }))).toBeNull();
     expect(p.track(attempt(true, { imported: true }))).toBeNull();
-    p.track(attempt(true, { drill: { id: 'turns', side: 'left' } }));
+    p.track(attempt(true, { skill: { id: 'turns', side: 'left' } }));
     expect(p.get('turns/left/angle')?.recent).toEqual([true]);
     map.set(PROGRESS_KEY, '{oops');
     expect(new Progress(s).get('turns/left/angle')).toBeNull();

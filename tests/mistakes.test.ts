@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Session } from '../src/app/session';
+import { Session } from '../src/training/session';
 import { DEFAULT_DRONE } from '../src/config/drone';
 import { BACKFLIP } from '../src/maneuvers/backflip';
 import { generateDemo } from '../src/maneuvers/demo';
@@ -7,6 +7,7 @@ import { evaluate } from '../src/maneuvers/evaluate';
 import { ARENAS } from '../src/physics/arena';
 import { NEUTRAL } from '../src/sim/input-timeline';
 import { CONFIG, FC } from './helpers';
+import { skillById } from '../src/skills/catalog';
 
 const fly = (id: string | null) => {
   const m = BACKFLIP.mistakes!.find((x) => x.id === id);
@@ -37,7 +38,7 @@ describe('Backflip mistakes, flown by the same scripted pilot', () => {
   });
 
   it('demo mode plays the mistake, keeps the correct demo as the stick overlay and reference, and logs it', () => {
-    const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.grass, fc: FC, maneuver: BACKFLIP, mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, demo: null, mistake: 'throttle-held', drill: null, side: null });
+    const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.grass, fc: FC, skill: skillById('backflip'), mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, punchThrottle: null, mistake: 'throttle-held', side: null });
     expect(s.mistake?.id).toBe('throttle-held');
     let maxGap = 0;
     for (let i = 0; i < 300; i++) {

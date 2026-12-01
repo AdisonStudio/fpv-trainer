@@ -1,32 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { AttemptLog, type Attempt } from '../src/app/attempts';
-import { Session } from '../src/app/session';
+import { AttemptLog, type Attempt } from '../src/training/attempt-log';
+import { Session } from '../src/training/session';
 import { DEFAULT_DRONE } from '../src/config/drone';
-import { BACKFLIP } from '../src/maneuvers/backflip';
+import { skillById } from '../src/skills/catalog';
 import { ARENAS } from '../src/physics/arena';
-import { exportAttempts, parseAttempts } from '../src/record/attempt-file';
+import { exportAttempts, parseAttempts } from '../src/training/attempt-file';
 import { NEUTRAL } from '../src/sim/input-timeline';
 import { FC } from './helpers';
 
 /** A finished demo attempt, made the way the app makes them. */
 function demoAttempt(): Attempt {
-  const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.dome, fc: FC, maneuver: BACKFLIP, mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, demo: null, mistake: null, drill: null, side: null });
+  const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.dome, fc: FC, skill: skillById('backflip'), mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, punchThrottle: null, mistake: null, side: null });
   for (let i = 0; i < 300; i++) s.advance(1000 / 60, { ...NEUTRAL }, false);
   return s.log.last!;
 }
 
 describe('trajectory files', () => {
-  it('round-trips an attempt: same evaluation, arena and demo sticks; marked imported', () => {
+  it('round-trips an attempt: same judgement, arena and demo sticks; marked imported', () => {
     const a = demoAttempt();
     const log = new AttemptLog();
+    log.fc = FC; // an import is judged with the current flight settings
     const [input] = parseAttempts(exportAttempts([a]));
     const b = log.add(input!, true);
     expect(b.imported).toBe(true);
     expect(b.label).toContain('[匯入]');
     expect(b.arena).toBe(ARENAS.dome);
     expect(b.recording.samples.length).toBe(a.recording.samples.length);
-    expect(b.evaluation?.status).toBe(a.evaluation?.status);
-    expect(b.evaluation?.flags).toEqual(a.evaluation?.flags);
+    expect(b.skill).toEqual(a.skill);
+    expect(b.result?.success).toBe(a.result?.success);
+    expect(b.result?.flags).toEqual(a.result?.flags);
+    expect(b.result?.checks.map((c) => c.id)).toEqual(a.result?.checks.map((c) => c.id));
     expect(b.metrics.maxLoss).toBeCloseTo(a.metrics.maxLoss, 3);
     expect(b.demo?.inputs.length).toBe(a.demo?.inputs.length);
   });
@@ -56,6 +59,18 @@ describe('trajectory files', () => {
     expect(variant((f) => (f.attempts[0].arena = 'moon'))).toThrow(/第 1 筆.*arena moon/);
     expect(variant((f) => (f.attempts[0].recording.samples[5].state.pos.y = 'high'))).toThrow(/samples\[5\]\.state\.pos\.y/);
     expect(variant((f) => (f.attempts[0].recording.samples[3].t = -1))).toThrow(/samples\[3\]\.t/);
-    expect(variant((f) => delete f.attempts[0].maneuver.thresholds.maxLossM)).toThrow(/maneuver\.thresholds\.maxLossM/);
+    expect(variant((f) => (f.attempts[0].skill = { id: 7 }))).toThrow(/第 1 筆.*skill/);
+  });
+
+  it('reads version 1 files (a full maneuver definition, or a drill choice) as version 2', () => {
+    const v2 = JSON.parse(exportAttempts([demoAttempt()]));
+    const { skill: _skill, ...rest } = v2.attempts[0];
+    const v1 = { ...v2, version: 1, attempts: [
+      { ...rest, maneuver: { id: 'backflip', start: { altitude: 8 }, demo: { punchThrottle: 0.7 } }, drill: null, completed: true },
+      { ...rest, maneuver: null, drill: { id: 'turns', side: 'left' }, completed: false },
+    ] };
+    const [flip, drill] = parseAttempts(JSON.stringify(v1));
+    expect(flip!.skill).toEqual({ id: 'backflip', side: 'right', startAltitude: 8, punchThrottle: 0.7 });
+    expect(drill!.skill).toEqual({ id: 'turns', side: 'left' });
   });
 });

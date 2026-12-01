@@ -8,7 +8,6 @@ import type { ManeuverDef } from './types';
 
 export type MainStatus = 'incomplete' | 'complete' | 'crashed';
 export type Flag = 'wrong-direction' | 'too-much-loss' | 'unstable' | 'off-axis' | 'slow-recovery' | 'late-release';
-export const statusText = (s: MainStatus): string => t(`status.${s}` as const);
 export const flagText = (f: Flag): string => t(`flag.${f}` as const);
 
 export interface Evaluation {

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { Session, type SessionConfig } from '../src/app/session';
+import { Session, type SessionConfig } from '../src/training/session';
 import { DEFAULT_DRONE } from '../src/config/drone';
 import { hoverStick } from '../src/fc/command';
 import type { ControlFrame } from '../src/input/types';
+import { skillById } from '../src/skills/catalog';
 import { BACKFLIP } from '../src/maneuvers/backflip';
 import { ARENAS } from '../src/physics/arena';
 import { NEUTRAL } from '../src/sim/input-timeline';
@@ -10,8 +11,8 @@ import { FC } from './helpers';
 
 const HOVER = hoverStick(FC, DEFAULT_DRONE);
 const base: SessionConfig = {
-  drone: DEFAULT_DRONE, arena: ARENAS.gym, fc: FC, maneuver: BACKFLIP, mode: 'practice',
-  segment: 'prep', speed: 1, startAltitude: 10, demo: null, mistake: null, drill: null, side: null,
+  drone: DEFAULT_DRONE, arena: ARENAS.gym, fc: FC, skill: skillById('backflip'), mode: 'practice',
+  segment: 'prep', speed: 1, startAltitude: 10, punchThrottle: null, mistake: null, side: null,
 };
 const FRAME = 1000 / 60;
 const run = (s: Session, ms: number, sticks: Partial<ControlFrame> = {}, armed = true) => {
@@ -64,8 +65,8 @@ describe('modes', () => {
     expect(s.held).toBe(false);
     run(s, 5000, {}, false);
     const a = s.log.last;
-    expect(a?.evaluation?.status).toBe('complete');
-    expect(a?.evaluation?.flags).toEqual([]);
+    expect(a?.result?.done && a.result.success).toBe(true);
+    expect(a?.result?.flags).toEqual([]);
     expect(s.result).toBe(a); // shown in the metrics row…
     s.reset();
     expect(s.result).toBeNull(); // …until reset (spec: reset clears the metrics)
@@ -92,13 +93,13 @@ describe('modes', () => {
     run(s, 50, { throttle: HOVER });
     run(s, 3000, { throttle: HOVER }); // hovers but never flips
     s.reset();
-    expect(s.log.last?.evaluation?.status).toBe('incomplete');
+    expect(s.log.last?.result?.done).toBe(false);
   });
 });
 
 describe('free flight attempts', () => {
   it('each takeoff-to-landing becomes an attempt with metrics', () => {
-    const s = new Session({ ...base, maneuver: null });
+    const s = new Session({ ...base, skill: null });
     run(s, 300, { throttle: 0 }, false);
     expect(s.recording.length).toBe(0); // nothing recorded while sitting on the pad
     run(s, 50, { throttle: 0 });
@@ -114,8 +115,8 @@ describe('free flight attempts', () => {
 describe('stick timing finer than the display', () => {
   it('polled frames inside one long display frame fly the same as many short frames', () => {
     const sticks = (i: number): ControlFrame => ({ ...NEUTRAL, arm: true, throttle: i < 10 ? 0.6 : 0.2, pitch: i >= 15 && i < 22 ? -1 : 0 });
-    const fine = new Session({ ...base, maneuver: null });
-    const coarse = new Session({ ...base, maneuver: null });
+    const fine = new Session({ ...base, skill: null });
+    const coarse = new Session({ ...base, skill: null });
     fine.advance(4, { ...NEUTRAL, arm: true }, true);
     coarse.advance(4, { ...NEUTRAL, arm: true }, true);
     for (let i = 0; i < 25; i++) fine.advance(4, sticks(i), true); // 25 frames of 4 ms
@@ -128,7 +129,7 @@ describe('stick timing finer than the display', () => {
 
 describe('Level 1 drills in the session', () => {
   it('a drill starts held mid-air, releases at hover throttle, ends by its evaluation and is logged', () => {
-    const s = new Session({ ...base, maneuver: null, arena: ARENAS.grass, drill: 'hover', side: null });
+    const s = new Session({ ...base, skill: skillById('hover'), arena: ARENAS.grass, side: null });
     const start = ARENAS.grass.start;
     expect(s.held).toBe(true);
     expect(s.latest.state.pos.y - start.y).toBeCloseTo(3, 1);
@@ -137,9 +138,9 @@ describe('Level 1 drills in the session', () => {
     expect(s.held).toBe(false);
     run(s, 11_000, { throttle: HOVER });
     const a = s.log.last;
-    expect(a?.drill).toEqual({ id: 'hover', side: 'right' });
-    expect(a?.drillResult?.done).toBe(true);
-    expect(a?.drillResult?.checks.find((c) => c.id === 'drift')?.ok).toBe(true); // hands off at hover: stays put
+    expect(a?.skill).toMatchObject({ id: 'hover', side: 'right' });
+    expect(a?.result?.done).toBe(true);
+    expect(a?.result?.checks.find((c) => c.id === 'drift')?.ok).toBe(true); // hands off at hover: stays put
     expect(a?.label).toMatch(/懸停定點/);
   });
 });

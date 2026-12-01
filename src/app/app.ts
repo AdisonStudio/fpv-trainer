@@ -4,7 +4,7 @@ import { activeFc, DEFAULT_SETTINGS, type UserSettings } from '../config/setting
 import { loadSettings, saveSettings } from '../config/settings-store';
 import type { KeyValueStore } from '../input/profile-store';
 import { ARENAS, type ArenaId } from '../physics/arena';
-import { maneuverDescription, maneuverName } from '../maneuvers/text';
+import { hasCourse } from '../skills/types';
 import { SceneView } from '../render/scene-view';
 import { createAltitudeRuler } from '../ui/altitude-ruler';
 import { createControllerPanel } from '../ui/controller-panel';
@@ -29,11 +29,11 @@ import type { InputController } from './input-controller';
 import { createKeyboardInput } from './keyboard-input';
 import { createPauseControl } from './pause-control';
 import { createSoundDriver } from './sound-driver';
-import { Session } from './session';
+import { Session } from '../training/session';
 import { createTrainingControls } from './training-controls';
 import { createViewControls, syncCamera } from './view-controls';
 import { loadViewPrefs, viewPrefsSaver } from './view-prefs';
-import { Progress } from './progress';
+import { Progress } from '../training/progress';
 
 const MAX_FRAME_MS = 250; // a long stall (debugger) must not fast-forward physics; hidden tabs pause anyway
 const INPUT_POLL_MS = 4; // same as tools/usb-test.html; browsers clamp timers to ≥ 4 ms
@@ -54,22 +54,22 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const progress = new Progress(storage);
   const options: PhaseOptions = { segment: 'prep', startAltitude: 10, punchThrottle: 0.6 };
   const choice = createTrainingControls((c) => {
-    const grass = c.drill ? ARENAS.grass : null; // drills are laid out on the grass field (trees as references)
-    configure({ maneuver: c.maneuver, mode: c.mode, mistake: c.mistake, drill: c.drill, side: c.side, ...(grass && { arena: grass }) });
+    const grass = c.skill?.level === 1 ? ARENAS.grass : null; // drills are laid out on the grass field (trees as references)
+    configure({ skill: c.skill, mode: c.mode, mistake: c.mistake, side: c.side, ...(grass && { arena: grass }) });
     if (grass) byId<HTMLSelectElement>('arena-select').value = grass.id;
-    if (c.maneuver) flightMode.set('acro'); // a flip needs Acro
-    if (c.maneuver || c.drill) pause.set(true); // wait for ▶ / P to start
+    if (c.skill && c.skill.level >= 2) flightMode.set('acro'); // tricks need Acro; drills keep the pilot's mode
+    if (c.skill) pause.set(true); // wait for ▶ / P to start
   }, progress);
   const session = new Session({
-    drone: DEFAULT_DRONE, arena: choice.drill ? ARENAS.grass : ARENAS[prefs.arena], fc: activeFc(settings), maneuver: choice.maneuver, mode: choice.mode,
-    segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, demo: null, mistake: choice.mistake, drill: choice.drill, side: choice.side,
+    drone: DEFAULT_DRONE, arena: choice.skill?.level === 1 ? ARENAS.grass : ARENAS[prefs.arena], fc: activeFc(settings), skill: choice.skill, mode: choice.mode,
+    segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, punchThrottle: null, mistake: choice.mistake, side: choice.side,
   });
-  /** Any change of maneuver/mode/arena/options restarts the attempt; errors are shown, not thrown. */
+  /** Any change of skill/mode/arena/options restarts the attempt; errors are shown, not thrown. */
   function configure(change: Parameters<Session['configure']>[0]): void {
     try { display.live(); session.configure(change); } catch (e) { notice(errorText(e)); }
   }
   let sceneArena: ArenaId = 'gym';
-  const view = createViewControls(settings.camera, choice.drill ? { ...prefs, arena: 'grass' } : prefs, savePrefs, {
+  const view = createViewControls(settings.camera, choice.skill?.level === 1 ? { ...prefs, arena: 'grass' } : prefs, savePrefs, {
     onArena: (id: ArenaId) => configure({ arena: ARENAS[id] }),
     onDroneScale: (s) => scene.setDroneScale(s),
     onReset: () => configure({}),
@@ -83,14 +83,11 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     save(next);
     renderSettings(next);
     syncCamera(view, next.camera);
-    if (session.config.maneuver) configure({ fc: activeFc(next) }); // the demo depends on the rates
-    else session.setFc(activeFc(next));
+    try { session.setFc(activeFc(next)); } catch (e) { notice(errorText(e)); } // a skill restarts: its demo depends on the rates
   });
   const phasePanel = createPhasePanel((o) => {
     Object.assign(options, o);
-    const m = session.config.maneuver;
-    const { punchThrottle: _punch, ...rest } = o;
-    configure({ ...rest, demo: m ? { ...m.demo, punchThrottle: options.punchThrottle } : null });
+    configure(o); // start height, punch and segment are skill options
   });
   const timeline = createTimeline({
     seek: (t) => display.seek(t, session),
@@ -110,10 +107,10 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const [sticks, panels, ruler] = [createStickView(), createFlightPanels(), createAltitudeRuler()];
   const [metrics, keyHelp, keyboard] = [createMetricsBar(), createKeyHelp(), createKeyboardInput()];
   const [source, badge, connection, fps] = [byId('input-source'), byId('replay-badge'), createConnectionView(), createFpsCounter()] as const;
-  const flightMode = createFlightModeControl(choice.maneuver ? 'acro' : prefs.flightMode, (m) => savePrefs({ flightMode: m }));
+  const flightMode = createFlightModeControl(choice.skill && choice.skill.level >= 2 ? 'acro' : prefs.flightMode, (m) => savePrefs({ flightMode: m }));
   createLayoutControl(storage);
   createLangControl(storage, () => session.log.all.length > 0);
-  const pause = createPauseControl(display, () => configure({}), !!(choice.maneuver || choice.drill)); // P key + radio pause / reset; a maneuver waits for ▶
+  const pause = createPauseControl(display, () => configure({}), !!choice.skill); // P key + radio pause / reset; a maneuver waits for ▶
   const sound = createSoundDriver(storage, notice);
   let controllerWasReady = false;
   let last = performance.now();
@@ -150,8 +147,8 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       const advancing = !gate.paused && !snap.wizard && !display.replaying && !pause.paused && !session.demoOver; // a finished demo stops (time, motor sound)
       if (advancing) session.advance(dt, live.flight, live.armed, keys ? [] : polled);
       display.tick(dt);
-      const maneuver = session.config.maneuver;
-      const f = display.frame(session, maneuver);
+      const skill = session.skill;
+      const f = display.frame(session);
       const arena = f.replaying && f.attempt ? f.attempt.arena : session.config.arena; // replay shows where it was flown
       if (arena.id !== sceneArena) scene.setArena((sceneArena = arena.id));
       // Replay and demo show the arm state they flew with; live shows the gate (a paused sample can be stale).
@@ -166,15 +163,16 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       panels(f.sample, shownArmed, f.rotation0, arena, view.goggle);
       ruler(f.upTo, f.sample, arena, collisionRadiusM(DEFAULT_DRONE));
       phasePanel({
-        maneuver, mode: session.config.mode, tracker: f.tracker, held: session.held && !f.replaying, armed: live.armed,
-        releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options, mistake: f.mistake, drill: f.drill,
+        skill: f.skill, side: f.replaying ? f.attempt?.skill?.side ?? null : session.skill ? session.side : null,
+        mode: f.replaying ? f.attempt?.mode ?? 'practice' : session.mode, tracker: f.tracker, held: session.held && !f.replaying, armed: live.armed,
+        releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options, mistake: f.mistake,
       });
       timeline({
         samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? !pause.paused,
-        speed: display.replaySpeed, speedFixed: !f.replaying && !(maneuver && session.config.mode !== 'practice'), label: f.label, canReplay: session.log.last !== null,
+        speed: display.replaySpeed, speedFixed: !f.replaying && !(skill && session.mode !== 'practice'), label: f.label, canReplay: session.log.last !== null,
       });
       progress.track(session.log.last); // each finished practice attempt counts once
-      metrics(f.attempt, progress.track(f.attempt), session.log.last ? t('met.afterReset') : maneuver ? `${maneuverName(maneuver)}: ${maneuverDescription(maneuver)}` : null);
+      metrics(f.attempt, progress.track(f.attempt), session.log.last ? t('met.afterReset') : skill ? `${skill.name()}: ${skill.description()}` : null);
       history(session.log.all, display.selected);
       sound(f, f.sample.input.arm, f.replaying ? (display.playback?.playing ?? false) : advancing); // arm as simulated (demo, gate)
       badge.hidden = !f.replaying && !pause.paused;
@@ -182,7 +180,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       inspect(f.upTo);
       scene.render(f.sample, view.rig, view.goggle, arena, {
         trail: f.upTo, ended: f.ended, ghosts: f.ghosts, ...trail(), showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked, showNose: toggles.nose.checked, reference: f.reference,
-        course: f.drill && { marks: f.drill.run.marks(), origin: f.drill.run.origin },
+        course: f.skill && hasCourse(f.skill.run) ? { marks: f.skill.run.marks(), origin: arena.start } : null,
       });
       fps(now);
       requestAnimationFrame(frame);

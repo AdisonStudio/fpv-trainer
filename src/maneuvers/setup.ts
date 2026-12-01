@@ -14,11 +14,6 @@ export function effectiveManeuver(c: { maneuver: ManeuverDef | null; startAltitu
   return m && { ...m, start: { ...m.start, altitude: c.startAltitude }, demo: c.demo ?? m.demo };
 }
 
-/** The active mistake of `def` for this mode (demo mode only), or null. */
-export function activeMistake(def: ManeuverDef | null, mode: string, id: string | null): MistakeDef | null {
-  return def && mode === 'demo' ? def.mistakes?.find((m) => m.id === id) ?? null : null;
-}
-
 /** Generated demo runs, cached by everything that changes them (each one is a full closed-loop flight). */
 export class DemoRuns {
   private cache = new Map<string, DemoRun>();

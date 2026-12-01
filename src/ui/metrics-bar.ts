@@ -1,10 +1,9 @@
-import { t } from '../i18n/i18n';
+import { t, tOr } from '../i18n/i18n';
 import { lossLabel, type LossKind } from '../analysis/altitude-loss';
-import { flagText, statusText } from '../maneuvers/evaluate';
 import type { Attempt } from '../training/attempt-types';
 import { byId, h } from './dom';
 import { checkText } from '../drills/text';
-import type { SkillProgress } from '../app/progress';
+import type { SkillProgress } from '../training/progress';
 
 /** "Recent ✓ ✓ ✗ ✓ — passed" for the attempt's skill, side and flight mode. */
 const progressText = (p: SkillProgress): string =>
@@ -30,19 +29,18 @@ export function createMetricsBar(): (attempt: Attempt | null, progress: SkillPro
       root.replaceChildren(h('h2', {}, t('met.title')), h('span', { class: 'muted' }, live ?? t('met.empty')));
       return;
     }
-    if (a.drillResult) { // a drill: each check with its target
-      const r = a.drillResult;
-      root.replaceChildren(h('h2', {}, a.label.split(' ')[0] ?? t('met.title')), h('span', { class: `verdict ${r.success ? 'ok' : 'bad'}` }, t(r.success ? 'drill.passed' : 'drill.failed')),
-        ...r.checks.map((c) => h('span', { class: c.ok ? '' : 'flag' }, checkText(c))), ...(p ? [h('span', {}, p)] : []));
+    if (a.result) { // a skill: verdict, each check with its target, flags and remarks
+      const r = a.result;
+      root.replaceChildren(h('h2', {}, a.label.split(' ')[0] ?? t('met.title')),
+        h('span', { class: `verdict ${r.success ? 'ok' : 'bad'}` }, r.done ? t(r.success ? 'drill.passed' : 'drill.failed') : t('status.incomplete')),
+        ...r.flags.map((f) => h('span', { class: 'flag' }, `⚑ ${tOr(`flag.${f}`, f)}`)),
+        ...r.checks.map((c) => h('span', { class: c.ok ? '' : 'flag' }, checkText(c))),
+        ...r.insights.map((i) => h('span', { class: 'cause', title: lossTitle(a) }, i.text)),
+        ...(p ? [h('span', {}, p)] : []));
       return;
     }
-    const m = a.metrics;
-    const e = a.evaluation;
+    const m = a.metrics; // free flight: the flip it found
     const items: (Node | string)[] = [h('h2', {}, a.label.split(' ')[0] ?? t('met.title'))];
-    if (e) {
-      items.push(h('span', { class: `verdict ${e.passed ? 'ok' : e.status === 'complete' ? '' : 'bad'}` }, statusText(e.status)));
-      for (const flag of e.flags) items.push(h('span', { class: 'flag' }, `⚑ ${flagText(flag)}`));
-    }
     items.push(
       h('span', {}, t('met.rotation', { v: f0(m.totalRotationDeg, '°') })),
       h('span', {}, t('met.rotTime', { v: f0(m.rotationTimeMs, 'ms') })),

@@ -1,16 +1,13 @@
 import { BACKFLIP } from '../maneuvers/backflip';
-import type { ManeuverDef } from '../maneuvers/types';
 import { drillById } from '../drills/drills';
 import { DRILL_MISTAKES } from '../drills/drill-demo';
-import type { DrillDef } from '../drills/types';
 import { drillSkill } from './drill-skill';
 import { maneuverSkill } from './maneuver-skill';
-import type { Level, Skill, SkillKind } from './types';
+import type { Level, Side, Skill, SkillKind } from './types';
 
 /**
  * Skill catalogue in five levels (after the FPV Freestyle Training Matrix; not an official
- * grading): the skill registry. An entry with a `skill` can be flown (its `maneuver`/`drill` are kept for
- * the code not yet moved to the contract); the others are planned and shown greyed out.
+ * grading): the skill registry. An entry with a `skill` can be flown; the others are planned and shown greyed out.
  * Nothing is locked: the order within a level is only a suggestion.
  */
 export const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
@@ -21,8 +18,6 @@ export interface SkillEntry {
   level: Level;
   kind: SkillKind;
   name: string; // FPV name; Level 1 drills are translated under skill.<id>.name
-  maneuver: ManeuverDef | null;
-  drill: DrillDef | null; // a Level 1 drill (maneuver null); neither = planned
   /** The flyable implementation of the skill contract; null = planned. */
   skill: Skill | null;
   /** Planned drills: translated description, success line and mistake versions (skill.<id>.*). */
@@ -32,9 +27,9 @@ export interface SkillEntry {
 }
 
 const drill = (id: string, name: string, sides = false): SkillEntry =>
-  ({ id, level: 1, kind: 'path', name, maneuver: null, drill: drillById(id), skill: drillSkill(drillById(id)!), planned: { mistakes: DRILL_MISTAKES[id] ?? [] }, sides });
+  ({ id, level: 1, kind: 'path', name, skill: drillSkill(drillById(id)!), planned: { mistakes: DRILL_MISTAKES[id] ?? [] }, sides });
 const trick = (level: Level, kind: SkillKind, name: string, needsReference = false): SkillEntry =>
-  ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), level, kind, name, maneuver: null, drill: null, skill: null, needsReference });
+  ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), level, kind, name, skill: null, needsReference });
 
 export const SKILLS: readonly SkillEntry[] = [
   drill('hover', 'Hover hold'),
@@ -50,7 +45,7 @@ export const SKILLS: readonly SkillEntry[] = [
   trick(2, 'rotation', 'Half Roll'),
   trick(2, 'rotation', 'Roll'),
   trick(2, 'rotation', 'Double Roll'),
-  { id: BACKFLIP.id, level: 2, kind: 'rotation', name: BACKFLIP.name, maneuver: BACKFLIP, drill: null, skill: maneuverSkill(BACKFLIP, 2, 'rotation') },
+  { id: BACKFLIP.id, level: 2, kind: 'rotation', name: BACKFLIP.name, skill: maneuverSkill(BACKFLIP, 2, 'rotation') },
   trick(2, 'rotation', 'Frontflip'),
   trick(2, 'rotation', 'Double Backflip'),
   trick(2, 'rotation', 'Half Yaw'),
@@ -86,7 +81,12 @@ export const SKILLS: readonly SkillEntry[] = [
 ];
 
 export const skillsOf = (level: Level): readonly SkillEntry[] => SKILLS.filter((s) => s.level === level);
-export const skillOf = (m: ManeuverDef | null): SkillEntry | null => (m ? SKILLS.find((s) => s.maneuver?.id === m.id) ?? null : null);
 
 /** Every flyable skill, in level and suggested order. */
 export const FLYABLE: readonly Skill[] = SKILLS.flatMap((s) => (s.skill ? [s.skill] : []));
+
+/** A flyable skill by id (also accepts the old ?maneuver= / ?drill= ids, which are the same). */
+export const skillById = (id: string | null | undefined): Skill | null => FLYABLE.find((s) => s.id === id) ?? null;
+
+/** The side to fly: the wanted one if the skill has it, else its first (or 'right' when it has none). */
+export const sideOf = (skill: Skill, wanted: string | null | undefined): Side => skill.sides?.find((s) => s === wanted) ?? skill.sides?.[0] ?? 'right';

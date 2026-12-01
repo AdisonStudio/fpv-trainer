@@ -1,19 +1,18 @@
-import type { Attempt, AttemptInput } from '../training/attempt-types';
+import type { Attempt, AttemptInput, AttemptSkill } from './attempt-types';
 import { t } from '../i18n/i18n';
 import type { ControlFrame } from '../input/types';
-import { PHASE_IDS, type ManeuverDef, type PhaseId } from '../maneuvers/types';
 import { ARENAS, type ArenaId } from '../physics/arena';
 import type { FlightSample } from '../sim/sample';
 
 /**
- * Trajectory file: the inputs an attempt was made from (recording, maneuver, drone, arena id,
- * demo sticks). Evaluation, metrics and labels are recomputed on import, so they always match
- * the current analysis code.
+ * Trajectory file: what an attempt was flown from (skill and options, recording, drone, arena id,
+ * demo sticks). The judgement, metrics and labels are recomputed on import, so they always match
+ * the current code. Version 1 (a full maneuver definition or a drill choice) is still read.
  */
 export const ATTEMPT_FILE_FORMAT = 'fpv-trainer-attempts';
-export const ATTEMPT_FILE_VERSION = 1;
+export const ATTEMPT_FILE_VERSION = 2;
 
-interface FileAttempt extends Omit<AttemptInput, 'arena' | 'demo'> {
+interface FileAttempt extends Omit<AttemptInput, 'arena' | 'demo' | 'fc'> {
   arena: ArenaId;
   demoInputs: ControlFrame[] | null;
 }
@@ -23,8 +22,8 @@ const round = (_k: string, v: unknown) => (typeof v === 'number' && !Number.isIn
 
 export function exportAttempts(attempts: readonly Attempt[]): string {
   const list: FileAttempt[] = attempts.map((a) => ({
-    maneuver: a.maneuver, mode: a.mode, segment: a.segment, recording: a.recording, releasedT: a.releasedT,
-    demoOffset: a.demoOffset, completed: a.completed, drone: a.drone, arena: a.arena.id, demoInputs: a.demo?.inputs ?? null, mistake: a.mistake ?? null, drill: a.drill ?? null,
+    skill: a.skill, mode: a.mode, segment: a.segment, mistake: a.mistake, recording: a.recording, releasedT: a.releasedT,
+    demoOffset: a.demoOffset, drone: a.drone, arena: a.arena.id, demoInputs: a.demo?.inputs ?? null,
   }));
   return JSON.stringify({ format: ATTEMPT_FILE_FORMAT, version: ATTEMPT_FILE_VERSION, attempts: list }, round);
 }
@@ -39,11 +38,11 @@ export function parseAttempts(text: string): AttemptInput[] {
   }
   const file = data as { format?: unknown; version?: unknown; attempts?: unknown };
   if (!isObj(file) || file.format !== ATTEMPT_FILE_FORMAT) throw new Error(t('file.format'));
-  if (file.version !== ATTEMPT_FILE_VERSION) throw new Error(t('file.version', { got: String(file.version), need: ATTEMPT_FILE_VERSION }));
+  if (file.version !== 1 && file.version !== ATTEMPT_FILE_VERSION) throw new Error(t('file.version', { got: String(file.version), need: ATTEMPT_FILE_VERSION }));
   if (!Array.isArray(file.attempts) || !file.attempts.length) throw new Error(t('file.empty'));
   return file.attempts.map((raw: unknown, n) => {
     try {
-      return toInput(raw);
+      return toInput(file.version === 1 ? fromV1(raw) : raw);
     } catch (e) {
       throw new Error(t('file.bad', { n: n + 1, what: e instanceof Error ? e.message : String(e) }));
     }
@@ -80,30 +79,27 @@ function checkSample(s: unknown, path: string): void {
   need(o.state.crashReason === null || typeof o.state.crashReason === 'string', `${path}.state.crashReason`);
 }
 
-function checkManeuver(m: unknown): void {
-  nums(m, ['direction', 'rotationDeg', 'doneDeg', 'startRateDps', 'ghostStepDeg'], 'maneuver');
-  const d = m as ManeuverDef;
-  need(typeof d.id === 'string' && typeof d.name === 'string' && typeof d.description === 'string', 'maneuver.id');
-  nums(d.start, ['altitude', 'pitchDeg', 'speed'], 'maneuver.start');
-  nums(d.recovery, ['tiltDeg', 'rateDps', 'vSpeed', 'holdMs'], 'maneuver.recovery');
-  nums(d.thresholds, ['maxLossM', 'offAxisDeg', 'recoveryMs', 'wobbleDeg', 'releaseLateDeg', 'wrongWayDeg', 'timeoutMs', 'releaseThrottleTol'], 'maneuver.thresholds');
-  nums(d.demo, ['hoverMs', 'punchThrottle', 'punchMs', 'flipThrottle', 'releaseDeg'], 'maneuver.demo');
-  need(Array.isArray(d.phases) && d.phases.every((p) => isObj(p) && PHASE_IDS.includes(p.id)
-    && (['name', 'goal', 'left', 'right'] as const).every((k) => typeof p[k] === 'string')), 'maneuver.phases');
-  need(d.mistakes === undefined || (Array.isArray(d.mistakes) && d.mistakes.every((x) => isObj(x) && typeof x.id === 'string'
-    && typeof x.name === 'string' && typeof x.hint === 'string' && PHASE_IDS.includes(x.phase as PhaseId) && isObj(x.demo))), 'maneuver.mistakes');
+/** Version 1 stored the whole maneuver definition (or a drill choice); version 2 stores which skill and its options. */
+function fromV1(raw: unknown): unknown {
+  need(isObj(raw), 'attempt');
+  const { maneuver, drill, completed: _completed, ...rest } = raw as Record<string, unknown>;
+  const m = isObj(maneuver) ? maneuver : null;
+  need(maneuver === null || (m !== null && typeof m.id === 'string' && isObj(m.start) && isNum(m.start.altitude) && isObj(m.demo) && isNum(m.demo.punchThrottle)), 'maneuver');
+  const skill: AttemptSkill | null = isObj(drill) ? { id: String(drill.id), side: drill.side as AttemptSkill['side'] }
+    : m ? { id: String(m.id), side: 'right', startAltitude: (m.start as { altitude: number }).altitude, punchThrottle: (m.demo as { punchThrottle: number }).punchThrottle } : null;
+  return { ...rest, skill, mistake: rest.mistake ?? null };
 }
 
 function toInput(raw: unknown): AttemptInput {
   need(isObj(raw), 'attempt');
   const a = raw as unknown as FileAttempt;
   need(typeof a.arena === 'string' && a.arena in ARENAS, `arena ${String(a.arena)}`);
-  if (a.maneuver !== null) checkManeuver(a.maneuver);
+  need(a.skill === null || (isObj(a.skill) && typeof a.skill.id === 'string' && ['left', 'right', 'eight'].includes(a.skill.side)
+    && (a.skill.startAltitude === undefined || isNum(a.skill.startAltitude)) && (a.skill.punchThrottle === undefined || isNum(a.skill.punchThrottle))), 'skill');
   need(a.mode === null || ['demo', 'segment', 'practice'].includes(a.mode), 'mode');
-  need(a.mistake === undefined || a.mistake === null || typeof a.mistake === 'string', 'mistake');
-  need(a.drill === undefined || a.drill === null || (isObj(a.drill) && typeof a.drill.id === 'string' && ['left', 'right', 'eight'].includes(a.drill.side)), 'drill');
-  need(a.segment === null || PHASE_IDS.includes(a.segment), 'segment');
-  need(isNum(a.releasedT) && (a.demoOffset === null || isNum(a.demoOffset)) && typeof a.completed === 'boolean', 'releasedT');
+  need(a.mistake === null || typeof a.mistake === 'string', 'mistake');
+  need(a.segment === null || typeof a.segment === 'string', 'segment');
+  need(isNum(a.releasedT) && (a.demoOffset === null || isNum(a.demoOffset)), 'releasedT');
   nums(a.drone, ['propInch', 'motorCount', 'motorThrustKgf', 'massKg', 'wheelbaseMm', 'cameraUptiltDeg', 'dragCoeff', 'linearDrag', 'rateTimeConstantS'], 'drone');
   need(isObj(a.recording) && typeof a.recording.truncated === 'boolean' && Array.isArray(a.recording.samples) && a.recording.samples.length > 1, 'recording');
   a.recording.samples.forEach((s, i) => {
@@ -112,7 +108,7 @@ function toInput(raw: unknown): AttemptInput {
   });
   need(a.demoInputs === null || (Array.isArray(a.demoInputs) && a.demoInputs.every((f) => isObj(f) && isNum(f.t) && isNum(f.pitch) && isNum(f.throttle))), 'demoInputs');
   return {
-    maneuver: a.maneuver, mode: a.mode, segment: a.segment, recording: a.recording, releasedT: a.releasedT, demoOffset: a.demoOffset,
-    completed: a.completed, drone: a.drone, arena: ARENAS[a.arena], demo: a.demoInputs ? { inputs: a.demoInputs, samples: [] } : null, mistake: a.mistake ?? null, drill: a.drill ?? null,
+    skill: a.skill, mode: a.mode, segment: a.segment, mistake: a.mistake, recording: a.recording, releasedT: a.releasedT, demoOffset: a.demoOffset,
+    drone: a.drone, arena: ARENAS[a.arena], demo: a.demoInputs ? { inputs: a.demoInputs, samples: [] } : null,
   };
 }

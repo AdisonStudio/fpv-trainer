@@ -1,6 +1,7 @@
 import { t } from '../i18n/i18n';
 import type { ControlFrame } from '../input/types';
-import type { SticksBy } from '../app/display';
+/** Who flew the sticks shown: the pilot, the demo, or a mistake demo (then the overlay is the correct one). */
+export type SticksBy = 'pilot' | 'demo' | 'mistake';
 import { byId, setText } from './dom';
 import { percent, stickPoints, type StickPoint } from './stick-model';
 

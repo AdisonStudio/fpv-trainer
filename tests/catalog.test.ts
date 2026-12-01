@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { LANGS, setLang, tOr } from '../src/i18n/i18n';
-import { MANEUVERS } from '../src/maneuvers/backflip';
-import { LEVELS, SKILLS, skillOf, skillsOf } from '../src/skills/catalog';
+import { FLYABLE, LEVELS, SKILLS, skillById, skillsOf } from '../src/skills/catalog';
 
 afterEach(() => setLang('zh-TW'));
 const MISSING = '\u0000missing';
@@ -10,7 +9,8 @@ describe('skill catalogue', () => {
   it('has unique ids, every level filled, and every flyable maneuver listed once', () => {
     expect(new Set(SKILLS.map((s) => s.id)).size).toBe(SKILLS.length);
     for (const level of LEVELS) expect(skillsOf(level).length).toBeGreaterThan(0);
-    for (const m of MANEUVERS) expect(skillOf(m)?.maneuver).toBe(m);
+    expect(FLYABLE.map((s) => s.id)).toEqual(['hover', 'altitude', 'line', 'speed', 'sideways', 'reverse', 'turns', 'circle', 'landing', 'backflip']);
+    expect(skillById('backflip')?.level).toBe(2);
     expect(skillsOf(1).map((s) => s.id)).toEqual(['hover', 'altitude', 'line', 'speed', 'sideways', 'reverse', 'turns', 'circle', 'landing']);
   });
 

@@ -1,7 +1,7 @@
 import type { FlightMode } from '../fc/level';
 import type { KeyValueStore } from '../input/profile-store';
-import type { Attempt } from './attempts';
-import { drillById } from '../drills/drills';
+import { skillById } from '../skills/catalog';
+import type { Attempt } from './attempt-types';
 
 export const progressKeyOf = (skill: string, side: string, mode: FlightMode): string => `${skill}/${side}/${mode}`;
 
@@ -21,14 +21,12 @@ export function passes(recent: readonly boolean[]): boolean {
   return (recent.length >= 3 && last(3).every(Boolean)) || (recent.length >= 5 && hits(5) >= 4) || (recent.length >= 10 && hits(10) >= 8);
 }
 
-/** The progress key of an attempt that counts (practice, flown here), else null. */
+/** The progress key of an attempt that counts (a finished practice run flown here), else null. */
 export function progressKey(a: Attempt): string | null {
-  if (a.imported || a.mode !== 'practice') return null;
-  const skill = a.drill?.id ?? a.maneuver?.id;
-  if (!skill || (!a.drillResult && !a.evaluation)) return null;
+  if (a.imported || a.mode !== 'practice' || !a.skill || !a.result?.done) return null;
   const mode: FlightMode = a.recording.samples[0]?.input.mode ?? 'acro';
-  const side = a.drill && drillById(a.drill.id)?.sides ? a.drill.side : '';
-  return progressKeyOf(skill, side, mode);
+  const side = (skillById(a.skill.id)?.sides?.length ?? 0) > 0 ? a.skill.side : '';
+  return progressKeyOf(a.skill.id, side, mode);
 }
 
 const valid = (v: unknown): v is SkillProgress =>
@@ -62,9 +60,8 @@ export class Progress {
     if (!a || !key) return null;
     if (!this.recorded.has(a)) {
       this.recorded.add(a);
-      const ok = a.drillResult ? a.drillResult.success : !!a.evaluation?.passed;
       const p = this.data[key] ?? { recent: [], passed: false };
-      const recent = [...p.recent, ok].slice(-KEEP);
+      const recent = [...p.recent, a.result!.success].slice(-KEEP);
       this.data[key] = { recent, passed: p.passed || passes(recent) };
       this.storage?.setItem(PROGRESS_KEY, JSON.stringify(this.data));
     }
