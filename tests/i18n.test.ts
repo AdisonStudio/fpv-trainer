@@ -8,17 +8,21 @@ import { UK_CORE } from '../src/i18n/uk-core';
 import { UK_UI } from '../src/i18n/uk-ui';
 import { ZH_CORE } from '../src/i18n/zh-core';
 import { ZH_UI } from '../src/i18n/zh-ui';
+import { EN_SKILLS } from '../src/i18n/en-skills';
+import { JA_SKILLS } from '../src/i18n/ja-skills';
+import { UK_SKILLS } from '../src/i18n/uk-skills';
+import { ZH_SKILLS } from '../src/i18n/zh-skills';
 import { evaluate, flagText } from '../src/maneuvers/evaluate';
 
 afterEach(() => setLang('zh-TW'));
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
-const tables = { en: [EN_CORE, EN_UI], ja: [JA_CORE, JA_UI], uk: [UK_CORE, UK_UI] } as const;
-const source = { ...ZH_CORE, ...ZH_UI } as Record<string, string>;
+const tables = { en: [EN_CORE, EN_UI, EN_SKILLS], ja: [JA_CORE, JA_UI, JA_SKILLS], uk: [UK_CORE, UK_UI, UK_SKILLS] } as const;
+const source = { ...ZH_CORE, ...ZH_UI, ...ZH_SKILLS } as Record<string, string>;
 
 describe('translations', () => {
-  it.each(Object.entries(tables))('%s keeps every placeholder of the source text', (_, [core, ui]) => {
-    const table = { ...core, ...ui } as Record<string, string>;
+  it.each(Object.entries(tables))('%s keeps every placeholder of the source text', (_, [core, ui, skills]) => {
+    const table = { ...core, ...ui, ...skills } as Record<string, string>;
     for (const [key, text] of Object.entries(source)) {
       expect(table[key], key).toBeTypeOf('string');
       expect(table[key]!.trim().length, key).toBeGreaterThan(0);

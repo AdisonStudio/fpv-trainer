@@ -1,0 +1,80 @@
+import { BACKFLIP } from './backflip';
+import type { ManeuverDef } from './types';
+
+/**
+ * Skill catalogue in five levels (after the FPV Freestyle Training Matrix; not an official
+ * grading). A skill with a `maneuver` can be flown; the others are planned and shown greyed out.
+ * Nothing is locked: the order within a level is only a suggestion.
+ */
+export const LEVELS = [1, 2, 3, 4, 5] as const;
+export type Level = (typeof LEVELS)[number];
+export type SkillKind = 'path' | 'rotation' | 'mixed';
+
+export interface SkillEntry {
+  id: string;
+  level: Level;
+  kind: SkillKind;
+  name: string; // FPV name; Level 1 drills are translated under skill.<id>.name
+  maneuver: ManeuverDef | null; // null = planned
+  /** Planned drills: translated description, success line and mistake versions (skill.<id>.*). */
+  planned?: { mistakes: readonly string[] };
+  sides?: boolean; // left and right are counted separately
+  needsReference?: boolean; // community-defined: needs a reference video before it is built
+}
+
+const drill = (id: string, name: string, mistakes: readonly string[], sides = false): SkillEntry =>
+  ({ id, level: 1, kind: 'path', name, maneuver: null, planned: { mistakes }, sides });
+const trick = (level: Level, kind: SkillKind, name: string, needsReference = false): SkillEntry =>
+  ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), level, kind, name, maneuver: null, needsReference });
+
+export const SKILLS: readonly SkillEntry[] = [
+  drill('hover', 'Hover hold', ['oscillation', 'drift']),
+  drill('altitude', 'Altitude control', ['overshoot', 'hunting']),
+  drill('line', 'Straight line and stop', ['no-throttle', 'late-brake']),
+  drill('speed', 'Speed control', ['no-decel']),
+  drill('sideways', 'Sideways flight', ['over-roll'], true),
+  drill('reverse', 'Reverse flight', ['confused', 'too-fast']),
+  drill('turns', '90° / 180° turns', ['wide', 'drift'], true),
+  drill('circle', 'Circles and figure 8', ['spiral', 'uneven'], true),
+  drill('landing', 'Landing', ['chop', 'drift']),
+
+  trick(2, 'rotation', 'Half Roll'),
+  trick(2, 'rotation', 'Roll'),
+  trick(2, 'rotation', 'Double Roll'),
+  { id: BACKFLIP.id, level: 2, kind: 'rotation', name: BACKFLIP.name, maneuver: BACKFLIP },
+  trick(2, 'rotation', 'Frontflip'),
+  trick(2, 'rotation', 'Double Backflip'),
+  trick(2, 'rotation', 'Half Yaw'),
+  trick(2, 'rotation', 'Yaw Spin'),
+  trick(2, 'mixed', 'Barrel Roll'),
+  trick(2, 'mixed', 'Dive'),
+  trick(2, 'mixed', 'Reverse Dive'),
+  trick(2, 'mixed', 'Stall'),
+  trick(2, 'mixed', 'Flare'),
+
+  trick(3, 'mixed', 'Split-S'),
+  trick(3, 'mixed', 'Reverse Split-S'),
+  trick(3, 'mixed', 'Immelmann'),
+  trick(3, 'mixed', 'Power Loop'),
+  trick(3, 'path', 'Orbit'),
+  trick(3, 'path', 'Reverse Orbit'),
+  trick(3, 'mixed', 'Knife Edge'),
+  trick(3, 'mixed', 'Tic-Toc'),
+  trick(3, 'mixed', 'Rewind'),
+
+  trick(4, 'rotation', 'Inverted Yaw Spin'),
+  trick(4, 'mixed', 'Juicy Flick', true),
+  trick(4, 'mixed', 'Matty Flip', true),
+  trick(4, 'mixed', 'Rodeo Flip', true),
+  trick(4, 'mixed', 'Hurricane Flip', true),
+  trick(4, 'mixed', 'Coin Toss', true),
+  trick(4, 'mixed', 'Laser Flip', true),
+
+  trick(5, 'mixed', 'Trippy Spin', true),
+  trick(5, 'mixed', "Rubik's Cube"),
+  trick(5, 'mixed', 'Power Loop → Roll → Dive'),
+  trick(5, 'mixed', 'Weak-side flow'),
+];
+
+export const skillsOf = (level: Level): readonly SkillEntry[] => SKILLS.filter((s) => s.level === level);
+export const skillOf = (m: ManeuverDef | null): SkillEntry | null => (m ? SKILLS.find((s) => s.maneuver?.id === m.id) ?? null : null);

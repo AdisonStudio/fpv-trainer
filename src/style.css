@@ -190,3 +190,16 @@ dialog::backdrop { background: rgba(0,0,0,0.6); }
 .history-head h2 { margin: 0 6px 0 0; }
 .history-head p { margin: 0; }
 .history li .history-save { padding: 0 5px; font-size: 11px; line-height: 16px; }
+
+/* Skill menu (top bar): levels with numbered skills, details below */
+.skill-menu .menu-body.skill-body { display: grid; grid-template-columns: 290px 270px; gap: 12px; max-width: none; max-height: 76vh; } /* list | details */
+.skill-list { display: flex; flex-direction: column; gap: 1px; overflow: auto; max-height: calc(76vh - 20px); padding-right: 4px; }
+.skill-level-head { display: flex; justify-content: space-between; margin: 6px 0 2px; padding-bottom: 2px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 12px; color: var(--muted); }
+.skill-item { display: grid; grid-template-columns: 1.6em 1fr auto; gap: 6px; align-items: center; width: 100%; text-align: left; padding: 2px 6px; color: inherit; background: none; border: 1px solid transparent; }
+.skill-item:hover, .skill-item:focus-visible { background: #232933; }
+.skill-item.on { background: #13303d; color: var(--text); border-color: var(--accent); } /* not the global bright button.on */
+.skill-item.planned { color: var(--muted); opacity: 0.55; cursor: not-allowed; }
+.skill-item .n { color: var(--muted); text-align: right; font-size: 11px; }
+.skill-item .kind { color: var(--muted); }
+.skill-detail { border-left: 1px solid var(--line); padding-left: 12px; display: flex; flex-direction: column; gap: 6px; align-self: start; }
+.skill-detail .skill-title { font-weight: 600; font-size: 13px; }

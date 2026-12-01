@@ -3,7 +3,8 @@ import { MANEUVERS } from '../maneuvers/backflip';
 import type { ManeuverDef } from '../maneuvers/types';
 import { byId, h } from '../ui/dom';
 import { modeLabel, type TrainingMode } from './attempts';
-import { maneuverName, mistakeName } from '../maneuvers/text';
+import { mistakeName } from '../maneuvers/text';
+import { createSkillMenu } from '../ui/skill-menu';
 import { isTyping } from './view-controls';
 
 export interface TrainingChoice {
@@ -14,14 +15,12 @@ export interface TrainingChoice {
 
 const MODES: readonly TrainingMode[] = ['demo', 'segment', 'practice'];
 
-/** Topbar maneuver, mode and (demo) version pickers, keys 1–3, and ?maneuver=backflip&mode=demo&mistake=… for bookmarks. */
+/** Topbar skill menu, mode and (demo) version pickers, keys 1–3, and ?maneuver=backflip&mode=demo&mistake=… for bookmarks. */
 export function createTrainingControls(onChange: (c: TrainingChoice) => void): TrainingChoice {
-  const maneuverSel = byId<HTMLSelectElement>('maneuver-select');
   const modeSel = byId<HTMLSelectElement>('mode-select');
   const modeWrap = byId('mode-wrap');
   const mistakeSel = byId<HTMLSelectElement>('mistake-select');
   const mistakeWrap = byId('mistake-wrap');
-  maneuverSel.append(h('option', { value: '' }, t('phase.free')), ...MANEUVERS.map((m) => h('option', { value: m.id }, maneuverName(m))));
   modeSel.append(...MODES.map((m, i) => h('option', { value: m }, `${i + 1} ${modeLabel(m)}`)));
   const params = new URLSearchParams(location.search);
   const choice: TrainingChoice = {
@@ -30,7 +29,7 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void): T
     mistake: params.get('mistake'),
   };
   const sync = () => {
-    maneuverSel.value = choice.maneuver?.id ?? '';
+    skillMenu(choice.maneuver);
     modeSel.value = choice.mode;
     modeWrap.hidden = !choice.maneuver;
     const mistakes = choice.maneuver?.mistakes ?? [];
@@ -40,12 +39,12 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void): T
     mistakeSel.value = choice.mistake ?? '';
     mistakeWrap.hidden = !mistakes.length || choice.mode !== 'demo';
   };
+  const skillMenu = createSkillMenu((maneuver) => set({ maneuver }));
   const set = (c: Partial<TrainingChoice>) => {
     Object.assign(choice, c);
     sync();
     onChange({ ...choice });
   };
-  maneuverSel.addEventListener('change', () => set({ maneuver: MANEUVERS.find((m) => m.id === maneuverSel.value) ?? null }));
   modeSel.addEventListener('change', () => set({ mode: modeSel.value as TrainingMode }));
   mistakeSel.addEventListener('change', () => set({ mistake: mistakeSel.value || null }));
   window.addEventListener('keydown', (e) => {

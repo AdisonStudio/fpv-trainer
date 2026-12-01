@@ -6,6 +6,10 @@ import { UK_CORE } from './uk-core';
 import { UK_UI } from './uk-ui';
 import { ZH_CORE } from './zh-core';
 import { ZH_UI } from './zh-ui';
+import { EN_SKILLS } from './en-skills';
+import { JA_SKILLS } from './ja-skills';
+import { UK_SKILLS } from './uk-skills';
+import { ZH_SKILLS } from './zh-skills';
 
 export const LANGS = ['zh-TW', 'en', 'ja', 'uk'] as const;
 export type Lang = (typeof LANGS)[number];
@@ -14,16 +18,18 @@ export const LANG_NAME: Record<Lang, string> = { 'zh-TW': '繁體中文', en: 'E
 
 export type CoreKey = keyof typeof ZH_CORE;
 export type UiKey = keyof typeof ZH_UI;
-export type Key = CoreKey | UiKey;
+export type SkillKey = keyof typeof ZH_SKILLS;
+export type Key = CoreKey | UiKey | SkillKey;
 /** Other languages must provide every key: a missing translation is a type error. */
 export type CoreTable = Record<CoreKey, string>;
 export type UiTable = Record<UiKey, string>;
+export type SkillTable = Record<SkillKey, string>;
 
 const TABLES: Record<Lang, Record<Key, string>> = {
-  'zh-TW': { ...ZH_CORE, ...ZH_UI },
-  en: { ...EN_CORE, ...EN_UI },
-  ja: { ...JA_CORE, ...JA_UI },
-  uk: { ...UK_CORE, ...UK_UI },
+  'zh-TW': { ...ZH_CORE, ...ZH_UI, ...ZH_SKILLS },
+  en: { ...EN_CORE, ...EN_UI, ...EN_SKILLS },
+  ja: { ...JA_CORE, ...JA_UI, ...JA_SKILLS },
+  uk: { ...UK_CORE, ...UK_UI, ...UK_SKILLS },
 };
 
 // Traditional Chinese until the app picks a language, so tests and pure modules are stable.
