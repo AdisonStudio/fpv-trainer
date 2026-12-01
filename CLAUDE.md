@@ -9,6 +9,7 @@
 - `app/session.ts`：模擬＋招式狀態機＋紀錄＋嘗試記錄；`app/display.ts`：live／replay，所有面板讀同一筆 `Frame.sample`。
 - 招式只是資料（`maneuvers/backflip.ts`）；`tracker.ts` 階段、`evaluate.ts` 評估、`demo.ts` 以閉迴路腳本產生示範輸入。
 - 分析：`analysis/metrics.ts`、`altitude-loss.ts`、`ghosts.ts`，皆為純函式。
+- 技巧分級：`maneuvers/catalog.ts`（5 級）；第一級基本功在 `drills/`（練習定義與評估皆純函式、`demo-pilot.ts` 路徑示範飛行員、`drill-run.ts` 接到 session）；進度在 `app/progress.ts`。
 - `DummyInputSource`、`ScriptedInputSource` 是假資料，只供版面檢查。
 - 下一步：Pocket 實測 → 依結果調門檻與示範參數；新手首堂課測試；再進 Phase 5。
 - 通道對應依 `tools/usb-test.html` 的實測報告驗證，不可猜測通道順序。
