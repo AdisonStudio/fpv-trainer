@@ -1,7 +1,9 @@
+import { t } from '../i18n/i18n';
 import { MANEUVERS } from '../maneuvers/backflip';
 import type { ManeuverDef } from '../maneuvers/types';
 import { byId, h } from '../ui/dom';
-import { MODE_LABEL, type TrainingMode } from './attempts';
+import { modeLabel, type TrainingMode } from './attempts';
+import { maneuverName } from '../maneuvers/text';
 import { isTyping } from './view-controls';
 
 export interface TrainingChoice {
@@ -16,8 +18,8 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void): T
   const maneuverSel = byId<HTMLSelectElement>('maneuver-select');
   const modeSel = byId<HTMLSelectElement>('mode-select');
   const modeWrap = byId('mode-wrap');
-  maneuverSel.append(h('option', { value: '' }, '自由飛行'), ...MANEUVERS.map((m) => h('option', { value: m.id }, m.name)));
-  modeSel.append(...MODES.map((m, i) => h('option', { value: m }, `${i + 1} ${MODE_LABEL[m]}`)));
+  maneuverSel.append(h('option', { value: '' }, t('phase.free')), ...MANEUVERS.map((m) => h('option', { value: m.id }, maneuverName(m))));
+  modeSel.append(...MODES.map((m, i) => h('option', { value: m }, `${i + 1} ${modeLabel(m)}`)));
   const params = new URLSearchParams(location.search);
   const choice: TrainingChoice = {
     maneuver: MANEUVERS.find((m) => m.id === params.get('maneuver')) ?? null,

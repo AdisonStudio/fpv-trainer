@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import type { LossReport } from '../analysis/altitude-loss';
 import { PLAYBACK_SPEEDS } from '../record/player';
 import type { FlightSample } from '../sim/sample';
@@ -28,19 +29,19 @@ export interface TimelineActions {
 export function createTimeline(act: TimelineActions): (s: TimelineState) => void {
   const root = byId('timeline-panel');
   const canvas = h('canvas');
-  const play = h('button', { onclick: () => act.playPause(), title: '播放／暫停' }, '▶');
-  const restart = h('button', { onclick: () => act.restart(), title: '重頭' }, '⏮');
-  const speed = h('select', { onchange: () => act.speed(Number(speed.value)), title: '播放速度' },
+  const play = h('button', { onclick: () => act.playPause(), title: t('tl.play') }, '▶');
+  const restart = h('button', { onclick: () => act.restart(), title: t('tl.restart') }, '⏮');
+  const speed = h('select', { onchange: () => act.speed(Number(speed.value)), title: t('tl.speed') },
     ...PLAYBACK_SPEEDS.map((v) => h('option', { value: v }, `${v}×`)));
-  const live = h('button', { onclick: () => act.live() }, '回到即時');
-  const last = h('button', { onclick: () => act.replayLast() }, '回放上一次');
+  const live = h('button', { onclick: () => act.live() }, t('tl.live'));
+  const last = h('button', { onclick: () => act.replayLast() }, t('tl.last'));
   const label = h('span', { class: 'muted' });
   const key = h('span', { class: 'key' }, ...CURVES.map((c) => {
     const i = h('i');
     i.style.background = c.color;
-    return h('span', {}, i, c.label);
-  }), h('span', { class: 'muted' }, '底色：紅＝推力向下、橘＝低推力下墜、紫＝煞車太晚'));
-  root.append(h('div', { class: 'ctl' }, h('strong', {}, '時間軸'), play, restart, speed, live, last, label, key), canvas);
+    return h('span', {}, i, t(c.label));
+  }), h('span', { class: 'muted', title: t('tl.legend') }, t('tl.legend')));
+  root.append(h('div', { class: 'ctl' }, h('strong', {}, t('tl.title')), play, restart, speed, live, last, label, key), canvas);
 
   let dragging = false;
   let current: readonly FlightSample[] = [];

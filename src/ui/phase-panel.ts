@@ -1,3 +1,5 @@
+import { t, type UiKey } from '../i18n/i18n';
+import { phaseText } from '../maneuvers/text';
 import type { TrackerView } from '../maneuvers/tracker';
 import { PHASE_IDS, type ManeuverDef, type PhaseId } from '../maneuvers/types';
 import { byId, h, setText } from './dom';
@@ -22,14 +24,12 @@ export interface PhasePanelState {
   options: PhaseOptions;
 }
 
-const STATUS_HINT: Record<string, string> = {
-  Ready: '油門最低時 arm',
-  Armed: '',
-  Flying: '準備好後起翻',
-  'Maneuver Active': '',
-  Recovering: '回正並穩住高度',
-  Completed: '完成！看指標，按 R 重試',
-  Failed: '按 R 重試',
+const STATUS_HINT: Partial<Record<string, UiKey>> = {
+  Ready: 'phase.ready',
+  Flying: 'phase.flying',
+  Recovering: 'phase.recovering',
+  Completed: 'phase.completed',
+  Failed: 'phase.failed',
 };
 
 /** Phase indicator: status, four phase cards with stick hints, and mode options (spec 階段指示). */
@@ -48,39 +48,41 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
   const streak = h('input', { type: 'number', min: 1, max: 10, step: 1 });
   streak.addEventListener('change', () => onOptions({ passStreak: Math.max(1, Math.min(10, Math.round(Number(streak.value)))) }));
   const rows = {
-    segment: [h('span', {}, '從'), segment],
-    speed: [h('span', {}, '速度'), speed],
-    alt: [h('span', {}, '起始高度 m'), alt],
-    punch: [h('span', {}, '起跳推力'), punch],
-    streak: [h('span', {}, '連續達標'), streak],
+    segment: [h('span', {}, t('phase.from')), segment],
+    speed: [h('span', {}, t('phase.speed')), speed],
+    alt: [h('span', {}, t('phase.alt')), alt],
+    punch: [h('span', {}, t('phase.punch')), punch],
+    streak: [h('span', {}, t('phase.streak')), streak],
   };
   const opts = h('div', { class: 'opts' }, ...Object.values(rows).flat());
-  root.append(h('div', { class: 'status' }, h('h2', {}, '階段指示'), statusName, statusHint), cards, opts);
+  root.append(h('div', { class: 'status' }, h('h2', {}, t('phase.title')), statusName, statusHint), cards, opts);
   let built: ManeuverDef | null | undefined;
 
   return (s) => {
     if (built !== s.maneuver) {
       built = s.maneuver;
+      const m = s.maneuver!; // only dereferenced when there is a maneuver
       cards.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('div', { class: 'card', 'data-phase': p.id },
-        h('b', {}, p.name), h('div', {}, p.goal), h('div', {}, `左桿：${p.left}`), h('div', {}, `右桿：${p.right}`))));
-      if (!s.maneuver) cards.replaceChildren(h('div', { class: 'card cur' }, h('b', {}, '自由飛行'), h('div', {}, '起飛、前進、轉向、降落。選擇招式開始訓練。'), h('div', {}, '每次起飛到落地會存成一筆紀錄，可在時間軸回放。')));
-      segment.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('option', { value: p.id }, p.id === 'prep' ? '整套' : p.name)));
+        h('b', {}, phaseText(m, p, 'name')), h('div', {}, phaseText(m, p, 'goal')), h('div', {}, t('phase.left', { v: phaseText(m, p, 'left') })), h('div', {}, t('phase.right', { v: phaseText(m, p, 'right') })))));
+      if (!s.maneuver) cards.replaceChildren(h('div', { class: 'card cur' }, h('b', {}, t('phase.free')), h('div', {}, t('phase.freeGoal')), h('div', {}, t('phase.freeNote'))));
+      segment.replaceChildren(...(s.maneuver?.phases ?? []).map((p) => h('option', { value: p.id }, p.id === 'prep' ? t('phase.whole') : phaseText(m, p, 'name'))));
     }
-    const t = s.tracker;
-    const curIdx = t ? PHASE_IDS.indexOf(t.phase) : -1;
+    const tr = s.tracker;
+    const curIdx = tr ? PHASE_IDS.indexOf(tr.phase) : -1;
     for (const card of cards.children) {
       const idx = PHASE_IDS.indexOf((card as HTMLElement).dataset.phase as PhaseId);
       if (idx < 0) continue;
-      card.classList.toggle('cur', idx === curIdx && !t?.finished);
-      card.classList.toggle('done', idx < curIdx || (!!t?.finished && t.status === 'Completed'));
+      card.classList.toggle('cur', idx === curIdx && !tr?.finished);
+      card.classList.toggle('done', idx < curIdx || (!!tr?.finished && tr.status === 'Completed'));
     }
-    const status = !s.maneuver ? '自由飛行' : t?.status ?? 'Ready';
-    setText(statusName, s.replaying ? `回放：${status}` : status);
-    let hint = s.maneuver ? STATUS_HINT[status] ?? '' : '';
-    if (s.maneuver && s.held && s.armed) hint = `油門推到 ${(s.releaseAt * 100).toFixed(0)}% ±5% 放開機體`;
-    if (s.maneuver && s.mode === 'demo') hint = '示範自動播放；按 R 重播';
-    if (t?.failReason) hint = `${t.failReason}；按 R 重試`;
-    if (s.maneuver && s.mode !== 'demo' && !s.replaying && s.flightMode === 'angle') hint = 'Angle 模式不能翻轉：按 M 切到 Acro 或 Horizon';
+    const status = !s.maneuver ? t('phase.free') : tr?.status ?? 'Ready';
+    setText(statusName, s.replaying ? t('phase.replay', { status }) : status);
+    const hintKey = s.maneuver ? STATUS_HINT[status] : undefined;
+    let hint = hintKey ? t(hintKey) : '';
+    if (s.maneuver && s.held && s.armed) hint = t('phase.release', { p: (s.releaseAt * 100).toFixed(0) });
+    if (s.maneuver && s.mode === 'demo') hint = t('phase.demo');
+    if (tr?.failReason) hint = t('phase.failHint', { reason: tr.failReason });
+    if (s.maneuver && s.mode !== 'demo' && !s.replaying && s.flightMode === 'angle') hint = t('phase.angle');
     setText(statusHint, hint);
     const show = (row: HTMLElement[], on: boolean) => row.forEach((el) => (el.hidden = !on));
     show(rows.segment, !!s.maneuver && s.mode === 'segment');

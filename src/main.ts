@@ -4,8 +4,20 @@ import { DUMMY_PROFILE, DummyInputSource } from './input/dummy-source';
 import { GamepadInputSource } from './input/gamepad-source';
 import { ProfileStore } from './input/profile-store';
 import { ScriptedInputSource } from './input/scripted-source';
+import { applyStatic, detectLang, setLang, t } from './i18n/i18n';
 import { byId } from './ui/dom';
+import { LANG_KEY } from './ui/lang-control';
 import './style.css';
+
+// Language first: every panel is built once, in the chosen language.
+let saved: string | null = null;
+try {
+  saved = localStorage.getItem(LANG_KEY);
+} catch (error) {
+  console.warn('Saved language unavailable (storage blocked); using the browser language.', error);
+}
+setLang(detectLang(saved, new URLSearchParams(location.search).get('lang'), navigator.languages));
+applyStatic(document);
 
 // ?input=dummy / dummy-flight run scripted fake sticks (no hardware) for layout checks only.
 const mode = new URLSearchParams(location.search).get('input');
@@ -21,6 +33,6 @@ try {
 } catch (error) {
   const fatal = byId('fatal');
   fatal.hidden = false;
-  fatal.textContent = `無法啟動：${error instanceof Error ? error.message : String(error)}`;
+  fatal.textContent = t('error.startup', { reason: error instanceof Error ? error.message : String(error) });
   throw error;
 }

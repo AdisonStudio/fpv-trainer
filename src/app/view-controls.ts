@@ -1,6 +1,6 @@
 import type { CameraSettings } from '../config/settings';
 import { ARENAS, type ArenaId } from '../physics/arena';
-import { DEFAULT_RIG, EXTERNAL_VIEWS, orbitPitchRange, VIEW_LABEL, ZOOM_RANGE, type RigSettings } from '../render/camera-rig';
+import { DEFAULT_RIG, EXTERNAL_VIEWS, orbitPitchRange, viewLabel, ZOOM_RANGE, type RigSettings } from '../render/camera-rig';
 import type { GoggleSettings } from '../render/scene-view';
 import { byId, h } from '../ui/dom';
 
@@ -38,7 +38,7 @@ export function createViewControls(camera: CameraSettings, cb: ViewCallbacks): V
       resetOrbit();
       sync();
     },
-  }, VIEW_LABEL[view]));
+  }, viewLabel(view)));
   viewButtons.append(...buttons);
   const resetOrbit = () => {
     settings.rig.orbitYawDeg = 0;

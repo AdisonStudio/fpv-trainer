@@ -1,12 +1,13 @@
+import { t } from '../i18n/i18n';
 import type { LossReport } from '../analysis/altitude-loss';
 import { PHASE_COLOR } from '../render/trail';
 import type { FlightSample } from '../sim/sample';
 
 export const CURVES = [
-  { key: 'pitch', label: 'pitch 輸入', color: '#4fc3f7' },
-  { key: 'throttle', label: 'throttle', color: '#ffd54f' },
-  { key: 'rotation', label: '旋轉角', color: '#ef5350' },
-  { key: 'altitude', label: '高度', color: '#66bb6a' },
+  { key: 'pitch', label: 'tl.pitch', color: '#4fc3f7' },
+  { key: 'throttle', label: 'tl.throttle', color: '#ffd54f' },
+  { key: 'rotation', label: 'tl.rotation', color: '#ef5350' },
+  { key: 'altitude', label: 'tl.altitude', color: '#66bb6a' },
 ] as const;
 
 const LOSS_FILL = { 'thrust-down': 'rgba(255,23,68,0.28)', 'low-thrust': 'rgba(255,152,0,0.25)', 'late-brake': 'rgba(171,71,188,0.28)', braking: 'rgba(0,0,0,0)' };
@@ -86,7 +87,7 @@ export function drawTimeline(ctx: CanvasRenderingContext2D, samples: readonly Fl
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText('煞車', axis.x(loss.brakeT) + 3, 10);
+    ctx.fillText(t('tl.brake'), axis.x(loss.brakeT) + 3, 10);
   }
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 2;

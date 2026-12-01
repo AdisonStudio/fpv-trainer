@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import type { LossReport } from '../analysis/altitude-loss';
 import { ghostSamples, type Ghost } from '../analysis/ghosts';
 import { demoFrameAt } from '../maneuvers/demo';
@@ -91,7 +92,7 @@ export class Display {
       return {
         sample, replaying: false, samples: all, upTo: all, cursorT: sample.t, ended: false, ghosts: g(all), loss: null,
         tracker: session.trackerView, attempt: session.result, rotation0: all[0]?.rotation.pitch ?? sample.rotation.pitch,
-        demo: session.demoFrame(sample.t), label: '即時',
+        demo: session.demoFrame(sample.t), label: t('disp.live'),
       };
     }
     const rec = this.player.recording;
@@ -103,7 +104,7 @@ export class Display {
       sample, replaying: true, samples: rec.samples, upTo: rec.samples.slice(0, indexAt(rec.samples, sample.t) + 1),
       cursorT: sample.t, ended: true, ghosts: this.ghostCache.ghosts.filter((x) => x.sample.t <= sample.t || !this.player!.playing),
       loss: a?.loss ?? null, tracker: replayTracker(sample), attempt: a, rotation0: rec.samples[0]!.rotation.pitch, demo,
-      label: a ? `回放 ${a.label}` : '回放目前嘗試',
+      label: a ? t('disp.replay', { label: a.label }) : t('disp.replayCurrent'),
     };
   }
 }

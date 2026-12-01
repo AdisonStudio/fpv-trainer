@@ -1,14 +1,16 @@
+import { t } from '../i18n/i18n';
 import { analyzeAltitudeLoss, withNotableLoss, type LossReport } from '../analysis/altitude-loss';
 import { computeMetrics, DEFAULT_RECOVERY, type Metrics } from '../analysis/metrics';
 import type { DemoRun } from '../maneuvers/demo';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
-import { evaluate, type Evaluation } from '../maneuvers/evaluate';
+import { evaluate, flagText, statusText, type Evaluation } from '../maneuvers/evaluate';
+import { maneuverName } from '../maneuvers/text';
 import type { ManeuverDef, PhaseId } from '../maneuvers/types';
 import { ceilingAt, type Arena } from '../physics/arena';
 import { durationMs, type Recording } from '../record/recording';
 
 export type TrainingMode = 'demo' | 'segment' | 'practice';
-export const MODE_LABEL: Record<TrainingMode, string> = { demo: '示範', segment: '分段跟做', practice: '自由練習' };
+export const modeLabel = (m: TrainingMode): string => t(`mode.${m}` as const);
 export const HISTORY_LIMIT = 20;
 
 export interface Attempt {
@@ -65,8 +67,8 @@ export class AttemptLog {
     const window = samples.filter((s) => s.t >= from && s.t <= to);
     const loss = evaluation?.loss ?? withNotableLoss(analyzeAltitudeLoss(window.length > 1 ? window : samples, a.drone), metrics.maxLoss);
     const id = this.nextId++;
-    const what = a.maneuver ? `${a.maneuver.name}・${a.mode ? MODE_LABEL[a.mode] : ''}` : '自由飛行';
-    const verdict = evaluation ? `${evaluation.status}${evaluation.flags.length ? `（${evaluation.flags.join('、')}）` : ''}` : `${(durationMs(a.recording) / 1000).toFixed(0)} s`;
+    const what = a.maneuver ? `${maneuverName(a.maneuver)}・${a.mode ? modeLabel(a.mode) : ''}` : t('phase.free');
+    const verdict = evaluation ? `${statusText(evaluation.status)}${evaluation.flags.length ? ` (${evaluation.flags.map(flagText).join(', ')})` : ''}` : `${(durationMs(a.recording) / 1000).toFixed(0)} s`;
     const attempt: Attempt = { ...a, id, label: `#${id} ${what} ${verdict}`, evaluation, metrics, loss };
     // Only full practice runs count toward passing; demos and segments are for learning.
     if (a.maneuver && a.mode === 'practice') this.streak = evaluation?.passed ? this.streak + 1 : 0;

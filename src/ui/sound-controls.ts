@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { Synth } from '../audio/synth';
 import type { KeyValueStore } from '../input/profile-store';
 import { byId, errorText, h } from './dom';
@@ -14,14 +15,14 @@ export function createSoundControls(storage: KeyValueStore | null, report: (msg:
       const p = JSON.parse(saved) as Partial<typeof prefs>;
       if (typeof p.enabled === 'boolean' && typeof p.volume === 'number') prefs = { enabled: p.enabled, volume: p.volume };
     } catch (e) {
-      report(`音效設定無法讀取，已用預設值（${errorText(e)}）`);
+      report(t('sound.badPrefs', { reason: errorText(e) }));
     }
   }
-  const button = h('button', { title: '音效開關' });
-  const volume = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: prefs.volume, title: '音量' });
+  const button = h('button', { title: t('sound.title') });
+  const volume = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: prefs.volume, title: t('sound.volume') });
   volume.style.width = '70px';
   const sync = () => {
-    button.textContent = prefs.enabled ? '🔊 音效' : '🔇 靜音';
+    button.textContent = t(prefs.enabled ? 'sound.on' : 'sound.off');
     synth.setEnabled(prefs.enabled);
     synth.setVolume(prefs.volume);
     storage?.setItem(KEY, JSON.stringify(prefs));

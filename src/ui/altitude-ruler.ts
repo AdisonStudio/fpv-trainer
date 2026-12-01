@@ -1,13 +1,14 @@
+import { t } from '../i18n/i18n';
 import { ceilingAt, type Arena } from '../physics/arena';
 import type { FlightSample } from '../sim/sample';
 import { byId } from './dom';
 
 const STEPS = [0.5, 1, 2, 5, 10, 20, 50];
 const MARKS = [
-  { key: 'current', label: '目前', color: '#4fc3f7' },
-  { key: 'start', label: '起始', color: '#66bb6a' },
-  { key: 'max', label: '最高', color: '#ffb74d' },
-  { key: 'min', label: '最低', color: '#ef5350' },
+  { key: 'current', label: 'ruler.current', color: '#4fc3f7' },
+  { key: 'start', label: 'ruler.start', color: '#66bb6a' },
+  { key: 'max', label: 'ruler.max', color: '#ffb74d' },
+  { key: 'min', label: 'ruler.min', color: '#ef5350' },
 ] as const;
 
 /** Range of the ruler: floor to a bit above the highest point, clamped to the ceiling indoors. */
@@ -72,11 +73,11 @@ export function createAltitudeRuler(): (samples: readonly FlightSample[], curren
       ctx.lineTo(32, my + 4);
       ctx.fill();
       const ly = Math.abs(my - lastLabelY) < 11 ? lastLabelY + 11 : my; // keep labels from overlapping
-      ctx.fillText(`${m.label} ${values[m.key].toFixed(1)}`, 34, ly + 3);
+      ctx.fillText(`${t(m.label)} ${values[m.key].toFixed(1)}`, 34, ly + 3);
       lastLabelY = ly;
     }
     ctx.fillStyle = '#e8eaed';
-    ctx.fillText(`對地 ${(values.current - radius).toFixed(1)} m`, 2, canvas.height - 20);
-    if (roof !== null) ctx.fillText(`對頂 ${(roof - values.current - radius).toFixed(1)} m`, 2, canvas.height - 6);
+    ctx.fillText(t('ruler.ground', { v: (values.current - radius).toFixed(1) }), 2, canvas.height - 20);
+    if (roof !== null) ctx.fillText(t('ruler.roof', { v: (roof - values.current - radius).toFixed(1) }), 2, canvas.height - 6);
   };
 }

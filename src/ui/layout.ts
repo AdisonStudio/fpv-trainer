@@ -1,10 +1,10 @@
+import { t } from '../i18n/i18n';
 import { isTyping } from '../app/view-controls';
 import type { KeyValueStore } from '../input/profile-store';
 import { byId, h } from './dom';
 
 export const LAYOUTS = ['external', 'goggle'] as const;
 export type Layout = (typeof LAYOUTS)[number];
-const LABEL: Record<Layout, string> = { external: '外部主視角', goggle: 'Goggle 主視角' };
 const KEY = 'fpv-trainer.layout';
 
 /**
@@ -19,7 +19,7 @@ export function createLayoutControl(storage: KeyValueStore | null): void {
   const right = app.querySelector<HTMLElement>('.right')!;
   const keyHelp = byId('key-help');
   const select = byId<HTMLSelectElement>('layout-select');
-  select.append(...LAYOUTS.map((l) => h('option', { value: l }, LABEL[l])));
+  select.append(...LAYOUTS.map((l) => h('option', { value: l }, t(`layout.${l}` as const))));
   const apply = (layout: Layout) => {
     const big = layout === 'goggle' ? goggle : ext;
     const small = layout === 'goggle' ? ext : goggle;

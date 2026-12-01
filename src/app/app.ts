@@ -1,8 +1,10 @@
+import { t } from '../i18n/i18n';
 import { collisionRadiusM, DEFAULT_DRONE } from '../config/drone';
 import { activeFc, DEFAULT_SETTINGS, type UserSettings } from '../config/settings';
 import { loadSettings, saveSettings } from '../config/settings-store';
 import type { KeyValueStore } from '../input/profile-store';
 import { ARENAS, type ArenaId } from '../physics/arena';
+import { maneuverDescription, maneuverName } from '../maneuvers/text';
 import { SceneView } from '../render/scene-view';
 import { createAltitudeRuler } from '../ui/altitude-ruler';
 import { createControllerPanel } from '../ui/controller-panel';
@@ -11,6 +13,7 @@ import { toast } from '../ui/toast';
 import { createFlightPanels } from '../ui/flight-panels';
 import { createHistoryPanel } from '../ui/history-panel';
 import { createKeyHelp } from '../ui/key-help';
+import { createLangControl } from '../ui/lang-control';
 import { createLayoutControl } from '../ui/layout';
 import { createMetricsBar } from '../ui/metrics-bar';
 import { createPhasePanel, type PhaseOptions } from '../ui/phase-panel';
@@ -107,6 +110,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const fps = createFpsCounter();
   const flightMode = createFlightModeControl();
   createLayoutControl(storage);
+  createLangControl(storage, () => session.log.all.length > 0);
   const pause = createPauseKey(display);
   const sound = createSoundDriver(storage, notice);
   const radius = collisionRadiusM(DEFAULT_DRONE);
@@ -154,7 +158,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       setText(pill, snap.connection);
       pill.className = `pill ${snap.connection}`;
       setText(deviceName, snap.selected ?? '');
-      setText(source, keys ? `輸入：鍵盤${keys.gate.message ? `｜${keys.gate.message}` : ''}` : canUseKeys ? '輸入：遙控器已斷線（按任一鍵盤操作鍵改用鍵盤）' : '輸入：遙控器');
+      setText(source, keys ? `${t('app.inputKeys')}${keys.gate.message ? ` | ${keys.gate.message}` : ''}` : t(canUseKeys ? 'app.inputLost' : 'app.inputRadio'));
       keyHelp(canUseKeys);
       controller(snap, now);
       wizard(snap);
@@ -170,11 +174,11 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
         samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? false,
         speed: display.playback?.speed ?? 1, label: f.label, canReplay: session.log.last !== null,
       });
-      metrics(f.attempt, session.log.streak, session.log.last ? '完成一次嘗試後顯示指標；上一次結果可按「回放上一次」或在「紀錄」查看' : maneuver ? `${maneuver.name}：${maneuver.description}` : null);
+      metrics(f.attempt, session.log.streak, session.log.last ? t('met.afterReset') : maneuver ? `${maneuverName(maneuver)}: ${maneuverDescription(maneuver)}` : null);
       history(session.log.all, display.selected);
       sound(f, f.sample.input.arm, f.replaying ? (display.playback?.playing ?? false) : advancing); // arm as simulated (demo, gate)
       badge.hidden = !f.replaying && !pause.paused;
-      setText(badge, f.replaying ? f.label : '已暫停（P 繼續）');
+      setText(badge, f.replaying ? f.label : t('app.paused'));
       scene.render(f.sample, view.rig, view.goggle, arena, {
         trail: f.upTo, ended: f.ended, ghosts: f.ghosts, showTrail: toggles.trail.checked, showGhosts: toggles.ghosts.checked, spread: toggles.spread.checked, showNose: toggles.nose.checked,
       });
@@ -191,6 +195,6 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
 function showFatal(error: unknown): never {
   const fatal = byId('fatal');
   fatal.hidden = false;
-  fatal.textContent = `程式錯誤，已停止：${error instanceof Error ? error.message : String(error)}\n請重新整理頁面；若重複發生，請回報此訊息。`;
+  fatal.textContent = t('error.fatal', { reason: error instanceof Error ? error.message : String(error) });
   throw error;
 }

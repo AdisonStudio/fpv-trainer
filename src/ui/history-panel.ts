@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import type { Attempt } from '../app/attempts';
 import { byId, h } from './dom';
 
@@ -5,8 +6,8 @@ import { byId, h } from './dom';
 export function createHistoryPanel(onSelect: (a: Attempt) => void): (attempts: readonly Attempt[], selected: Attempt | null) => void {
   const root = byId('history-panel');
   const list = h('ol', { reversed: true });
-  const note = h('p', { class: 'muted' }, '紀錄只存在這個分頁的記憶體，重新整理會清空（最多 20 筆）。點一筆即可回放。');
-  root.append(h('div', {}, h('h2', {}, '歷史紀錄'), note), list);
+  const note = h('p', { class: 'muted' }, t('history.note'));
+  root.append(h('div', {}, h('h2', {}, t('history.title')), note), list);
   let shownLast: Attempt | null | undefined;
   let shownSel: Attempt | null = null;
   return (attempts, selected) => {
@@ -19,6 +20,6 @@ export function createHistoryPanel(onSelect: (a: Attempt) => void): (attempts: r
       if (a.evaluation?.passed) li.append(' ✓');
       return li;
     }));
-    if (!attempts.length) list.replaceChildren(h('li', { class: 'muted' }, '還沒有紀錄'));
+    if (!attempts.length) list.replaceChildren(h('li', { class: 'muted' }, t('history.empty')));
   };
 }

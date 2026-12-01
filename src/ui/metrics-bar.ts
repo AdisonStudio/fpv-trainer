@@ -1,4 +1,6 @@
-import { LOSS_LABEL } from '../analysis/altitude-loss';
+import { t } from '../i18n/i18n';
+import { lossLabel, type LossKind } from '../analysis/altitude-loss';
+import { flagText, statusText } from '../maneuvers/evaluate';
 import type { Attempt } from '../app/attempts';
 import { byId, h } from './dom';
 
@@ -18,32 +20,32 @@ export function createMetricsBar(): (attempt: Attempt | null, streak: number, li
     shownStreak = streak;
     shownLive = live;
     if (!a) {
-      root.replaceChildren(h('h2', {}, '指標'), h('span', { class: 'muted' }, live ?? '完成一次嘗試後顯示指標與評估'));
+      root.replaceChildren(h('h2', {}, t('met.title')), h('span', { class: 'muted' }, live ?? t('met.empty')));
       return;
     }
     const m = a.metrics;
     const e = a.evaluation;
-    const items: (Node | string)[] = [h('h2', {}, a.label.split(' ')[0] ?? '指標')];
+    const items: (Node | string)[] = [h('h2', {}, a.label.split(' ')[0] ?? t('met.title'))];
     if (e) {
-      items.push(h('span', { class: `verdict ${e.passed ? 'ok' : e.status === '完成' ? '' : 'bad'}` }, e.status));
-      for (const flag of e.flags) items.push(h('span', { class: 'flag' }, `⚑ ${flag}`));
+      items.push(h('span', { class: `verdict ${e.passed ? 'ok' : e.status === 'complete' ? '' : 'bad'}` }, statusText(e.status)));
+      for (const flag of e.flags) items.push(h('span', { class: 'flag' }, `⚑ ${flagText(flag)}`));
     }
     items.push(
-      h('span', {}, `旋轉 ${f0(m.totalRotationDeg, '°')}`),
-      h('span', {}, `旋轉時間 ${f0(m.rotationTimeMs, 'ms')}`),
-      h('span', {}, `放桿 ${f0(m.releaseAngleDeg, '°')}`),
-      h('span', {}, `偏軸 roll ${m.offAxisDeg.roll.toFixed(0)}° / yaw ${m.offAxisDeg.yaw.toFixed(0)}°`),
-      h('span', {}, `最大掉高 ${f1(m.maxLoss, 'm')}`),
-      h('span', {}, `終點高度差 ${f1(m.endDiff, 'm')}`),
-      h('span', {}, `地面淨空 ${f1(m.groundClearance, 'm')}`),
+      h('span', {}, t('met.rotation', { v: f0(m.totalRotationDeg, '°') })),
+      h('span', {}, t('met.rotTime', { v: f0(m.rotationTimeMs, 'ms') })),
+      h('span', {}, t('met.release', { v: f0(m.releaseAngleDeg, '°') })),
+      h('span', {}, t('met.offAxis', { r: m.offAxisDeg.roll.toFixed(0), y: m.offAxisDeg.yaw.toFixed(0) })),
+      h('span', {}, t('met.maxLoss', { v: f1(m.maxLoss, 'm') })),
+      h('span', {}, t('met.endDiff', { v: f1(m.endDiff, 'm') })),
+      h('span', {}, t('met.ground', { v: f1(m.groundClearance, 'm') })),
     );
-    if (m.ceilingClearance !== null) items.push(h('span', {}, `天花板淨空 ${f1(m.ceilingClearance, 'm')}`));
-    items.push(h('span', {}, `改出 ${f0(m.recoveryTimeMs, 'ms')}`));
+    if (m.ceilingClearance !== null) items.push(h('span', {}, t('met.ceiling', { v: f1(m.ceilingClearance, 'm') })));
+    items.push(h('span', {}, t('met.recovery', { v: f0(m.recoveryTimeMs, 'ms') })));
     if (a.loss.main) {
       const sp = a.loss.split;
-      items.push(h('span', { class: 'cause', title: lossTitle(a) }, `掉高主因：${LOSS_LABEL[a.loss.main]}（重力 ${signed(sp.gravity)} m、推力 ${signed(sp.thrust)} m）`));
+      items.push(h('span', { class: 'cause', title: lossTitle(a) }, t('met.cause', { cause: lossLabel(a.loss.main), g: signed(sp.gravity), t: signed(sp.thrust) })));
     }
-    if (a.maneuver && a.mode === 'practice') items.push(h('span', {}, `連續達標 ${streak}/${a.maneuver.passStreak}${streak >= a.maneuver.passStreak ? ' ✓ 通過' : ''}`));
+    if (a.maneuver && a.mode === 'practice') items.push(h('span', {}, `${t('met.streak', { n: streak, need: a.maneuver.passStreak })}${streak >= a.maneuver.passStreak ? t('met.passed') : ''}`));
     root.replaceChildren(...items);
   };
 }
@@ -51,6 +53,6 @@ export function createMetricsBar(): (attempt: Attempt | null, streak: number, li
 function lossTitle(a: Attempt): string {
   const l = a.loss;
   const s = l.split;
-  return `高度變化 ${s.actual.toFixed(2)} m ≈ 初速 ${s.initialVelocity.toFixed(2)} + 重力 ${s.gravity.toFixed(2)} + 推力 ${s.thrust.toFixed(2)} + 阻力 ${s.drag.toFixed(2)}\n`
-    + (Object.entries(l.totals) as [keyof typeof LOSS_LABEL, number][]).map(([k, v]) => `${LOSS_LABEL[k]}：${v.toFixed(2)} m`).join('\n');
+  const head = t('met.split', { actual: s.actual.toFixed(2), v0: s.initialVelocity.toFixed(2), g: s.gravity.toFixed(2), t: s.thrust.toFixed(2), d: s.drag.toFixed(2) });
+  return `${head}\n${(Object.entries(l.totals) as [LossKind, number][]).map(([k, v]) => `${lossLabel(k)}: ${v.toFixed(2)} m`).join('\n')}`;
 }

@@ -3,43 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FPV 動作教練</title>
+  <title data-i18n="app.title">FPV 動作教練</title>
 </head>
 <body>
 <div id="app">
   <header class="topbar">
-    <strong>FPV 動作教練</strong>
-    <label>招式 <select id="maneuver-select"></select></label>
-    <label id="mode-wrap">模式 <select id="mode-select"></select></label>
-    <label title="M 鍵切換">飛控 <select id="flight-mode"></select></label>
-    <label title="L 鍵切換">版面 <select id="layout-select"></select></label>
-    <label>場地 <select id="arena-select"><option value="gym">室內體育館</option><option value="dome">巨蛋</option><option value="grass">空曠草地</option></select></label>
-    <span id="dummy-banner" class="warn" hidden>DUMMY INPUT：假資料，沒有讀取遙控器</span>
+    <strong data-i18n="app.title">FPV 動作教練</strong>
+    <label><span data-i18n="top.maneuver">招式</span> <select id="maneuver-select"></select></label>
+    <label id="mode-wrap"><span data-i18n="top.mode">模式</span> <select id="mode-select"></select></label>
+    <label data-i18n-title="top.flightTitle"><span data-i18n="top.flight">飛控</span> <select id="flight-mode"></select></label>
+    <label data-i18n-title="top.layoutTitle"><span data-i18n="top.layout">版面</span> <select id="layout-select"></select></label>
+    <label><span data-i18n="top.arena">場地</span> <select id="arena-select"><option value="gym" data-i18n="arena.gym">室內體育館</option><option value="dome" data-i18n="arena.dome">巨蛋</option><option value="grass" data-i18n="arena.grass">空曠草地</option></select></label>
+    <label><span data-i18n="top.lang">語言</span> <select id="lang-select"></select></label>
+    <span id="dummy-banner" class="warn" hidden data-i18n="top.dummy">DUMMY INPUT：假資料，沒有讀取遙控器</span>
     <span id="input-source" class="muted"></span>
     <span class="spacer"></span>
     <span id="sound-controls" class="sound"></span>
-    <span id="fps" class="muted" title="畫面更新率（目標 60 fps）"></span>
+    <span id="fps" class="muted" data-i18n-title="top.fpsTitle"></span>
     <span id="conn-pill" class="pill">Disconnected</span>
     <span id="conn-device" class="muted"></span>
   </header>
 
   <section class="ext panel">
-    <canvas id="ext-canvas" title="拖曳：旋轉視角　滾輪：縮放　雙擊：回到預設角度"></canvas>
+    <canvas id="ext-canvas" data-i18n-title="ext.canvasTitle"></canvas>
     <canvas id="alt-ruler" width="96" height="300"></canvas>
     <div class="toolbar top-left">
       <span id="view-buttons" class="seg"></span>
-      <button id="zoom-in" title="拉近（滾輪）">＋</button><button id="zoom-out" title="拉遠（滾輪）">－</button>
-      <label>機體 <select id="drone-scale"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>×</label>
+      <button id="zoom-in" data-i18n-title="ext.zoomIn">＋</button><button id="zoom-out" data-i18n-title="ext.zoomOut">－</button>
+      <label><span data-i18n="ext.scale">機體</span> <select id="drone-scale"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>×</label>
       <span id="chase-settings" hidden>
-        <label>距離 <input id="chase-distance" type="number" min="0.5" max="20" step="0.5" value="3"> m</label>
-        <label>高度 <input id="chase-height" type="number" min="-2" max="10" step="0.5" value="1"> m</label>
+        <label><span data-i18n="ext.distance">距離</span> <input id="chase-distance" type="number" min="0.5" max="20" step="0.5" value="3"> m</label>
+        <label><span data-i18n="ext.height">高度</span> <input id="chase-height" type="number" min="-2" max="10" step="0.5" value="1"> m</label>
       </span>
       <span class="sep"></span>
-      <label><input id="show-trail" type="checkbox" checked> 軌跡</label>
-      <button id="clear-trail" title="清除目前軌跡（不影響紀錄）">清除</button>
+      <label><input id="show-trail" type="checkbox" checked> <span data-i18n="ext.trail">軌跡</span></label>
+      <button id="clear-trail" data-i18n-title="ext.clearTitle" data-i18n="ext.clear">清除</button>
       <label><input id="show-ghosts" type="checkbox" checked> Ghost</label>
-      <label title="原地翻轉時把 ghost 依時間水平展開"><input id="ghost-spread" type="checkbox"> 展開</label>
-      <label title="青色箭頭指向機頭方向"><input id="show-nose" type="checkbox" checked> 機頭</label>
+      <label data-i18n-title="ext.spreadTitle"><input id="ghost-spread" type="checkbox"> <span data-i18n="ext.spread">展開</span></label>
+      <label data-i18n-title="ext.noseTitle"><input id="show-nose" type="checkbox" checked> <span data-i18n="ext.nose">機頭</span></label>
     </div>
     <div id="key-help" class="key-help" hidden></div>
     <div id="replay-badge" class="replay-badge" hidden></div>
@@ -48,7 +49,7 @@
       <p id="crash-reason"></p>
       <button id="reset-btn">Reset（R）</button>
     </div>
-    <button id="reset-corner" class="corner" title="回到起始位置">Reset（R）</button>
+    <button id="reset-corner" class="corner" data-i18n-title="ext.resetTitle">Reset（R）</button>
   </section>
 
   <div class="right">
@@ -61,9 +62,9 @@
         <span id="osd-rot" class="bl"></span><span id="osd-time" class="br"></span>
       </div>
       <div class="toolbar bottom">
-        <label>鏡頭角度 <input id="uptilt" type="range" min="0" max="60" step="1"> <output id="uptilt-v"></output>°</label>
+        <label><span data-i18n="goggle.uptilt">鏡頭角度</span> <input id="uptilt" type="range" min="0" max="60" step="1"> <output id="uptilt-v"></output>°</label>
         <label>FOV <input id="fov" type="range" min="70" max="150" step="1"> <output id="fov-v"></output>°</label>
-        <label title="地平線、俯仰刻度、航向帶、速度"><input id="show-osd-scale" type="checkbox" checked> 刻度</label>
+        <label data-i18n-title="goggle.scaleTitle"><input id="show-osd-scale" type="checkbox" checked> <span data-i18n="goggle.scale">刻度</span></label>
       </div>
     </section>
 
@@ -78,13 +79,13 @@
       </div>
       <div class="stick-side">
         <div id="v-arm" class="arm-state">DISARMED</div>
-        <label title="示範搖桿以橘色顯示"><input id="show-demo-stick" type="checkbox" checked> 示範對照</label>
-        <span class="legend"><i class="you"></i>你 <i class="demo"></i>示範</span>
+        <label data-i18n-title="sticks.demoTitle"><input id="show-demo-stick" type="checkbox" checked> <span data-i18n="sticks.demo">示範對照</span></label>
+        <span class="legend"><i class="you"></i><span data-i18n="sticks.you">你</span> <i class="demo"></i><span data-i18n="sticks.demoLegend">示範</span></span>
       </div>
     </section>
 
     <section class="causal panel">
-      <h2>因果：搖桿 → 角速度 → 姿態 → 推力</h2>
+      <h2 data-i18n="causal.title">因果：搖桿 → 角速度 → 姿態 → 推力</h2>
       <table id="causal"></table>
     </section>
   </div>
@@ -95,9 +96,9 @@
 
   <section class="bottom panel">
     <nav class="tabs" id="tabs">
-      <button data-tab="controller" class="on">遙控器</button>
-      <button data-tab="settings-panel">控制設定</button>
-      <button data-tab="history-panel">紀錄</button>
+      <button data-tab="controller" class="on" data-i18n="tab.controller">遙控器</button>
+      <button data-tab="settings-panel" data-i18n="tab.settings">控制設定</button>
+      <button data-tab="history-panel" data-i18n="tab.history">紀錄</button>
     </nav>
     <div id="controller" class="tab-body controller"></div>
     <div id="settings-panel" class="tab-body settings" hidden></div>
