@@ -337,7 +337,7 @@ c 是 center sensitivity，m 是 max rate，e 是 expo。
 
 ## 架構與非功能需求
 
-核心邏輯是不依賴瀏覽器與 Three.js 的純函式，用 composition 組合，資料單向流動。
+核心邏輯是不依賴瀏覽器與 Three.js 的純函式，用 composition 組合，資料單向流動。分層、技巧契約與第 2–5 級的擴充方式見 `docs/architecture.md`。
 
 | 模組 | 責任 |
 | --- | --- |
@@ -354,7 +354,7 @@ c 是 center sensitivity，m 是 max rate，e 是 expo。
 | 畫面 | 內顯筆電雙視角 60 fps |
 | 輸入延遲 | 取樣到畫面提交 p95 ≤ 33 ms；端到端另用高速攝影量測 |
 | 決定性 | 同一輸入紀錄在同一瀏覽器版本得到相同軌跡 |
-| 檔案大小 | TypeScript 程式 ≤ 300 行；翻譯表與純資料表不受限 |
+| 模組劃分 | 依 SOLID 以責任劃分（見 `docs/architecture.md`）；TypeScript 300 行是警訊而非切分依據；翻譯表與純資料表不受限 |
 | 錯誤處理 | 不吞例外，使用者看得到原因與處置 |
 | 測試 | 以行為測試；硬體用錄製資料重播 |
 | 資料 | 只存本機，無帳號、無上傳 |
