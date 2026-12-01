@@ -34,6 +34,10 @@ export const JA_CORE: CoreTable = {
   'wizard.unassigned': '{name} が未割り当て',
   'wizard.invalid': 'キャリブレーション結果が無効：{reason}',
   'wizard.confirmStatus': '確認してから保存してください。',
+  'wizard.prompt.pause': "（省略可）「一時停止」に使うスイッチかボタンを選びます：ON にしてから OFF に戻す（ボタンなら一度押す）。スイッチ：ON＝一時停止、ボタン：押すたびに切替。SD がおすすめ。",
+  'wizard.prompt.reset': "（省略可）「リセット」（スタート地点に戻ってやり直す）に使うスイッチかボタンを選びます：ON にしてから OFF に戻す（ボタンなら一度押す）。SE がおすすめ。",
+  'wizard.bindBound': "{kind} {index} に割り当てました。「次へ」を押してください。",
+  'wizard.bindWait': "切り替えを待っています。不要なら「次へ」でスキップ。",
 
   'input.profileInvalid': '設定ファイルが無効です（{reason}）。元データは {backup} に保存されています。キャリブレーションし直してください。',
   'input.editFailed': '{name} を変更できません：{reason}',

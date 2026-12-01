@@ -33,6 +33,10 @@ export const ZH_CORE = {
   'wizard.unassigned': '{name} 尚未指派',
   'wizard.invalid': '校正結果無效：{reason}',
   'wizard.confirmStatus': '請確認後保存。',
+  'wizard.prompt.pause': "（可略過）選一個開關或按鈕當「暫停」：切到 ON 再切回 OFF（按鈕就按一下）。開關：ON＝暫停；按鈕：按一下切換。建議 SD。",
+  'wizard.prompt.reset': "（可略過）選一個開關或按鈕當「重來」（回到起點重飛）：切到 ON 再切回 OFF（按鈕就按一下）。建議 SE。",
+  'wizard.bindBound': "已綁定 {kind} {index}。按「下一步」。",
+  'wizard.bindWait': "等待切換；不需要就按「下一步」略過。",
 
   'input.profileInvalid': '設定檔無效（{reason}）。原始資料已保留在 {backup}，請重新校正。',
   'input.editFailed': '無法修改 {name}：{reason}',

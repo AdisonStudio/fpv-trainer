@@ -238,4 +238,8 @@ export const UK_UI: UiTable = {
   'trail.rampHint': "Синій → червоний: мало → багато",
   'trail.thrustHint': "Червоний = тяга вниз; помаранчевий → зелений: частка ваги, яку тримає тяга",
   'trail.clickToJump': "Клацніть, щоб перейти до цього моменту",
+  'wiz.step.pause': "Пауза",
+  'wiz.step.reset': "Скидання",
+  'ctrl.pause': "Пауза",
+  'ctrl.reset': "Скидання",
 };

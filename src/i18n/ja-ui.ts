@@ -238,4 +238,8 @@ export const JA_UI: UiTable = {
   'trail.rampHint': "青→赤：低→高",
   'trail.thrustHint': "赤＝推力が下向き；橙→緑：重量を支える割合",
   'trail.clickToJump': "クリックでこの時点へ移動",
+  'wiz.step.pause': "一時停止",
+  'wiz.step.reset': "リセット",
+  'ctrl.pause': "一時停止",
+  'ctrl.reset': "リセット",
 };

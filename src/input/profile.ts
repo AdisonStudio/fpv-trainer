@@ -28,6 +28,8 @@ export interface Profile {
   axisRanges: AxisRange[]; // every raw axis, so channels can be reassigned without recalibrating
   channels: Record<StickChannel, AxisCal>;
   arm: ArmBinding;
+  pause?: ArmBinding; // optional radio control for pause (switch = hold, button = toggle)
+  reset?: ArmBinding; // optional radio control for reset (fires when it turns on)
   deadzone: number; // 0..MAX_DEADZONE, not applied to throttle
 }
 
@@ -47,14 +49,16 @@ function axisError(name: StickChannel, v: unknown): string | null {
   return null;
 }
 
-function armError(v: unknown): string | null {
-  if (!isObj(v) || !isIndex(v.index)) return 'arm: invalid binding';
-  if (v.kind === 'button') return typeof v.onPressed === 'boolean' ? null : 'arm: invalid button state';
+function bindingError(name: string, v: unknown): string | null {
+  if (!isObj(v) || !isIndex(v.index)) return `${name}: invalid binding`;
+  if (v.kind === 'button') return typeof v.onPressed === 'boolean' ? null : `${name}: invalid button state`;
   if (v.kind === 'axis') {
-    return isNum(v.threshold) && typeof v.onAbove === 'boolean' ? null : 'arm: invalid axis threshold';
+    return isNum(v.threshold) && typeof v.onAbove === 'boolean' ? null : `${name}: invalid axis threshold`;
   }
-  return 'arm: unknown kind';
+  return `${name}: unknown kind`;
 }
+
+const sameInput = (a: ArmBinding, b: ArmBinding) => a.kind === b.kind && a.index === b.index;
 
 /** Returns the profile when valid, or a human-readable reason it is not. */
 export function validateProfile(value: unknown): Profile | string {
@@ -77,10 +81,17 @@ export function validateProfile(value: unknown): Profile | string {
   }
   const indices = STICK_CHANNELS.map((n) => (channels[n] as AxisCal).index);
   if (new Set(indices).size !== indices.length) return 'two channels share one axis';
-  const armProblem = armError(value.arm);
-  if (armProblem) return armProblem;
-  const arm = value.arm as ArmBinding;
-  if (arm.kind === 'axis' && indices.includes(arm.index)) return 'arm uses a stick axis';
+  const bound: [string, ArmBinding][] = [];
+  for (const name of ['arm', 'pause', 'reset'] as const) {
+    if (name !== 'arm' && value[name] === undefined) continue; // pause / reset are optional
+    const problem = bindingError(name, value[name]);
+    if (problem) return problem;
+    const b = value[name] as ArmBinding;
+    if (b.kind === 'axis' && indices.includes(b.index)) return `${name} uses a stick axis`;
+    const clash = bound.find(([, other]) => sameInput(other, b));
+    if (clash) return `${name} uses the same input as ${clash[0]}`;
+    bound.push([name, b]);
+  }
   return value as unknown as Profile;
 }
 

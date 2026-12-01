@@ -47,14 +47,15 @@ interface ArmCandidate {
   on: number;
 }
 
-/** Detects an arm switch flipped ON then back OFF; returns the binding when complete. */
+/** Detects a switch flipped ON then back OFF (or a button pressed and released); returns the binding. */
 export class ArmDetector {
   private base: RawSample | null = null;
   private held: { c: ArmCandidate; since: number } | null = null;
   private on: ArmCandidate | null = null;
   private offSince: number | null = null;
 
-  constructor(private readonly stickAxes: readonly number[]) {}
+  /** `stickAxes` / `usedButtons`: inputs already taken (sticks, arm, pause) that must not be picked again. */
+  constructor(private readonly stickAxes: readonly number[], private readonly usedButtons: readonly number[] = []) {}
 
   get sawOn(): boolean {
     return this.on !== null;
@@ -87,7 +88,7 @@ export class ArmDetector {
 
   private candidate(sample: RawSample): ArmCandidate | null {
     const base = this.base!;
-    const b = sample.buttons.findIndex((p, i) => p !== (base.buttons[i] ?? false));
+    const b = sample.buttons.findIndex((p, i) => !this.usedButtons.includes(i) && p !== (base.buttons[i] ?? false));
     if (b >= 0) return { kind: 'button', index: b, base: Number(base.buttons[b] ?? false), on: Number(sample.buttons[b]) };
     const a = sample.axes.findIndex(
       (v, i) => !this.stickAxes.includes(i) && Math.abs(v - (base.axes[i] ?? v)) > ARM_JUMP,

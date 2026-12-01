@@ -34,6 +34,10 @@ export const EN_CORE: CoreTable = {
   'wizard.unassigned': '{name} not assigned',
   'wizard.invalid': 'Invalid calibration: {reason}',
   'wizard.confirmStatus': 'Check, then save.',
+  'wizard.prompt.pause': "(Optional) Pick a switch or button for \"Pause\": flip it ON then back OFF (or press the button once). Switch: ON = paused; button: each press toggles. SD suggested.",
+  'wizard.prompt.reset': "(Optional) Pick a switch or button for \"Reset\" (back to the start to fly again): flip it ON then back OFF (or press the button once). SE suggested.",
+  'wizard.bindBound': "Bound to {kind} {index}. Press \"Next\".",
+  'wizard.bindWait': "Waiting for a switch; press \"Next\" to skip if you don't need it.",
 
   'input.profileInvalid': 'Invalid profile ({reason}). Original data kept in {backup}; please recalibrate.',
   'input.editFailed': 'Cannot change {name}: {reason}',

@@ -52,6 +52,8 @@ class Bench {
     this.run(c, { arm: true }, 350);
     this.run(c, {}, 350);
     c.wizardNext();
+    c.wizardNext(); // pause control skipped
+    c.wizardNext(); // reset control skipped
     c.saveCalibration();
   }
 }

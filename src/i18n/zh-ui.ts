@@ -237,4 +237,8 @@ export const ZH_UI = {
   'trail.rampHint': "藍→紅：低→高",
   'trail.thrustHint': "紅＝推力向下；橘→綠：推力撐住重量的比例",
   'trail.clickToJump': "點一下跳到這個時刻",
+  'wiz.step.pause': "暫停",
+  'wiz.step.reset': "重來",
+  'ctrl.pause': "暫停",
+  'ctrl.reset': "重來",
 } as const;

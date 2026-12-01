@@ -7,9 +7,11 @@ export interface Sticks {
   pitch: number;
   roll: number;
   arm: boolean;
+  pauseButton: boolean; // momentary button 0
+  resetSwitch: boolean; // spare switch on axis 5
 }
 
-export const REST: Sticks = { throttle: 0, yaw: 0, pitch: 0, roll: 0, arm: false };
+export const REST: Sticks = { throttle: 0, yaw: 0, pitch: 0, roll: 0, arm: false, pauseButton: false, resetSwitch: false };
 
 /**
  * A made-up radio with a deliberately awkward layout: scrambled order, two inverted
@@ -28,9 +30,9 @@ export function scrambledRadio(sticks: Sticks, t: number): RawSample {
       centred(sticks.yaw), // 2: yaw
       centred(sticks.roll), // 3: roll
       sticks.arm ? 1 : -1, // 4: arm switch
-      -1, // 5: idle switch
+      sticks.resetSwitch ? 1 : -1, // 5: spare switch (idle unless used as the reset control)
     ],
-    buttons: [false, false],
+    buttons: [sticks.pauseButton, false],
   };
 }
 
@@ -68,5 +70,7 @@ export class Driver {
     this.hold({ arm: true }, 350);
     this.hold({ arm: false }, 350);
     this.wizard.next();
+    this.wizard.next(); // pause control: optional, skipped
+    this.wizard.next(); // reset control: optional, skipped
   }
 }

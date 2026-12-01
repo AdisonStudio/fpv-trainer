@@ -1,16 +1,43 @@
+import { RadioControls } from '../input/radio-controls';
 import type { Display } from './display';
+import type { InputSnapshot } from './input-controller';
 import { isTyping } from './view-controls';
 
+export interface PauseControl {
+  readonly paused: boolean;
+  /** Apply the radio's pause / reset controls (call once per frame). */
+  radio(snap: InputSnapshot): void;
+}
+
 /**
- * P: pauses/resumes the live simulation; during a replay it plays/pauses the replay instead.
- * A pause only freezes time — arm state and settings are untouched.
+ * Pause from the P key or a radio control, and reset from a radio control (R stays in the view
+ * controls). During a replay, pause plays/pauses the replay instead. A pause only freezes time —
+ * arm state and settings are untouched.
  */
-export function createPauseKey(display: Display): { readonly paused: boolean } {
-  const state = { paused: false };
-  window.addEventListener('keydown', (e) => {
-    if (e.code !== 'KeyP' || isTyping(e) || e.repeat) return;
+export function createPauseControl(display: Display, reset: () => void): PauseControl {
+  let paused = false;
+  const toggle = () => {
     if (display.playback) display.playback.togglePlay();
-    else state.paused = !state.paused;
+    else paused = !paused;
+  };
+  const set = (on: boolean) => {
+    if (display.playback) display.playback.playing = !on;
+    else paused = on;
+  };
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyP' && !isTyping(e) && !e.repeat) toggle();
   });
-  return state;
+  const controls = new RadioControls();
+  return {
+    get paused() {
+      return paused;
+    },
+    radio(snap) {
+      const usable = snap.connection === 'Ready' && !snap.wizard; // never while calibrating
+      const cmd = controls.update(usable ? snap.raw : null, usable ? snap.profile : null);
+      if (cmd.pause && 'toggle' in cmd.pause) toggle();
+      else if (cmd.pause) set(cmd.pause.set);
+      if (cmd.reset) reset();
+    },
+  };
 }

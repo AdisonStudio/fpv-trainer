@@ -238,4 +238,8 @@ export const EN_UI: UiTable = {
   'trail.rampHint': "Blue → red: low → high",
   'trail.thrustHint': "Red = thrust pointing down; orange → green: share of the weight held up",
   'trail.clickToJump': "Click to jump to this moment",
+  'wiz.step.pause': "Pause",
+  'wiz.step.reset': "Reset",
+  'ctrl.pause': "Pause",
+  'ctrl.reset': "Reset",
 };

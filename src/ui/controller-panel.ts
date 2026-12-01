@@ -28,6 +28,7 @@ export function createControllerPanel(input: InputController) {
   const conn = h('span');
   const rate = h('span');
   const armInfo = h('span', { class: 'muted' });
+  const bindInfo = h('span', { class: 'muted' }); // radio pause / reset controls
   const calibrate = h('button', { onclick: () => run(() => input.startCalibration()) }, t('ctrl.calibrate'));
   const clear = h('button', { onclick: () => run(() => input.clearCalibration()) }, t('ctrl.clear'));
   const axes = h('div', { class: 'axes' });
@@ -46,7 +47,7 @@ export function createControllerPanel(input: InputController) {
   }
 
   root.append(
-    h('div', {}, h('h2', {}, t('ctrl.title')), device, h('div', {}, `${t('ctrl.status')} `, conn), h('div', {}, `${t('ctrl.rate')} `, rate), h('div', {}, 'Arm ', armInfo), h('div', {}, calibrate, ' ', clear)),
+    h('div', {}, h('h2', {}, t('ctrl.title')), device, h('div', {}, `${t('ctrl.status')} `, conn), h('div', {}, `${t('ctrl.rate')} `, rate), h('div', {}, 'Arm ', armInfo), h('div', {}, bindInfo), h('div', {}, calibrate, ' ', clear)),
     h('div', { class: 'raw' }, h('h2', {}, t('ctrl.raw')), axes, buttons),
     h('div', {}, h('h2', {}, t('ctrl.mapping')), mapping, h('label', {}, 'Deadzone ', deadzone)),
   );
@@ -66,6 +67,7 @@ export function createControllerPanel(input: InputController) {
     setText(rate, !snap.rate ? (snap.raw ? t('ctrl.measuring') : '—') : `${t('ctrl.hz', { hz: snap.rate.hz.toFixed(0), ms: snap.rate.meanIntervalMs.toFixed(1) })}${snap.rate.slow ? t('ctrl.slow', { ms: SLOW_INTERVAL_MS }) : ''}`);
     rate.classList.toggle('err', !!snap.rate?.slow);
     setText(armInfo, armText(snap.profile?.arm));
+    setText(bindInfo, `${t('ctrl.pause')} ${armText(snap.profile?.pause)}　${t('ctrl.reset')} ${armText(snap.profile?.reset)}`);
     calibrate.disabled = !snap.raw || !!snap.wizard;
     clear.disabled = !snap.profile || !snap.selected;
 

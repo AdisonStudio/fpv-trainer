@@ -27,7 +27,7 @@ import { createWizardDialog } from '../ui/wizard-dialog';
 import { Display } from './display';
 import type { InputController } from './input-controller';
 import { createKeyboardInput } from './keyboard-input';
-import { createPauseKey } from './pause-key';
+import { createPauseControl } from './pause-control';
 import { createSoundDriver } from './sound-driver';
 import { Session } from './session';
 import { createTrainingControls } from './training-controls';
@@ -35,7 +35,6 @@ import { createViewControls, syncCamera } from './view-controls';
 
 const MAX_FRAME_MS = 250; // a long stall (debugger) must not fast-forward physics; hidden tabs pause anyway
 const INPUT_POLL_MS = 4; // same as tools/usb-test.html; browsers clamp timers to ≥ 4 ms
-
 /** Wires input → session → panels. Every panel reads the same displayed FlightSample each frame. */
 export function startApp(input: InputController, storage: KeyValueStore | null): void {
   const loaded = storage ? loadSettings(storage) : { settings: DEFAULT_SETTINGS, problem: null };
@@ -114,7 +113,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const flightMode = createFlightModeControl();
   createLayoutControl(storage);
   createLangControl(storage, () => session.log.all.length > 0);
-  const pause = createPauseKey(display);
+  const pause = createPauseControl(display, () => configure({})); // P key + radio pause / reset
   const sound = createSoundDriver(storage, notice);
   let controllerWasReady = false;
   let last = performance.now();
@@ -138,6 +137,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       last = now;
       const pageActive = document.visibilityState === 'visible' && document.hasFocus();
       const snap = input.tick(now, pageActive);
+      pause.radio(snap);
       controllerWasReady ||= snap.connection === 'Ready';
       const canUseKeys = snap.connection !== 'Ready' && !snap.wizard;
       const keys = keyboard(now, pageActive, canUseKeys, controllerWasReady);

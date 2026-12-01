@@ -6,7 +6,8 @@ import { armText } from './controller-panel';
 import { byId, guarded, h, setText } from './dom';
 
 const STEP_LABEL: Record<WizardStep, string> = {
-  range: t('wiz.step.range'), center: t('wiz.step.center'), throttle: 'Throttle', yaw: 'Yaw', pitch: 'Pitch', roll: 'Roll', arm: 'Arm', confirm: t('wiz.step.confirm'),
+  range: t('wiz.step.range'), center: t('wiz.step.center'), throttle: 'Throttle', yaw: 'Yaw', pitch: 'Pitch', roll: 'Roll', arm: 'Arm',
+  pause: t('wiz.step.pause'), reset: t('wiz.step.reset'), confirm: t('wiz.step.confirm'),
 };
 
 /** Modal calibration wizard; mirrors CalibrationWizard state, only "下一步" advances. */
@@ -63,7 +64,7 @@ export function createWizardDialog(input: InputController): (snap: InputSnapshot
       const a = w.assigned[n];
       return `${n}: ${a ? `axis ${a.index}${a.inverted ? t('wiz.inverted') : ''}` : '—'}`;
     });
-    setText(summary, `${parts.join('　')}　arm: ${armText(w.arm)}${w.step === 'confirm' ? t('wiz.confirmNote') : ''}`);
+    setText(summary, `${parts.join('　')}　arm: ${armText(w.arm)}　${t('ctrl.pause')}: ${armText(w.pause)}　${t('ctrl.reset')}: ${armText(w.reset)}${w.step === 'confirm' ? t('wiz.confirmNote') : ''}`);
     next.disabled = !w.canAdvance;
     next.hidden = w.step === 'confirm';
     save.hidden = w.step !== 'confirm';

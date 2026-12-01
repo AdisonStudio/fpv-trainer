@@ -3,7 +3,9 @@ import { PROFILE_VERSION, validateProfile, type ArmBinding, type Profile } from 
 import { STICK_CHANNELS, type RawSample, type StickChannel } from './types';
 import { ArmDetector, PushDetector, StillnessDetector, type PushStatus } from './wizard-detect';
 
-export const WIZARD_STEPS = ['range', 'center', 'throttle', 'yaw', 'pitch', 'roll', 'arm', 'confirm'] as const;
+export const WIZARD_STEPS = ['range', 'center', 'throttle', 'yaw', 'pitch', 'roll', 'arm', 'pause', 'reset', 'confirm'] as const;
+/** Steps that may be skipped with "Next" (radio controls for pause / reset). */
+const OPTIONAL: readonly WizardStep[] = ['pause', 'reset'];
 export type WizardStep = (typeof WIZARD_STEPS)[number];
 export const FULL_TRAVEL = 1.0; // raw units (of 2.0) counted as "moved through full travel"
 const NEEDED_AXES = 4;
@@ -18,6 +20,8 @@ export interface WizardView {
   travel: number[]; // max - min per axis
   assigned: Partial<Record<StickChannel, { index: number; inverted: boolean }>>;
   arm: ArmBinding | null;
+  pause: ArmBinding | null;
+  reset: ArmBinding | null;
 }
 
 function describePush(s: PushStatus): string {
@@ -39,6 +43,7 @@ export class CalibrationWizard {
   private rest: number[] | null = null;
   private assigned: WizardView['assigned'] = {};
   private arm: ArmBinding | null = null;
+  private extra: { pause: ArmBinding | null; reset: ArmBinding | null } = { pause: null, reset: null };
   private still = new StillnessDetector();
   private push: PushDetector | null = null;
   private armDetector: ArmDetector | null = null;
@@ -80,6 +85,13 @@ export class CalibrationWizard {
         this.assigned[step as StickChannel] = { index: result.index, inverted: result.inverted };
         this.ready = true;
       }
+    } else if (this.armDetector && (step === 'pause' || step === 'reset')) {
+      if (this.extra[step]) return;
+      const found = this.armDetector.feed(sample, now);
+      this.extra[step] = found;
+      this.status = found
+        ? t('wizard.bindBound', { kind: found.kind === 'button' ? 'button' : 'axis', index: found.index })
+        : this.armDetector.sawOn ? t('wizard.armSawOn') : t('wizard.bindWait');
     } else if (this.armDetector && !this.arm) {
       this.arm = this.armDetector.feed(sample, now);
       this.ready = this.arm !== null;
@@ -101,6 +113,7 @@ export class CalibrationWizard {
     if (step === 'center') this.rest = null;
     if ((STICK_CHANNELS as readonly string[]).includes(step)) delete this.assigned[step as StickChannel];
     if (step === 'arm') this.arm = null;
+    if (step === 'pause' || step === 'reset') this.extra[step] = null;
     this.enter();
   }
 
@@ -113,6 +126,8 @@ export class CalibrationWizard {
       travel: this.travel(),
       assigned: { ...this.assigned },
       arm: this.arm,
+      pause: this.extra.pause,
+      reset: this.extra.reset,
     };
   }
 
@@ -132,6 +147,8 @@ export class CalibrationWizard {
       axisRanges: ranges,
       channels: Object.fromEntries(STICK_CHANNELS.map((n) => [n, channel(n)])),
       arm: this.arm,
+      ...(this.extra.pause ? { pause: this.extra.pause } : {}),
+      ...(this.extra.reset ? { reset: this.extra.reset } : {}),
       deadzone: 0,
     });
     if (typeof result === 'string') throw new Error(t('wizard.invalid', { reason: result }));
@@ -144,16 +161,19 @@ export class CalibrationWizard {
 
   private enter(): void {
     const step = this.step;
-    this.ready = step === 'confirm';
-    this.status = step === 'confirm' ? t('wizard.confirmStatus') : t('wizard.waiting');
+    this.ready = step === 'confirm' || OPTIONAL.includes(step);
+    this.status = step === 'confirm' ? t('wizard.confirmStatus') : OPTIONAL.includes(step) ? t('wizard.bindWait') : t('wizard.waiting');
     this.still = new StillnessDetector();
     this.push = null;
     this.armDetector = null;
     if ((STICK_CHANNELS as readonly string[]).includes(step) && this.rest) {
       const owners = new Map(Object.entries(this.assigned).map(([name, a]) => [a.index, name]));
       this.push = new PushDetector(this.rest, owners);
-    } else if (step === 'arm') {
-      this.armDetector = new ArmDetector(Object.values(this.assigned).map((a) => a.index));
+    } else if (step === 'arm' || OPTIONAL.includes(step)) {
+      // Never offer an input that is already a stick, the arm switch or the pause control.
+      const taken = [this.arm, step === 'reset' ? this.extra.pause : null].filter((b): b is ArmBinding => b !== null);
+      const axes = [...Object.values(this.assigned).map((a) => a.index), ...taken.filter((b) => b.kind === 'axis').map((b) => b.index)];
+      this.armDetector = new ArmDetector(axes, taken.filter((b) => b.kind === 'button').map((b) => b.index));
     }
   }
 }
