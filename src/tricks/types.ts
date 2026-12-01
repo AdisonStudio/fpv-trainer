@@ -1,0 +1,46 @@
+import type { RateAxis } from '../fc/rates';
+import type { Level, Side, SkillKind } from '../skills/types';
+
+/**
+ * Level 2–3 tricks built from steps (docs/architecture.md §3): rotate a given angle about an axis,
+ * hold an attitude, then level out. The same steps drive the demo pilot; the judgement checks the
+ * flown rotations, the exit and the height budget. All numbers are [GUESS] until real flights.
+ */
+
+/** Throttle for a step: a stick value, hover, or holding the height the step started at. */
+export type StepThrottle = number | 'hover' | 'altitude' | { up: number; down: number }; // up/down: by attitude, as a pilot flies a loop
+
+export type Step =
+  | { kind: 'rotate'; axis: RateAxis; dir: 1 | -1; deg: number; throttle: StepThrottle; stick?: number } // stick (default full) until turned
+  | { kind: 'hold'; ms?: number; until?: 'slow'; roll?: number; pitch?: number; throttle: StepThrottle } // keep (or reach) an attitude
+  | { kind: 'level' }; // recover: level pitch and roll, brake the fall, settle
+
+/** What the flight must show. Rotations are pilot-sign degrees (side 'left' mirrors roll and yaw). */
+export interface TrickGoal {
+  rotations: Partial<Record<RateAxis, number>>; // required rotation about each axis
+  exitHeading?: 'same' | 'reversed'; // nose heading at the exit vs the entry
+  minAltitude?: number; // lowest allowed height above the ground, m
+  maxLoss?: number; // allowed height loss from the start, m
+  minGain?: number; // required height gain at the highest point (climbing tricks), m
+  minDrop?: number; // required height loss (a dive must dive), m
+  inverted?: { ms: number }; // must stay inverted (tilt ≥ 165°) at least this long
+  maxDrift?: number; // allowed horizontal distance from the start (tricks in place), m
+  stall?: { maxSpeed: number }; // speed must drop below this at some point (stall, flare)
+  stopWithin?: number; // flare: horizontal distance from the start of the flare to the stop, m
+  bankHold?: { deg: number; ms: number }; // knife edge: bank held at least this long
+  swings?: number; // tic-toc: pitch direction changes
+}
+
+export interface TrickDef {
+  id: string;
+  name: string; // FPV name (English)
+  level: Level;
+  kind: SkillKind;
+  sides: readonly Side[] | null; // mirrored roll/yaw for 'left'
+  start: { altitude: number; speed: number }; // held mid-air, moving forward at `speed` when released
+  steps: readonly Step[];
+  goal: TrickGoal;
+  timeoutMs: number;
+  /** Mistake versions: the same steps with some changed (and whether the result fails). */
+  mistakes: readonly { id: string; steps: readonly Step[]; fails: boolean }[];
+}

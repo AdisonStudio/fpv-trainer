@@ -41,11 +41,12 @@ describe('skill contract', () => {
     }
   });
 
-  it('capabilities match the kind of skill: drills have a course, maneuvers phases and segments', () => {
+  it('capabilities fit together: drills have a course; segments need phases; every skill offers practice', () => {
     for (const s of FLYABLE) {
       const run = s.configure(ctx(s.sides?.[0] ?? 'right'));
       if (s.level === 1) expect(hasCourse(run) && !hasPhases(run)).toBe(true);
-      else expect(hasPhases(run) && hasSegments(run)).toBe(true);
+      if (hasSegments(run)) expect(hasPhases(run) && s.modes.includes('segment')).toBe(true);
+      expect(s.modes).toContain('practice');
       if (hasSegments(run)) {
         const seg = run.segmentStart('rotate');
         expect(seg.demoOffset).toBeGreaterThan(0);

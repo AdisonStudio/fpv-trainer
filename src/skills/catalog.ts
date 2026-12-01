@@ -3,7 +3,11 @@ import { DOUBLE_BACKFLIP, DOUBLE_ROLL, FRONTFLIP, HALF_YAW, ROLL, YAW_SPIN } fro
 import { drillById } from '../drills/drills';
 import { DRILL_MISTAKES } from '../drills/drill-demo';
 import { drillSkill } from './drill-skill';
+import { ORBIT_DRILL } from '../drills/loop-drills';
 import { maneuverSkill } from './maneuver-skill';
+import { trickSkill } from './trick-skill';
+import { TRICKS } from '../tricks/defs';
+import type { TrickDef } from '../tricks/types';
 import type { Level, Side, Skill, SkillKind } from './types';
 
 /**
@@ -32,6 +36,9 @@ const drill = (id: string, name: string, sides = false): SkillEntry =>
 const trick = (level: Level, kind: SkillKind, name: string, needsReference = false): SkillEntry =>
   ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), level, kind, name, skill: null, needsReference });
 
+const trickById = (id: string): TrickDef => TRICKS.find((x) => x.id === id)!;
+const built = (d: TrickDef): SkillEntry => ({ id: d.id, level: d.level, kind: d.kind, name: d.name, skill: trickSkill(d), sides: !!d.sides });
+
 export const SKILLS: readonly SkillEntry[] = [
   drill('hover', 'Hover hold'),
   drill('altitude', 'Altitude control'),
@@ -43,7 +50,7 @@ export const SKILLS: readonly SkillEntry[] = [
   drill('circle', 'Circles and figure 8', true),
   drill('landing', 'Landing'),
 
-  trick(2, 'rotation', 'Half Roll'),
+  built(trickById('half-roll')),
   { id: ROLL.id, level: 2, kind: 'rotation', name: ROLL.name, skill: maneuverSkill(ROLL, 2, 'rotation') },
   { id: DOUBLE_ROLL.id, level: 2, kind: 'rotation', name: DOUBLE_ROLL.name, skill: maneuverSkill(DOUBLE_ROLL, 2, 'rotation') },
   { id: BACKFLIP.id, level: 2, kind: 'rotation', name: BACKFLIP.name, skill: maneuverSkill(BACKFLIP, 2, 'rotation') },
@@ -51,20 +58,20 @@ export const SKILLS: readonly SkillEntry[] = [
   { id: DOUBLE_BACKFLIP.id, level: 2, kind: 'rotation', name: DOUBLE_BACKFLIP.name, skill: maneuverSkill(DOUBLE_BACKFLIP, 2, 'rotation') },
   { id: HALF_YAW.id, level: 2, kind: 'rotation', name: HALF_YAW.name, skill: maneuverSkill(HALF_YAW, 2, 'rotation') },
   { id: YAW_SPIN.id, level: 2, kind: 'rotation', name: YAW_SPIN.name, skill: maneuverSkill(YAW_SPIN, 2, 'rotation') },
-  trick(2, 'mixed', 'Barrel Roll'),
-  trick(2, 'mixed', 'Dive'),
+  built(trickById('barrel-roll')),
+  built(trickById('dive')),
   trick(2, 'mixed', 'Reverse Dive'),
-  trick(2, 'mixed', 'Stall'),
-  trick(2, 'mixed', 'Flare'),
+  built(trickById('stall')),
+  built(trickById('flare')),
 
-  trick(3, 'mixed', 'Split-S'),
+  built(trickById('split-s')),
   trick(3, 'mixed', 'Reverse Split-S'),
-  trick(3, 'mixed', 'Immelmann'),
-  trick(3, 'mixed', 'Power Loop'),
-  trick(3, 'path', 'Orbit'),
+  built(trickById('immelmann')),
+  built(trickById('power-loop')),
+  { id: 'orbit', level: 3, kind: 'path', name: 'Orbit', skill: drillSkill(ORBIT_DRILL, 3), planned: { mistakes: DRILL_MISTAKES.orbit ?? [] }, sides: true },
   trick(3, 'path', 'Reverse Orbit'),
-  trick(3, 'mixed', 'Knife Edge'),
-  trick(3, 'mixed', 'Tic-Toc'),
+  built(trickById('knife-edge')),
+  built(trickById('tic-toc')),
   trick(3, 'mixed', 'Rewind'),
 
   trick(4, 'rotation', 'Inverted Yaw Spin'),

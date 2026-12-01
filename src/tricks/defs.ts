@@ -1,0 +1,74 @@
+import type { Step, StepThrottle, TrickDef } from './types';
+
+/**
+ * Level 2 (mixed) and Level 3 tricks as step data (FPV Training Matrix §3, §4 and §14.2). Every
+ * number is [GUESS]: the contract test checks that each correct demo passes and each mistake shows.
+ */
+const settle = (ms = 300): Step => ({ kind: 'hold', ms, throttle: 'hover' });
+const level: Step = { kind: 'level' };
+const rot = (axis: 'roll' | 'pitch' | 'yaw', dir: 1 | -1, deg: number, throttle: StepThrottle, stick = 1): Step => ({ kind: 'rotate', axis, dir, deg, throttle, stick });
+const swap = (steps: readonly Step[], i: number, step: Step): Step[] => steps.map((s, j) => (j === i ? step : s));
+
+const halfRoll: Step[] = [settle(400), rot('roll', 1, 180, 0.15), { kind: 'hold', ms: 300, throttle: 0.05 }, rot('roll', 1, 180, 0.2), level];
+const barrelRoll: Step[] = [settle(), rot('roll', 1, 360, 0.5), level]; // a quick roll while travelling: the line carries on
+const dive: Step[] = [settle(), rot('pitch', 1, 80, 0.15), { kind: 'hold', ms: 1200, throttle: 0.25 }, rot('pitch', -1, 80, 0.9), level];
+const stall: Step[] = [settle(), rot('pitch', -1, 60, 0.35), { kind: 'hold', until: 'slow', throttle: 0.35 }, rot('pitch', 1, 60, 0.4), level];
+const flare: Step[] = [{ kind: 'hold', ms: 300, throttle: 'altitude' }, rot('pitch', -1, 45, 'altitude'), { kind: 'hold', until: 'slow', throttle: 'altitude' }, level];
+const splitS: Step[] = [settle(), rot('roll', 1, 180, 0.12), rot('pitch', -1, 180, 0.5), level];
+const immelmann: Step[] = [settle(), rot('pitch', -1, 180, 0.7, 0.35), rot('roll', 1, 180, 0.3), level]; // a climbing half loop, then a half roll
+const powerLoop: Step[] = [settle(), rot('pitch', -1, 360, { up: 0.8, down: 0.05 }, 0.5), level]; // throttle on the bottom half, off over the top
+const knifeEdge: Step[] = [settle(), rot('roll', 1, 70, 'altitude'), { kind: 'hold', ms: 2000, roll: 70, throttle: 'altitude' }, rot('roll', -1, 70, 'altitude'), level];
+const ticToc = (amp: number[], throttle = 0.5): Step[] => [settle(), ...amp.map((deg, i) => rot('pitch', i % 2 ? 1 : -1, deg, throttle)), level];
+
+export const TRICKS: readonly TrickDef[] = [
+  {
+    id: 'half-roll', name: 'Half Roll', level: 2, kind: 'rotation', sides: ['right', 'left'], start: { altitude: 10, speed: 4 }, steps: halfRoll,
+    goal: { rotations: { roll: 360 }, inverted: { ms: 200 }, exitHeading: 'same', maxLoss: 4 } /* inverted it must fall */, timeoutMs: 8000,
+    mistakes: [{ id: 'over-rotate', steps: swap(swap(halfRoll, 1, rot('roll', 1, 230, 0.15)), 3, rot('roll', 1, 130, 0.2)), fails: true }],
+  },
+  {
+    id: 'barrel-roll', name: 'Barrel Roll', level: 2, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 10, speed: 6 }, steps: barrelRoll,
+    goal: { rotations: { roll: 360 }, exitHeading: 'same', maxLoss: 2 }, timeoutMs: 8000,
+    mistakes: [{ id: 'slow-roll', steps: swap(barrelRoll, 1, rot('roll', 1, 360, 0.5, 0.5)), fails: true }], // thrust points sideways too long: the line sinks
+  },
+  {
+    id: 'dive', name: 'Dive', level: 2, kind: 'mixed', sides: null, start: { altitude: 20, speed: 5 }, steps: dive,
+    goal: { rotations: { pitch: 80 }, minDrop: 5, minAltitude: 3, exitHeading: 'same' }, timeoutMs: 10_000,
+    mistakes: [{ id: 'late-pullout', steps: swap(dive, 2, { kind: 'hold', ms: 2600, throttle: 0.25 }), fails: true }],
+  },
+  {
+    id: 'stall', name: 'Stall', level: 2, kind: 'mixed', sides: null, start: { altitude: 10, speed: 6 }, steps: stall,
+    goal: { rotations: { pitch: -60 }, stall: { maxSpeed: 1.5 }, maxLoss: 2, exitHeading: 'same' }, timeoutMs: 10_000,
+    mistakes: [{ id: 'no-throttle', steps: swap(stall, 2, { kind: 'hold', until: 'slow', throttle: 0.05 }), fails: true }],
+  },
+  {
+    id: 'flare', name: 'Flare', level: 2, kind: 'mixed', sides: null, start: { altitude: 5, speed: 8 }, steps: flare,
+    goal: { rotations: { pitch: -45 }, stopWithin: 10, maxLoss: 1 }, timeoutMs: 8000,
+    mistakes: [{ id: 'weak-flare', steps: swap(flare, 1, rot('pitch', -1, 20, 'altitude')), fails: true }],
+  },
+  {
+    id: 'split-s', name: 'Split-S', level: 3, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 15, speed: 6 }, steps: splitS,
+    goal: { rotations: { roll: 180, pitch: -180 }, exitHeading: 'reversed', minAltitude: 3 }, timeoutMs: 10_000,
+    mistakes: [{ id: 'early-pull', steps: swap(splitS, 1, rot('roll', 1, 100, 0.12)), fails: true }], // pulls before it is inverted
+  },
+  {
+    id: 'immelmann', name: 'Immelmann', level: 3, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 8, speed: 7 }, steps: immelmann,
+    goal: { rotations: { pitch: -180, roll: 180 }, exitHeading: 'reversed', minGain: 2 }, timeoutMs: 10_000,
+    mistakes: [{ id: 'no-climb', steps: swap(immelmann, 1, rot('pitch', -1, 180, 0.2, 0.35)), fails: true }],
+  },
+  {
+    id: 'power-loop', name: 'Power Loop', level: 3, kind: 'mixed', sides: null, start: { altitude: 15, speed: 7 }, steps: powerLoop,
+    goal: { rotations: { pitch: -360 }, exitHeading: 'same', minGain: 3, maxLoss: 2 }, timeoutMs: 10_000,
+    mistakes: [{ id: 'flat-throttle', steps: swap(powerLoop, 1, rot('pitch', -1, 360, 0.6, 0.5)), fails: true }], // the same throttle all round: pushed down over the top
+  },
+  {
+    id: 'knife-edge', name: 'Knife Edge', level: 3, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 10, speed: 0 }, steps: knifeEdge,
+    goal: { rotations: { roll: 70 }, bankHold: { deg: 60, ms: 1500 }, maxLoss: 1.5 }, timeoutMs: 10_000,
+    mistakes: [{ id: 'low-bank', steps: swap(swap(knifeEdge, 1, rot('roll', 1, 40, 'altitude')), 2, { kind: 'hold', ms: 2000, roll: 40, throttle: 'altitude' }), fails: true }],
+  },
+  {
+    id: 'tic-toc', name: 'Tic-Toc', level: 3, kind: 'mixed', sides: null, start: { altitude: 10, speed: 0 }, steps: ticToc([60, 120, 120, 120, 120, 60]),
+    goal: { rotations: { pitch: -60 }, swings: 5, maxDrift: 3, maxLoss: 1.5 }, timeoutMs: 12_000,
+    mistakes: [{ id: 'sinking', steps: ticToc([60, 120, 120, 120, 120, 60], 0.25), fails: true }], // too little throttle on each swing
+  },
+];

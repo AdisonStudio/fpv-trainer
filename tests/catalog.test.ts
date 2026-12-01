@@ -9,7 +9,7 @@ describe('skill catalogue', () => {
   it('has unique ids, every level filled, and every flyable maneuver listed once', () => {
     expect(new Set(SKILLS.map((s) => s.id)).size).toBe(SKILLS.length);
     for (const level of LEVELS) expect(skillsOf(level).length).toBeGreaterThan(0);
-    expect(FLYABLE.map((s) => s.id)).toEqual(['hover', 'altitude', 'line', 'speed', 'sideways', 'reverse', 'turns', 'circle', 'landing', 'roll', 'double-roll', 'backflip', 'frontflip', 'double-backflip', 'half-yaw', 'yaw-spin']);
+    expect(FLYABLE.map((s) => s.id)).toEqual(['hover', 'altitude', 'line', 'speed', 'sideways', 'reverse', 'turns', 'circle', 'landing', 'half-roll', 'roll', 'double-roll', 'backflip', 'frontflip', 'double-backflip', 'half-yaw', 'yaw-spin', 'barrel-roll', 'dive', 'stall', 'flare', 'split-s', 'immelmann', 'power-loop', 'orbit', 'knife-edge', 'tic-toc']);
     expect(skillById('backflip')?.level).toBe(2);
     expect(skillsOf(1).map((s) => s.id)).toEqual(['hover', 'altitude', 'line', 'speed', 'sideways', 'reverse', 'turns', 'circle', 'landing']);
   });
@@ -20,6 +20,17 @@ describe('skill catalogue', () => {
       for (const key of ['name', 'desc', 'success', ...s.planned!.mistakes.map((m) => `mistake.${m}`)]) {
         expect(tOr(`skill.${s.id}.${key}`, MISSING), `${lang} skill.${s.id}.${key}`).not.toBe(MISSING);
       }
+    }
+  });
+});
+
+describe('flyable skills in every language', () => {
+  it.each(LANGS)('%s: every flyable skill has a name, a description, and named mistakes', (lang) => {
+    setLang(lang);
+    for (const s of FLYABLE) {
+      expect(s.name().length, s.id).toBeGreaterThan(0);
+      expect(s.description().length, `${lang} ${s.id} description`).toBeGreaterThan(0);
+      for (const m of s.mistakes()) expect(m.name, `${lang} ${s.id} mistake ${m.id}`).not.toBe(m.id);
     }
   });
 });

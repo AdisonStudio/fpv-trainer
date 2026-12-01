@@ -1,7 +1,7 @@
 import type { Vec3 } from '../math/vec3';
 
 /** Level 1 drills (spec 第一級：基本功). */
-export type DrillId = 'hover' | 'altitude' | 'line' | 'speed' | 'sideways' | 'reverse' | 'turns' | 'circle' | 'landing';
+export type DrillId = 'hover' | 'altitude' | 'line' | 'speed' | 'sideways' | 'reverse' | 'turns' | 'circle' | 'landing' | 'orbit';
 /** Variant: which way the drill is flown (left/right), or the figure 8 (circle drill only). */
 export type DrillSide = 'left' | 'right' | 'eight';
 
@@ -40,6 +40,8 @@ export interface Check {
   unit: string;
   target: string; // shown as is, e.g. "< 1 m"
   ok: boolean;
+  /** Which part of the move it scores (spec §14.6: entry, execution and exit are scored separately). */
+  group?: 'entry' | 'execution' | 'exit';
 }
 
 export interface DrillResult {
