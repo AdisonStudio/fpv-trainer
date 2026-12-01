@@ -10,6 +10,14 @@ npm test
 npm run build
 ```
 
+### 部署到 GitHub Pages
+網站是純靜態檔案（`npm run build` → `dist/`），沒有後端；設定只存在瀏覽器。
+1. 在 GitHub 建立 repo 並 push `main`。
+2. repo 的 Settings → Pages → Build and deployment → Source 選 **GitHub Actions**。
+3. 之後每次 push `main`，`.github/workflows/deploy.yml` 會先跑測試，通過才 build 並部署到 `https://<帳號>.github.io/<repo>/`。
+
+`vite.config.ts` 用相對路徑（`base: './'`），放在任何子路徑都能運作；build 時會產生 `LICENSES.txt`（本專案 MIT 與 three.js 的授權），標題列 ⓘ 有模擬限制聲明與授權連結。
+
 網址參數（可存成書籤）：
 
 | 參數 | 作用 |
