@@ -33,10 +33,12 @@ const insightsOf = (e: Evaluation): Insight[] => (e.loss.main
   : []);
 
 /**
- * A data-defined maneuver (rotation tracking, phases, scripted flip demo) as a skill. Practice
+ * A data-defined maneuver (rotation tracking, phases, scripted flip demo) as a skill. Roll and yaw
+ * tricks have both sides (left mirrors the direction); flips about pitch have none. Practice
  * starts held mid-air at the maneuver's start; segments start where the demo enters a phase.
  */
 export function maneuverSkill(base: ManeuverDef, level: Level, kind: SkillKind): Skill {
+  const sided = base.axis !== 'pitch'; // rolls and yaw spins go either way; flips do not
   return {
     id: base.id,
     level,
@@ -44,12 +46,13 @@ export function maneuverSkill(base: ManeuverDef, level: Level, kind: SkillKind):
     name: () => maneuverName(base),
     description: () => maneuverDescription(base),
     modes: ['demo', 'segment', 'practice'],
-    sides: null,
+    sides: sided ? ['right', 'left'] : null,
     suitability: 'full',
     mistakes: () => (base.mistakes ?? []).map((m) => ({ id: m.id, name: mistakeName(base, m), fails: m.fails !== false, phase: m.phase, hint: mistakeHint(base, m) })),
     configure(ctx): SkillRun & HasPhases & HasSegments & HasLiveTracking {
+      const mirrored = sided && ctx.side === 'left' ? { ...base, direction: -base.direction as 1 | -1 } : base; // left = the stick the other way
       const def = effectiveManeuver({
-        maneuver: base, startAltitude: ctx.startAltitude ?? base.start.altitude,
+        maneuver: mirrored, startAltitude: ctx.startAltitude ?? base.start.altitude,
         demo: ctx.punchThrottle === undefined ? null : { ...base.demo, punchThrottle: ctx.punchThrottle },
       })!;
       const config = { drone: ctx.drone, arena: ctx.arena, fc: ctx.fc };

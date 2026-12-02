@@ -41,6 +41,24 @@ describe('skill contract', () => {
     }
   });
 
+  it('roll and yaw tricks go either way: the left demo turns the other way round', () => {
+    for (const id of ['roll', 'double-roll', 'half-yaw', 'yaw-spin']) {
+      const skill = FLYABLE.find((s) => s.id === id)!;
+      expect(skill.sides).toEqual(['right', 'left']);
+      const axis = id.includes('yaw') ? 'yaw' : 'roll';
+      const turn = (side: Side) => { const d = skill.configure(ctx(side)).demo(null).samples; return d[d.length - 1]!.rotation[axis] - d[0]!.rotation[axis]; };
+      expect(Math.sign(turn('left')), id).toBe(-Math.sign(turn('right')));
+      expect(skill.configure(ctx('left')).judge(skill.configure(ctx('right')).demo(null).samples).success, `${id}: the right-hand flight does not pass as left`).toBe(false);
+    }
+  });
+
+  it('yaw tricks put the yaw on the left stick (Mode 2) and leave the right stick centred', () => {
+    const run = FLYABLE.find((s) => s.id === 'yaw-spin')!.configure(ctx('left'));
+    const entry = hasPhases(run) ? run.phases.find((p) => p.id === 'entry')! : null;
+    expect(entry?.left).toContain('Yaw');
+    expect(entry?.right).not.toContain('Yaw');
+  });
+
   it('capabilities fit together: drills have a course; segments need phases; every skill offers practice', () => {
     for (const s of FLYABLE) {
       const run = s.configure(ctx(s.sides?.[0] ?? 'right'));
