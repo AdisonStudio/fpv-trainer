@@ -34,7 +34,7 @@ export function trickSkill(def: TrickDef): Skill {
     configure(ctx): SkillRun {
       const side = ctx.side;
       const origin = ctx.arena.start;
-      const state = airborneAt(add(origin, vec3(0, def.start.altitude, 0)), IDENTITY, vec3(0, 0, -def.start.speed));
+      const state = airborneAt(add(origin, vec3(0, def.start.altitude, 0)), IDENTITY, vec3((def.start.sideSpeed ?? 0) * (side === 'left' ? -1 : 1), 0, -def.start.speed));
       const config = { drone: ctx.drone, arena: ctx.arena, fc: ctx.fc };
       let cache: { first: FlightSample | undefined; n: number; result: SkillResult } | null = null;
       return {

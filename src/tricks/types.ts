@@ -41,7 +41,7 @@ export interface TrickDef {
   level: Level;
   kind: SkillKind;
   sides: readonly Side[] | null; // mirrored roll/yaw for 'left'
-  start: { altitude: number; speed: number }; // held mid-air, moving forward at `speed` (negative: backward) when released
+  start: { altitude: number; speed: number; sideSpeed?: number }; // held mid-air, moving forward at `speed` (negative: backward) and right at `sideSpeed` (mirrored for left) when released
   venue?: ArenaId; // where it fits (the gym is 15 m high and 43 m wide)
   steps: readonly Step[];
   goal: TrickGoal;

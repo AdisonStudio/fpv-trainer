@@ -7,6 +7,7 @@ import { ORBIT_DRILL, TRIPPY_SPIN_DRILL } from '../drills/loop-drills';
 import { maneuverSkill } from './maneuver-skill';
 import { trickSkill } from './trick-skill';
 import { TRICKS } from '../tricks/defs';
+import { ADVANCED_TRICKS } from '../tricks/defs-advanced';
 import type { TrickDef } from '../tricks/types';
 import type { Level, Side, Skill, SkillKind } from './types';
 
@@ -36,7 +37,8 @@ const drill = (id: string, name: string, sides = false): SkillEntry =>
 const trick = (level: Level, kind: SkillKind, name: string, needsReference = false): SkillEntry =>
   ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), level, kind, name, skill: null, needsReference });
 
-const trickById = (id: string): TrickDef => TRICKS.find((x) => x.id === id)!;
+const ALL_TRICKS = [...TRICKS, ...ADVANCED_TRICKS];
+const trickById = (id: string): TrickDef => ALL_TRICKS.find((x) => x.id === id)!;
 const built = (d: TrickDef): SkillEntry => ({ id: d.id, level: d.level, kind: d.kind, name: d.name, skill: trickSkill(d), sides: !!d.sides });
 
 export const SKILLS: readonly SkillEntry[] = [
@@ -63,6 +65,10 @@ export const SKILLS: readonly SkillEntry[] = [
   built(trickById('reverse-dive')),
   built(trickById('stall')),
   built(trickById('flare')),
+  built(trickById('tornado-dive')),
+  built(trickById('look-back')),
+  built(trickById('flippy-floppy')),
+  built(trickById('cali-slide')),
 
   built(trickById('split-s')),
   built(trickById('reverse-split-s')),
@@ -72,17 +78,30 @@ export const SKILLS: readonly SkillEntry[] = [
   built(trickById('knife-edge')),
   built(trickById('tic-toc')),
   built(trickById('rewind')),
+  built(trickById('throw-back')),
+  built(trickById('reverse-power-loop')),
+  built(trickById('sideways-power-loop')),
+  built(trickById('corkscrew')),
+  built(trickById('wacky-roll')),
+  built(trickById('sideways-rewind')),
+  built(trickById('shove-it')),
 
-  trick(4, 'rotation', 'Inverted Yaw Spin'),
-  trick(4, 'mixed', 'Juicy Flick', true),
-  trick(4, 'mixed', 'Matty Flip', true),
-  trick(4, 'mixed', 'Rodeo Flip', true),
-  trick(4, 'mixed', 'Hurricane Flip', true),
+  built(trickById('inverted-yaw-spin')),
+  built(trickById('juicy-flick')),
+  built(trickById('matty-flip')),
+  built(trickById('double-flip-matty')),
+  built(trickById('roll-matty')),
+  built(trickById('rodeo-flip')),
+  built(trickById('hurricane-flip')),
+  built(trickById('makita-flip')),
+  built(trickById('laser-flip')),
+  built(trickById('vanny-roll')),
+  built(trickById('sick-flip')),
   trick(4, 'mixed', 'Coin Toss', true),
-  trick(4, 'mixed', 'Laser Flip', true),
 
   { id: 'trippy-spin', level: 5, kind: 'path', name: 'Trippy Spin', skill: drillSkill(TRIPPY_SPIN_DRILL, 5), planned: { mistakes: DRILL_MISTAKES['trippy-spin'] ?? [] }, sides: true },
-  trick(5, 'mixed', "Rubik's Cube"),
+  built(trickById('rubik-s-cube')),
+  built(trickById('double-flip-inverted-yaw-spin')),
   trick(5, 'mixed', 'Power Loop → Roll → Dive'),
   trick(5, 'mixed', 'Weak-side flow'),
 ];
