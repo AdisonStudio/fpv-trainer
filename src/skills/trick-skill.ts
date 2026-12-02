@@ -26,6 +26,7 @@ export function trickSkill(def: TrickDef): Skill {
     modes: ['demo', 'practice'],
     sides: def.sides,
     suitability: 'full',
+    venue: def.venue,
     mistakes: () => def.mistakes.map((m) => {
       const name = tOr(`skill.${def.id}.mistake.${m.id}`, m.id);
       return { id: m.id, name, fails: m.fails, phase: null, hint: name };

@@ -2,7 +2,7 @@ import type { DroneSpec } from '../config/drone';
 import type { FcSettings } from '../fc/command';
 import type { RateAxis } from '../fc/rates';
 import type { DemoRun } from '../maneuvers/demo';
-import type { Arena } from '../physics/arena';
+import type { Arena, ArenaId } from '../physics/arena';
 import type { DroneState } from '../physics/state';
 import type { FlightSample } from '../sim/sample';
 import type { Check, DrillSide, Mark } from '../drills/types';
@@ -97,5 +97,7 @@ export interface Skill {
   sides: readonly Side[] | null; // null = one way only
   mistakes(): readonly MistakeInfo[];
   suitability: Suitability;
+  /** Where it is flown (its references or its room), switched to when picked; absent = any arena. */
+  venue?: ArenaId;
   configure(ctx: SkillContext): SkillRun;
 }

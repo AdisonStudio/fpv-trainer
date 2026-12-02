@@ -1,5 +1,6 @@
 import type { RateAxis } from '../fc/rates';
 import type { Level, Side, SkillKind } from '../skills/types';
+import type { ArenaId } from '../physics/arena';
 
 /**
  * Level 2–3 tricks built from steps (docs/architecture.md §3): rotate a given angle about an axis,
@@ -11,8 +12,8 @@ import type { Level, Side, SkillKind } from '../skills/types';
 export type StepThrottle = number | 'hover' | 'altitude' | { up: number; down: number }; // up/down: by attitude, as a pilot flies a loop
 
 export type Step =
-  | { kind: 'rotate'; axis: RateAxis; dir: 1 | -1; deg: number; throttle: StepThrottle; stick?: number } // stick (default full) until turned
-  | { kind: 'hold'; ms?: number; until?: 'slow'; roll?: number; pitch?: number; throttle: StepThrottle } // keep (or reach) an attitude
+  | { kind: 'rotate'; axis: RateAxis; dir: 1 | -1; deg: number; throttle: StepThrottle; stick?: number; also?: Partial<Record<RateAxis, number>> } // stick (default full) until turned; `also`: other sticks held meanwhile
+  | { kind: 'hold'; ms?: number; until?: 'slow' | 'apex'; roll?: number; pitch?: number; throttle: StepThrottle } // keep (or reach) an attitude; until slow (horizontal) or the top of a climb
   | { kind: 'level' }; // recover: level pitch and roll, brake the fall, settle
 
 /** What the flight must show. Rotations are pilot-sign degrees (side 'left' mirrors roll and yaw). */
@@ -28,7 +29,7 @@ export interface TrickGoal {
   inverted?: { ms: number }; // must stay inverted (tilt ≥ 165°) at least this long
   noseUpFall?: { ms: number }; // reverse dive: nose up (≥ 45°) while falling (> 2 m/s) at least this long
   maxDrift?: number; // allowed horizontal distance from the start (tricks in place), m
-  stall?: { maxSpeed: number }; // speed must drop below this at some point (stall, flare)
+  stall?: { maxSpeed: number; ms?: number }; // horizontal speed must drop below this (flare); with ms: the whole speed, for that long (hanging at the top)
   stopWithin?: number; // flare: horizontal distance from the start of the flare to the stop, m
   bankHold?: { deg: number; ms: number }; // knife edge: bank held at least this long
   swings?: number; // tic-toc: pitch direction changes
@@ -40,7 +41,8 @@ export interface TrickDef {
   level: Level;
   kind: SkillKind;
   sides: readonly Side[] | null; // mirrored roll/yaw for 'left'
-  start: { altitude: number; speed: number }; // held mid-air, moving forward at `speed` when released
+  start: { altitude: number; speed: number }; // held mid-air, moving forward at `speed` (negative: backward) when released
+  venue?: ArenaId; // where it fits (the gym is 15 m high and 43 m wide)
   steps: readonly Step[];
   goal: TrickGoal;
   timeoutMs: number;

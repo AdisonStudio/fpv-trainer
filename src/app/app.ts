@@ -66,22 +66,22 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
   window.addEventListener('error', (e) => send(errorEvent(e.error ?? e.message)));
   window.addEventListener('unhandledrejection', (e) => send(errorEvent(e.reason)));
   const options: PhaseOptions = { segment: 'prep', startAltitude: 10, punchThrottle: 0.6 };
-  /** Path skills (drills, Orbit, Trippy Spin) are laid out on the grass field: its trees are the references. */
-  const onGrass = (skill: Skill | null): boolean => skill?.kind === 'path';
+  /** The arena a skill is flown in, when it has one (drills on the grass field, big tricks in the dome). */
+  const venueOf = (skill: Skill | null) => (skill?.venue ? ARENAS[skill.venue] : null);
   let inputType: EventContext['inputType'] = 'keyboard'; // what flies right now, for statistics
   const context = (): EventContext => ({ lang: getLang(), stickMode: stickMode(), inputType });
   const send = (e: AnalyticsEvent) => analytics.event(e.name, e.params);
   const training = createTrainingControls((c) => {
     send(skillSelectEvent(c, context()));
-    const grass = onGrass(c.skill) ? ARENAS.grass : null;
-    configure({ skill: c.skill, mode: c.mode, mistake: c.mistake, side: c.side, ...(grass && { arena: grass }) });
-    if (grass) byId<HTMLSelectElement>('arena-select').value = grass.id;
+    const venue = venueOf(c.skill);
+    configure({ skill: c.skill, mode: c.mode, mistake: c.mistake, side: c.side, ...(venue && { arena: venue }) });
+    if (venue) byId<HTMLSelectElement>('arena-select').value = venue.id;
     if (c.skill && c.skill.level >= 2) flightMode.set('acro'); // tricks need Acro; drills keep the pilot's mode
     if (c.skill) pause.set(true); // wait for ▶ / P to start
   }, progress, storage);
   const choice = training.initial;
   const session = new Session({
-    drone: DEFAULT_DRONE, arena: onGrass(choice.skill) ? ARENAS.grass : ARENAS[prefs.arena], fc: activeFc(settings), skill: choice.skill, mode: choice.mode,
+    drone: DEFAULT_DRONE, arena: venueOf(choice.skill) ?? ARENAS[prefs.arena], fc: activeFc(settings), skill: choice.skill, mode: choice.mode,
     segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, punchThrottle: null, mistake: choice.mistake, side: choice.side,
   });
   /** Any change of skill/mode/arena/options restarts the attempt; errors are shown, not thrown. */
@@ -100,7 +100,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
     else training.setSide(side); // reconfigures and waits for ▶
   }
   let sceneArena: ArenaId = 'gym';
-  const view = createViewControls(settings.camera, onGrass(choice.skill) ? { ...prefs, arena: 'grass' } : prefs, savePrefs, {
+  const view = createViewControls(settings.camera, venueOf(choice.skill) ? { ...prefs, arena: venueOf(choice.skill)!.id } : prefs, savePrefs, {
     onArena: (id: ArenaId) => configure({ arena: ARENAS[id] }),
     onDroneScale: (s) => scene.setDroneScale(s),
     onReset: () => nextAttempt(),

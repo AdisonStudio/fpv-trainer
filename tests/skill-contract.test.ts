@@ -1,3 +1,4 @@
+import { LANGS, setLang, tOr } from '../src/i18n/i18n';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_DRONE } from '../src/config/drone';
 import { FLYABLE } from '../src/skills/catalog';
@@ -66,6 +67,17 @@ describe('skill contract', () => {
       const run = s.configure(ctx(s.sides?.[0] ?? 'right'));
       for (const c of run.judge(run.demo(null).samples).checks) expect(c.group, `${s.id} ${c.id}`).toMatch(/^(entry|execution|exit)$/);
     }
+  });
+
+  it('every check a skill reports has a name in every language', () => {
+    for (const lang of LANGS) {
+      setLang(lang);
+      for (const s of FLYABLE) {
+        const run = s.configure(ctx(s.sides?.[0] ?? 'right'));
+        for (const c of run.judge(run.demo(null).samples).checks) expect(tOr(`drill.check.${c.id}`, ''), `${lang} ${s.id} check ${c.id}`).not.toBe('');
+      }
+    }
+    setLang('zh-TW');
   });
 
   it('capabilities fit together: drills have a course; segments need phases; every skill offers practice', () => {

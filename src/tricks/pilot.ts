@@ -56,6 +56,7 @@ export function flyTrick(steps: readonly Step[], side: Side, start: DroneState, 
     if (step.kind === 'rotate') {
       const sign = step.dir * mirror(step.axis, side);
       frame[step.axis] = sign * (step.stick ?? 1); // a loop is flown with part stick, a flip with full stick
+      for (const [axis, v] of Object.entries(step.also ?? {}) as [RateAxis, number][]) frame[axis] = v * mirror(axis, side);
       frame.throttle = throttleFor(step.throttle);
       const lead = LEAD_DEG * (axisRate(step.stick ?? 1, rates, step.axis) / axisRate(1, rates, step.axis)); // slower rotation, less carry-over
       next = sign * (s.rotation[step.axis] - entered.rot[step.axis]) >= step.deg - lead;
@@ -63,7 +64,7 @@ export function flyTrick(steps: readonly Step[], side: Side, start: DroneState, 
       if (step.roll !== undefined) frame.roll = toward('roll', step.roll * mirror('roll', side));
       if (step.pitch !== undefined) frame.pitch = toward('pitch', step.pitch);
       frame.throttle = throttleFor(step.throttle);
-      next = step.until === 'slow' ? Math.hypot(s.state.vel.x, s.state.vel.z) < 1 : t - entered.t >= (step.ms ?? 0);
+      next = step.until === 'slow' ? Math.hypot(s.state.vel.x, s.state.vel.z) < 1 : step.until === 'apex' ? s.state.vel.y <= 0 : t - entered.t >= (step.ms ?? 0);
     } else {
       frame.pitch = toward('pitch', 0);
       frame.roll = toward('roll', 0);

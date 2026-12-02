@@ -12,6 +12,7 @@ export function drillSkill(def: DrillDef, level: Level = 1): Skill {
   return {
     id: def.id,
     level,
+    venue: 'grass', // the trees are the references
     kind: 'path',
     name: () => drillName(def.id),
     description: () => tOr(`skill.${def.id}.desc`, ''),

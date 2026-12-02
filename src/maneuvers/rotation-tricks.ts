@@ -29,7 +29,7 @@ function rotationTrick(id: string, name: string, axis: RateAxis, direction: 1 | 
     rotationDeg: deg,
     doneDeg: deg - 10,
     startRateDps: 100,
-    start: { altitude: 10, pitchDeg: 0, speed: 0 },
+    start: { altitude: 10, pitchDeg: 0, speed: 3 }, // in forward flight (Tricktionary #3–#8)
     phases: PHASE_IDS.map((p) => ({ id: p, name: '', goal: '', throttle: '', stick: '' })),
     ghostStepDeg: 45,
     recovery: DEFAULT_RECOVERY,

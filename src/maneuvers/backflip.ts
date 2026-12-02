@@ -11,7 +11,7 @@ export const BACKFLIP: ManeuverDef = {
   rotationDeg: 360,
   doneDeg: 350, // [GUESS]
   startRateDps: 100, // [GUESS]
-  start: { altitude: 10, pitchDeg: 0, speed: 0 }, // [GUESS]
+  start: { altitude: 10, pitchDeg: 0, speed: 3 }, // in forward flight (Tricktionary #4) [GUESS]
   phases: [
     { id: 'prep', name: '1 準備', goal: '確認位置、空間、起始高度與輸入', throttle: '維持懸停', stick: '置中' },
     { id: 'entry', name: '2 起翻', goal: '起跳並開始向後旋轉', throttle: '短暫加油後收油', stick: 'pitch 往下拉（向後翻）' },

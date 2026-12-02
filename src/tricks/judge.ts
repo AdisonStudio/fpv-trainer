@@ -65,7 +65,8 @@ export function judgeTrick(def: TrickDef, side: Side, samples: readonly FlightSa
     }
     execution.push(atLeast('swings', swings, g.swings, ''));
   }
-  if (g.stall) execution.push(atMost('minSpeed', Math.min(...flown.slice(10).map((s) => horizontal(s.state.vel, vec3()))), g.stall.maxSpeed, 'm/s'));
+  if (g.stall?.ms) execution.push(atLeast('hang', longestRun(flown, (s) => length(s.state.vel) < g.stall!.maxSpeed) / 1000, g.stall.ms / 1000, 's'));
+  else if (g.stall) execution.push(atMost('minSpeed', Math.min(...flown.slice(10).map((s) => horizontal(s.state.vel, vec3()))), g.stall.maxSpeed, 'm/s'));
   if (g.stopWithin) {
     const flareAt = flown.findIndex((s) => attitudeDeg(s.state.q).pitch < -15); // nose up = flaring
     const stop = flareAt < 0 ? null : flown.slice(flareAt).find((s) => horizontal(s.state.vel, vec3()) < 0.5);
