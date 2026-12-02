@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -26,5 +27,15 @@ function licenses(): Plugin {
   };
 }
 
+/** The site version for problem reports: the git commit it was built from. */
+function appVersion(): string {
+  try {
+    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+  } catch (e) {
+    console.warn('No git commit for the version (not a git checkout?); using "dev".', e);
+    return 'dev';
+  }
+}
+
 // base './': the site works from any sub-path, e.g. https://<user>.github.io/<repo>/
-export default defineConfig({ base: './', plugins: [licenses()] });
+export default defineConfig({ base: './', plugins: [licenses()], define: { __APP_VERSION__: JSON.stringify(appVersion()) } });

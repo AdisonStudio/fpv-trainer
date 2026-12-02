@@ -3,7 +3,7 @@ import type { KeyValueStore } from '../input/profile-store';
 import { DEFAULT_STICK_MODE, parseStickMode, STICK_MODES, type StickMode } from '../input/stick-mode';
 import { byId, h } from './dom';
 
-const STICK_MODE_KEY = 'fpv-trainer.stickMode';
+export const STICK_MODE_KEY = 'fpv-trainer.stickMode';
 
 /** The stick-mode picker on the sticks panel; returns the current mode (remembered in the browser). */
 export function createStickModeControl(storage: KeyValueStore | null): () => StickMode {

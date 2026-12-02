@@ -294,4 +294,7 @@ export const EN_UI: UiTable = {
   'about.analytics': "Usage statistics (Google Analytics): only skill ids, modes, practice results, failed checks, whether calibration worked and error messages; no personal data, settings or flight records, and no advertising. Now:",
   'about.analyticsOn': "allowed",
   'about.analyticsOff': "not allowed",
+  'feedback.link': "Requests / feedback (no sign-in, no attachments)",
+  'feedback.auto': "Write the steps above. Below is added automatically to help reproduce it (no personal data, settings or flight records; delete it if you prefer):",
+  'feedback.withFiles': "Requests / feedback (attachments, Google sign-in)",
 };

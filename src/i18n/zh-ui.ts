@@ -293,4 +293,7 @@ export const ZH_UI = {
   'about.analytics': "使用統計（Google Analytics）：只送技巧 id、模式、練習結果、未通過的檢查項、校正是否完成與錯誤訊息；不送個人資料、設定或飛行紀錄，不用於廣告。目前：",
   'about.analyticsOn': "已允許",
   'about.analyticsOff': "未允許",
+  'feedback.link': "需求／問題反饋（不需登入，無法附檔）",
+  'feedback.auto': "以上請寫下重現步驟。以下是自動附上的資訊，幫助重現問題（不含個人資料、設定或飛行紀錄；不想附可以刪掉）：",
+  'feedback.withFiles': "需求／問題反饋（可附檔，需登入 Google）",
 } as const;

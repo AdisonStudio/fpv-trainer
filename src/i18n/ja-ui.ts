@@ -294,4 +294,7 @@ export const JA_UI: UiTable = {
   'about.analytics': "利用統計（Google Analytics）：技の id、モード、練習結果、不合格のチェック項目、キャリブレーションの成否、エラー内容のみ。個人情報・設定・飛行記録は送らず、広告には使いません。現在：",
   'about.analyticsOn': "許可済み",
   'about.analyticsOff': "未許可",
+  'feedback.link': "要望・問題のフィードバック（ログイン不要、ファイル添付不可）",
+  'feedback.auto': "上に再現手順を書いてください。以下は再現のために自動で添付した情報です（個人情報・設定・飛行記録は含みません。不要なら削除してください）：",
+  'feedback.withFiles': "要望・問題のフィードバック（ファイル添付可、Google ログイン必要）",
 };

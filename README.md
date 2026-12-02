@@ -128,6 +128,7 @@ npm run build
 | 使用統計（GA4 `G-EBLV4PLD8G`）：所有人先問同意，允許前不載入也不送；可在「!」→「聲明」改；本機與 `?track=0` 不送 | 單元 + headless（擋掉 Google 連線，檢查 dataLayer）✓ | **GA 即時報表與 DebugView（`?debug_mode=1`）看得到事件** |
 | Tricktionary 對齊：Stall、Reverse Split-S、Barrel Roll、Knife Edge 重做；新增 24 招（第 2–5 級，等級為草案）；Rewind 加回；大動作自動用巨蛋 | 契約測試 ✓（每招、每方向、每個錯誤示範）、headless ✓ | **對照範例影片看示範像不像**；等級分配 |
 | 範例影片（`src/config/videos.json`）：招式選單說明與階段面板開新分頁 | 單元 ✓（id 必須存在、https） | 連結時間點正確 |
+| 需求／問題反饋（右下「!」）：兩份 Google 表單，點擊時預先填入診斷資訊（網址、版本、語言、搖桿 Mode、瀏覽器、最近錯誤）；網站不放 email | 單元 + headless ✓；不需登入的表單實測可預先填入 | **登入後開「可附檔」那份，確認「如何重現」有預先填入** |
 | 搖桿 Mode 1／2／3：搖桿畫面、示範對照、階段提示、校正提示跟著換手 | 單元 + headless ✓ | **用 Mode 1／3 的遙控器實際校正與飛一次** |
 
 Phase 1、2 的實機項目：Pocket 已讀取成功、更新頻率實測移動時約 **180 Hz**（2026-12-01，Edge；門檻 ≥ 約 67 Hz，通過）；校正精靈、方向、SD 暫停／SE 重來實測正常；畫面 **120 fps**（等於 120 Hz 螢幕上限，目標 60 fps，通過）。

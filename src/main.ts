@@ -14,6 +14,10 @@ import { createTracking } from './analytics/consent';
 import { loadGa4 } from './analytics/ga4';
 import { GA_MEASUREMENT_ID } from './config/analytics';
 import { createConsentBanner } from './ui/consent-banner';
+import { FEEDBACK } from './config/feedback';
+import { RecentErrors } from './feedback/recent-errors';
+import { diagnosticsText, prefillUrl } from './feedback/report';
+import { STICK_MODE_KEY } from './ui/stick-mode-control';
 
 const dummyMode = () => ['dummy', 'dummy-flight'].includes(new URLSearchParams(location.search).get('input') ?? '');
 import './style.css';
@@ -32,7 +36,13 @@ applyStatic(document);
 syncUrl({ lang: getLang() }); // ?lang=zh → ?lang=zh-TW; a shared link keeps the language
 const tracking = createTracking(GA_MEASUREMENT_ID, dummyMode() ? null : storage, location, loadGa4);
 const openHelp = createAbout(storage, !startsAtOnce(location.search), tracking); // a link that plays at once is not interrupted
-createSponsor(openHelp);
+const errors = new RecentErrors();
+errors.listen(window);
+const reportLink = (form: string) => prefillUrl(form, FEEDBACK.diagnosticsEntry, diagnosticsText(t('feedback.auto'), {
+  url: location.href, version: __APP_VERSION__, lang: getLang(), stickMode: storage?.getItem(STICK_MODE_KEY) ?? '2',
+  userAgent: navigator.userAgent, viewport: `${innerWidth}×${innerHeight}`, errors: errors.all,
+}));
+createSponsor(openHelp, { withFiles: () => reportLink(FEEDBACK.withFiles), plain: () => reportLink(FEEDBACK.form) });
 createConsentBanner(tracking, () => openHelp('about'));
 
 // ?input=dummy / dummy-flight run scripted fake sticks (no hardware) for layout checks only.
