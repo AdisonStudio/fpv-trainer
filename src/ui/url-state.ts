@@ -3,6 +3,9 @@
  * be copied and shared as it is. Unrelated parameters (layout, input…) are kept.
  */
 
+/** ?start=1: a skill opened from a link starts at once instead of waiting for ▶. */
+export const startsAtOnce = (search: string): boolean => new URLSearchParams(search).get('start') === '1';
+
 /** `search` with `changes` applied: a value sets the parameter, null removes it. */
 export function withParams(search: string, changes: Readonly<Record<string, string | null>>): string {
   const params = new URLSearchParams(search);

@@ -42,7 +42,7 @@ function fromStored(raw: unknown): ViewPrefs {
 }
 
 /**
- * Stored choices, then URL overrides (?view=, ?arena=, ?flight=, bookmarkable). An unreadable
+ * Stored choices, then URL overrides (?view=, ?arena=, ?flight=, ?speed=, bookmarkable). An unreadable
  * stored copy is reported in the console and the defaults are used.
  */
 export function loadViewPrefs(storage: KeyValueStore | null, search: string): ViewPrefs {
@@ -54,10 +54,11 @@ export function loadViewPrefs(storage: KeyValueStore | null, search: string): Vi
   }
   let prefs = fromStored(raw);
   const url = new URLSearchParams(search);
-  for (const [key, param] of [['view', 'view'], ['arena', 'arena'], ['flightMode', 'flight']] as const) {
+  for (const [key, param] of [['view', 'view'], ['arena', 'arena'], ['flightMode', 'flight'], ['replaySpeed', 'speed']] as const) {
     const v = url.get(param);
-    const tried = v === null ? prefs : fromStored({ ...prefs, [key]: v });
-    if (tried[key] === v) prefs = tried; // an invalid value leaves the stored choice alone
+    const value = key === 'replaySpeed' && v !== null ? Number(v) : v;
+    const tried = v === null ? prefs : fromStored({ ...prefs, [key]: value });
+    if (tried[key] === value) prefs = tried; // an invalid value leaves the stored choice alone
   }
   return prefs;
 }

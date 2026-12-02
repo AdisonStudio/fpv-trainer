@@ -1,14 +1,16 @@
-import { t, type Key } from '../i18n/i18n';
+import { getLang, t, type Key } from '../i18n/i18n';
+import { PLAYBACK_SPEEDS } from '../record/player';
+import { linksText, skillLinks, type LinkOptions } from './skill-links';
 import type { KeyValueStore } from '../input/profile-store';
-import { byId, h } from './dom';
+import { byId, h, setText } from './dom';
 
 /**
  * ⓘ in the title bar: the help — quick start, how practice works, tips, shareable links — and the
- * disclaimer (spec: 頁面明示模擬限制), local-only data and licences. Opens on Quick Start at the
- * first visit.
+ * disclaimer (spec: 頁面明示模擬限制), local-only data and licences, and a link to every demo. Opens
+ * on Quick Start at the first visit (not when a link starts a demo at once).
  */
-const SECTIONS = ['start', 'practice', 'tips', 'links', 'about'] as const;
-type Section = (typeof SECTIONS)[number];
+export const SECTIONS = ['start', 'practice', 'tips', 'links', 'list', 'about'] as const;
+export type Section = (typeof SECTIONS)[number];
 export const HELP_SEEN_KEY = 'fpv-trainer.helpSeen';
 
 /** The UI's own labels, so the help names buttons and tabs exactly as they read on screen. */
@@ -22,6 +24,7 @@ const labels = () => ({
 const lines = (key: Key) => h('ul', {}, ...t(key, labels()).split('\n').map((line) => h('li', {}, line.startsWith('?') ? h('code', {}, line) : line)));
 
 function body(section: Section): Node[] {
+  if (section === 'list') return linkList();
   if (section !== 'about') return [lines(`help.${section}.body` as Key)];
   return [
     h('p', { class: 'warn-text' }, t('about.disclaimer')),
@@ -30,7 +33,39 @@ function body(section: Section): Node[] {
   ];
 }
 
-export function createAbout(storage: KeyValueStore | null): void {
+/** Every skill's demo links (correct move and mistakes) in the current language, with speed and start options, and a copy-all button. */
+function linkList(): Node[] {
+  const base = `${location.origin}${location.pathname}`;
+  const options: LinkOptions = { speed: 0.5, start: true };
+  const list = h('div', { class: 'link-list' });
+  const note = h('span', { class: 'muted' });
+  const render = () => {
+    const links = skillLinks(base, getLang(), options);
+    list.replaceChildren(...[...new Set(links.map((l) => l.level))].flatMap((level) => [
+      h('h3', {}, `${level} ${t(`skill.level.${level}` as Key)}`),
+      h('ul', {}, ...links.filter((l) => l.level === level).map((l) => h('li', {}, `${l.label} `, h('a', { href: l.url, target: '_blank', rel: 'noopener' }, h('code', {}, l.url))))),
+    ]));
+    return links;
+  };
+  let links = render();
+  const speed = h('select', { onchange: () => { options.speed = Number(speed.value); links = render(); } }, ...PLAYBACK_SPEEDS.map((v) => h('option', { value: String(v) }, `${v}×`)));
+  speed.value = String(options.speed);
+  const start = h('input', { type: 'checkbox', checked: true, onchange: () => { options.start = start.checked; links = render(); } });
+  const copy = h('button', { onclick: () => {
+    navigator.clipboard.writeText(linksText(links)).then(
+      () => setText(note, t('help.list.copied')),
+      (e: unknown) => setText(note, t('help.list.copyFail', { reason: String(e) })),
+    );
+  } }, t('help.list.copy'));
+  return [
+    h('p', {}, t('help.list.intro')),
+    h('div', { class: 'link-opts' }, h('label', {}, `${t('help.list.speed')} `, speed), h('label', {}, start, ` ${t('help.list.start')}`), copy, note),
+    list,
+  ];
+}
+
+/** Builds the help dialog; returns a function that opens it at a section. */
+export function createAbout(storage: KeyValueStore | null, autoOpen = true): (section: Section) => void {
   const dialog = byId<HTMLDialogElement>('about');
   const content = h('div', { class: 'help-body' });
   const tabs = SECTIONS.map((s) => h('button', { class: 'help-tab', onclick: () => show(s) }, t(`help.${s}.title` as Key)));
@@ -44,19 +79,18 @@ export function createAbout(storage: KeyValueStore | null): void {
     content,
     h('div', { class: 'actions' }, h('button', { onclick: () => dialog.close() }, t('about.close'))),
   );
-  byId('about-btn').addEventListener('click', () => {
-    show('start');
-    dialog.showModal();
-  });
+  const open = (section: Section) => {
+    show(section);
+    if (!dialog.open) dialog.showModal();
+  };
+  byId('about-btn').addEventListener('click', () => open('start'));
   let seen = true;
   try {
     seen = storage?.getItem(HELP_SEEN_KEY) === '1' || storage === null; // no storage: do not open on every visit
-    if (!seen) storage?.setItem(HELP_SEEN_KEY, '1');
+    if (!seen && autoOpen) storage?.setItem(HELP_SEEN_KEY, '1'); // a link that starts at once does not use up the first visit
   } catch (error) {
     console.warn('Help: storage unavailable, so Quick Start is not opened automatically.', error);
   }
-  if (!seen) {
-    show('start');
-    dialog.showModal();
-  }
+  if (!seen && autoOpen) open('start');
+  return open;
 }

@@ -9,7 +9,7 @@ import { createAbout } from './ui/about';
 import { createSponsor } from './ui/sponsor';
 import { byId } from './ui/dom';
 import { LANG_KEY } from './ui/lang-control';
-import { syncUrl } from './ui/url-state';
+import { startsAtOnce, syncUrl } from './ui/url-state';
 import './style.css';
 
 // Language first: every panel is built once, in the chosen language.
@@ -24,8 +24,8 @@ try {
 setLang(detectLang(saved, new URLSearchParams(location.search).get('lang'), navigator.languages));
 applyStatic(document);
 syncUrl({ lang: getLang() }); // ?lang=zh → ?lang=zh-TW; a shared link keeps the language
-createAbout(storage);
-createSponsor();
+const openHelp = createAbout(storage, !startsAtOnce(location.search)); // a link that plays at once is not interrupted
+createSponsor(openHelp);
 
 // ?input=dummy / dummy-flight run scripted fake sticks (no hardware) for layout checks only.
 const mode = new URLSearchParams(location.search).get('input');

@@ -20,6 +20,7 @@ import { createPhasePanel, type PhaseOptions } from '../ui/phase-panel';
 import { createSettingsPanel } from '../ui/settings-panel';
 import { createStickView } from '../ui/stick-view';
 import { createStickModeControl } from '../ui/stick-mode-control';
+import { startsAtOnce, syncUrl } from '../ui/url-state';
 import { createTimeline } from '../ui/timeline';
 import { createTrailMenu } from '../ui/trail-menu';
 import { createTrailInspect } from '../ui/trail-inspect';
@@ -53,7 +54,10 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const scene = new SceneView(byId<HTMLCanvasElement>('ext-canvas'), byId<HTMLCanvasElement>('goggle-canvas'));
   const prefs = loadViewPrefs(storage, location.search);
   const savePrefs = viewPrefsSaver(storage, prefs);
-  const display = new Display(prefs.replaySpeed, (s) => savePrefs({ replaySpeed: s }));
+  const display = new Display(prefs.replaySpeed, (s) => {
+    savePrefs({ replaySpeed: s });
+    syncUrl({ speed: s === 1 ? null : String(s) }); // the address bar keeps the chosen speed
+  });
   const progress = new Progress(storage);
   const options: PhaseOptions = { segment: 'prep', startAltitude: 10, punchThrottle: 0.6 };
   /** Path skills (drills, Orbit, Trippy Spin) are laid out on the grass field: its trees are the references. */
@@ -128,7 +132,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const flightMode = createFlightModeControl(choice.skill && choice.skill.level >= 2 ? 'acro' : prefs.flightMode, (m) => savePrefs({ flightMode: m }));
   createLayoutControl(storage);
   createLangControl(storage, () => session.log.all.length > 0);
-  const pause = createPauseControl(display, () => nextAttempt(), !!choice.skill); // P key + radio pause / reset; a maneuver waits for ▶
+  const pause = createPauseControl(display, () => nextAttempt(), !!choice.skill && !startsAtOnce(location.search)); // P key + radio pause / reset; a maneuver waits for ▶
   const sound = createSoundDriver(storage, notice);
   let controllerWasReady = false;
   let last = performance.now();
