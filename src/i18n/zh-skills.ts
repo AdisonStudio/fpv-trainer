@@ -205,4 +205,7 @@ export const ZH_SKILLS = {
   'side.rotation.weak': "弱邊加練",
   'trick.entry.leftYaw': "維持懸停油門，{axis} 往{dir}推到底",
   'trick.rotate.leftYaw': "維持懸停油門與 {axis}，接近 {deg}° 前放開",
+  'check.group.entry': "進場",
+  'check.group.execution': "執行",
+  'check.group.exit': "出場",
 } as const;

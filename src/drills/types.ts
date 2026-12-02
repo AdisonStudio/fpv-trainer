@@ -41,8 +41,13 @@ export interface Check {
   target: string; // shown as is, e.g. "< 1 m"
   ok: boolean;
   /** Which part of the move it scores (spec §14.6: entry, execution and exit are scored separately). */
-  group?: 'entry' | 'execution' | 'exit';
+  group?: CheckGroup;
+  /** A yes/no check (e.g. a settled exit): shown as ✓ or ✗ only, without value or target. */
+  binary?: boolean;
 }
+
+export type CheckGroup = 'entry' | 'execution' | 'exit';
+export const CHECK_GROUPS: readonly CheckGroup[] = ['entry', 'execution', 'exit'];
 
 export interface DrillResult {
   done: boolean; // the attempt is over (finished, timed out or crashed)

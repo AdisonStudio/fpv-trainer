@@ -206,4 +206,7 @@ export const JA_SKILLS: SkillTable = {
   'side.rotation.weak': "苦手側を多めに",
   'trick.entry.leftYaw': "ホバリングのスロットルを保ち、{axis} を{dir}いっぱいに",
   'trick.rotate.leftYaw': "スロットルと {axis} を保ち、{deg}° の手前で離す",
+  'check.group.entry': "進入",
+  'check.group.execution': "実行",
+  'check.group.exit': "脱出",
 };

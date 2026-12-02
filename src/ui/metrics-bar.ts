@@ -3,6 +3,7 @@ import { lossLabel, type LossKind } from '../analysis/altitude-loss';
 import type { Attempt } from '../training/attempt-types';
 import { byId, h } from './dom';
 import { checkText } from '../drills/text';
+import { CHECK_GROUPS, type Check } from '../drills/types';
 import type { SkillProgress } from '../training/progress';
 
 /** "Recent ✓ ✓ ✗ ✓ — passed" for the attempt's skill, side and flight mode. */
@@ -12,6 +13,22 @@ const progressText = (p: SkillProgress): string =>
 const f1 = (v: number | null, unit: string) => (v === null ? '—' : `${v.toFixed(1)} ${unit}`);
 const f0 = (v: number | null, unit: string) => (v === null ? '—' : `${v.toFixed(0)} ${unit}`);
 const signed = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
+
+/**
+ * The checks, grouped by the part of the move they score (spec §14.6: entry, execution, exit), each
+ * group led by its own verdict; checks without a group follow as they are.
+ */
+function checkItems(checks: readonly Check[]): Node[] {
+  const item = (c: Check) => h('span', { class: c.ok ? '' : 'flag' }, checkText(c));
+  const out: Node[] = [];
+  for (const g of CHECK_GROUPS) {
+    const own = checks.filter((c) => c.group === g);
+    if (!own.length) continue;
+    const ok = own.every((c) => c.ok);
+    out.push(h('span', { class: `group ${ok ? 'ok' : 'bad'}` }, `${t(`check.group.${g}`)} ${ok ? '✓' : '✗'}`), ...own.map(item));
+  }
+  return [...out, ...checks.filter((c) => !c.group).map(item)];
+}
 
 /** Metrics row for the attempt on screen (spec 指標列). Rebuilt only when the attempt changes. */
 export function createMetricsBar(): (attempt: Attempt | null, progress: SkillProgress | null, live: string | null) => void {
@@ -34,7 +51,7 @@ export function createMetricsBar(): (attempt: Attempt | null, progress: SkillPro
       root.replaceChildren(h('h2', {}, a.label.split(' ')[0] ?? t('met.title')),
         h('span', { class: `verdict ${r.success ? 'ok' : 'bad'}` }, r.done ? t(r.success ? 'drill.passed' : 'drill.failed') : t('status.incomplete')),
         ...r.flags.map((f) => h('span', { class: 'flag' }, `⚑ ${tOr(`flag.${f}`, f)}`)),
-        ...r.checks.map((c) => h('span', { class: c.ok ? '' : 'flag' }, checkText(c))),
+        ...checkItems(r.checks),
         ...r.insights.map((i) => h('span', { class: 'cause', title: lossTitle(a) }, i.text)),
         ...(p ? [h('span', {}, p)] : []));
       return;

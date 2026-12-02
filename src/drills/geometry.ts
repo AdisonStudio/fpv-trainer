@@ -32,6 +32,9 @@ export const atMost = (id: string, value: number, limit: number, unit: string, l
 export const atLeast = (id: string, value: number, limit: number, unit: string, label = `≥ ${limit} ${unit}`): Check =>
   ({ id, value, unit, target: label, ok: value >= limit });
 
+/** A yes/no check, shown as ✓ / ✗ only. */
+export const passFail = (id: string, ok: boolean): Check => ({ id, value: ok ? 1 : 0, unit: '', target: '', ok, binary: true });
+
 /** Finished result: success only when every check passes and nothing crashed. */
 export function finished(checks: Check[], crashed: boolean): DrillResult {
   return { done: true, success: !crashed && checks.every((c) => c.ok), checks, step: null };

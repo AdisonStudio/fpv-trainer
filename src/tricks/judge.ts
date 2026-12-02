@@ -3,7 +3,7 @@ import { pilotRates, RATE_AXES } from '../fc/rates';
 import { t } from '../i18n/i18n';
 import { rotate, tiltDeg } from '../math/quat';
 import { DEG, length, vec3, type Vec3 } from '../math/vec3';
-import { atLeast, atMost, headingError } from '../drills/geometry';
+import { atLeast, atMost, headingError, passFail } from '../drills/geometry';
 import type { Check } from '../drills/types';
 import type { FlightSample } from '../sim/sample';
 import type { Side, SkillResult } from '../skills/types';
@@ -76,7 +76,7 @@ export function judgeTrick(def: TrickDef, side: Side, samples: readonly FlightSa
   if (g.minDrop) execution.push(atLeast('heightDrop', height(first) - Math.min(...flown.map(height)), g.minDrop, 'm'));
   if (g.minGain) execution.push(atLeast('heightGain', Math.max(...flown.map(height)) - height(first), g.minGain, 'm'));
 
-  const exitChecks: Check[] = [atLeast('exitStable', exit ? 1 : 0, 1, '', '✓')];
+  const exitChecks: Check[] = [passFail('exitStable', exit !== null)];
   if (g.exitHeading && exit) exitChecks.push(atMost('exitDir', headingError(noseHeading(exit), noseHeading(first) + (g.exitHeading === 'reversed' ? 180 : 0)), 25, '°'));
   const lowest = Math.min(...flown.map(height));
   if (g.maxLoss !== undefined) exitChecks.push(atMost('maxLoss', Math.max(0, height(first) - lowest), g.maxLoss, 'm'));

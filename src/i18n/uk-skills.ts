@@ -206,4 +206,7 @@ export const UK_SKILLS: SkillTable = {
   'side.rotation.weak': "Слабша ×2",
   'trick.entry.leftYaw': "Газ зависання, {axis} повністю {dir}",
   'trick.rotate.leftYaw': "Тримайте газ і {axis}, відпустіть перед {deg}°",
+  'check.group.entry': "Вхід",
+  'check.group.execution': "Виконання",
+  'check.group.exit': "Вихід",
 };

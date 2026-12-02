@@ -59,6 +59,13 @@ describe('skill contract', () => {
     expect(entry?.right).not.toContain('Yaw');
   });
 
+  it('tricks (Level 2 and up, except path skills) score each check as part of the execution or the exit', () => {
+    for (const s of FLYABLE.filter((x) => x.level >= 2 && x.kind !== 'path')) {
+      const run = s.configure(ctx(s.sides?.[0] ?? 'right'));
+      for (const c of run.judge(run.demo(null).samples).checks) expect(c.group, `${s.id} ${c.id}`).toMatch(/^(entry|execution|exit)$/);
+    }
+  });
+
   it('capabilities fit together: drills have a course; segments need phases; every skill offers practice', () => {
     for (const s of FLYABLE) {
       const run = s.configure(ctx(s.sides?.[0] ?? 'right'));

@@ -206,4 +206,7 @@ export const EN_SKILLS: SkillTable = {
   'side.rotation.weak': "Weak side ×2",
   'trick.entry.leftYaw': "Keep hover throttle, {axis} full {dir}",
   'trick.rotate.leftYaw': "Keep hover throttle and {axis}, let go just before {deg}°",
+  'check.group.entry': "Entry",
+  'check.group.execution': "Execution",
+  'check.group.exit': "Exit",
 };

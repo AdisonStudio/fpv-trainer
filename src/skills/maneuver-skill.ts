@@ -18,14 +18,14 @@ const demos = new DemoRuns(); // shared: each demo is a full closed-loop flight
 function checksOf(def: ManeuverDef, e: Evaluation): Check[] {
   const m = e.metrics;
   const th = def.thresholds;
-  const checks = [
+  const execution: Check[] = [
     atLeast('rotation', m.totalRotationDeg, def.doneDeg, '°'),
-    atMost('maxLoss', m.maxLoss, th.maxLossM, 'm'),
     atMost('offAxis', Math.max(...Object.values(m.offAxisDeg)), th.offAxisDeg, '°'),
   ];
-  if (m.releaseAngleDeg !== null) checks.push(atMost('release', m.releaseAngleDeg, th.releaseLateDeg, '°', `≤ ${th.releaseLateDeg}°`));
-  if (m.rotationDoneT !== null) checks.push(atMost('recovery', m.recoveryTimeMs ?? Number.POSITIVE_INFINITY, th.recoveryMs, 'ms', `≤ ${th.recoveryMs} ms`));
-  return checks;
+  if (m.releaseAngleDeg !== null) execution.push(atMost('release', m.releaseAngleDeg, th.releaseLateDeg, '°', `≤ ${th.releaseLateDeg}°`));
+  const exit: Check[] = [atMost('maxLoss', m.maxLoss, th.maxLossM, 'm')];
+  if (m.rotationDoneT !== null) exit.push(atMost('recovery', m.recoveryTimeMs ?? Number.POSITIVE_INFINITY, th.recoveryMs, 'ms', `≤ ${th.recoveryMs} ms`));
+  return [...execution.map((c) => ({ ...c, group: 'execution' as const })), ...exit.map((c) => ({ ...c, group: 'exit' as const }))];
 }
 
 const insightsOf = (e: Evaluation): Insight[] => (e.loss.main
