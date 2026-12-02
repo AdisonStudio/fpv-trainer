@@ -29,3 +29,22 @@ export function linksText(links: readonly SkillLink[]): string {
   const levels = [...new Set(links.map((l) => l.level))];
   return levels.map((level) => [`# ${level} ${t(`skill.level.${level}`)}`, ...links.filter((l) => l.level === level).map((l) => `${l.label} ${l.url}`)].join('\n')).join('\n\n');
 }
+
+/**
+ * A wildcard filter: `*` = any run of characters (also none), `?` = one character, anything else as
+ * typed, case-insensitive, matching anywhere in the text. Empty = everything.
+ */
+export function wildcardMatch(pattern: string): (text: string) => boolean {
+  const p = pattern.trim();
+  if (!p) return () => true;
+  const source = [...p].map((ch) => (ch === '*' ? '.*' : ch === '?' ? '.' : ch.replace(/[.+^${}()|[\]\\]/g, '\\$&'))).join('');
+  const re = new RegExp(source, 'iu');
+  return (text) => re.test(text);
+}
+
+/** The links whose name or skill id match the filter (not the url: every url holds lang= and mode=). */
+export const filterLinks = (links: readonly SkillLink[], pattern: string): SkillLink[] => {
+  const match = wildcardMatch(pattern);
+  return links.filter((l) => match(l.label) || match(l.skill));
+};
+

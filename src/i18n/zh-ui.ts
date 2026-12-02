@@ -296,4 +296,5 @@ export const ZH_UI = {
   'feedback.link': "需求／問題反饋（不需登入，無法附檔）",
   'feedback.auto': "以上請寫下重現步驟。以下是自動附上的資訊，幫助重現問題（不含個人資料、設定或飛行紀錄；不想附可以刪掉）：",
   'feedback.withFiles': "需求／問題反饋（可附檔，需登入 Google）",
+  'help.list.filter': "篩選（支援 * 與 ?，例如 a*d）",
 } as const;

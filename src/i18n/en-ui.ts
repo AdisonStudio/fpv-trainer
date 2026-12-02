@@ -297,4 +297,5 @@ export const EN_UI: UiTable = {
   'feedback.link': "Requests / feedback (no sign-in, no attachments)",
   'feedback.auto': "Write the steps above. Below is added automatically to help reproduce it (no personal data, settings or flight records; delete it if you prefer):",
   'feedback.withFiles': "Requests / feedback (attachments, Google sign-in)",
+  'help.list.filter': "Filter (* and ? wildcards, e.g. a*d)",
 };

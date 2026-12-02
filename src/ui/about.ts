@@ -1,6 +1,6 @@
 import { getLang, t, type Key } from '../i18n/i18n';
 import { PLAYBACK_SPEEDS } from '../record/player';
-import { linksText, skillLinks, type LinkOptions } from './skill-links';
+import { filterLinks, linksText, skillLinks, type LinkOptions } from './skill-links';
 import type { Tracking } from '../analytics/consent';
 import type { KeyValueStore } from '../input/profile-store';
 import { byId, h, setText } from './dom';
@@ -53,8 +53,12 @@ function linkList(): Node[] {
   const options: LinkOptions = { speed: 0.5, start: true };
   const list = h('div', { class: 'link-list' });
   const note = h('span', { class: 'muted' });
+  const filter = h('input', { type: 'search', placeholder: t('help.list.filter'), oninput: () => { links = render(); } });
+  const count = h('span', { class: 'muted' });
   const render = () => {
-    const links = skillLinks(base, getLang(), options);
+    const all = skillLinks(base, getLang(), options);
+    const links = filterLinks(all, filter.value);
+    setText(count, `${links.length} / ${all.length}`);
     list.replaceChildren(...[...new Set(links.map((l) => l.level))].flatMap((level) => [
       h('h3', {}, `${level} ${t(`skill.level.${level}` as Key)}`),
       h('ul', {}, ...links.filter((l) => l.level === level).map((l) => h('li', {}, `${l.label} `, h('a', { href: l.url, target: '_blank', rel: 'noopener' }, h('code', {}, l.url))))),
@@ -73,7 +77,7 @@ function linkList(): Node[] {
   } }, t('help.list.copy'));
   return [
     h('p', {}, t('help.list.intro')),
-    h('div', { class: 'link-opts' }, h('label', {}, `${t('help.list.speed')} `, speed), h('label', {}, start, ` ${t('help.list.start')}`), copy, note),
+    h('div', { class: 'link-opts' }, filter, count, h('label', {}, `${t('help.list.speed')} `, speed), h('label', {}, start, ` ${t('help.list.start')}`), copy, note),
     list,
   ];
 }
