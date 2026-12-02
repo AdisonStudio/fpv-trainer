@@ -206,6 +206,7 @@ export const ZH_SKILLS = {
   'check.group.entry': "進場",
   'check.group.execution': "執行",
   'check.group.exit': "出場",
+  'skill.video': "範例影片",
   'skill.rewind.desc': "高速前飛中猛拉機頭朝上並補一腳大油門煞住，接著用仰角推力沿原路線倒飛回去，機頭一直朝原方向。",
   'skill.rewind.success': "倒飛速度 ≥ 3 m/s、偏離原路線 < 2 m、掉高 < 2 m、機頭方向不變",
   'skill.rewind.mistake.no-punch': "煞車時沒補油門：往下掉、倒不回去",

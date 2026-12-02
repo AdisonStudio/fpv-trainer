@@ -223,3 +223,4 @@ dialog::backdrop { background: rgba(0,0,0,0.6); }
   max-width: min(760px, calc(100vw - 120px)); padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5); font-size: 13px; }
 .consent-bar a { color: var(--accent); }
 .consent-bar button { flex: none; white-space: nowrap; }
+.videos a { color: var(--accent); margin-right: 2px; }

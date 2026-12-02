@@ -207,6 +207,7 @@ export const UK_SKILLS: SkillTable = {
   'check.group.entry': "Вхід",
   'check.group.execution': "Виконання",
   'check.group.exit': "Вихід",
+  'skill.video': "Приклад відео",
   'skill.rewind.desc': "На швидкості різко задеріть ніс із ривком газу, щоб загальмувати, потім нахилена тяга несе назад тією ж лінією; ніс дивиться в початковий бік.",
   'skill.rewind.success': "Назад ≥ 3 м/с, до 2 м від лінії, втрата висоти < 2 м, ніс не змінено",
   'skill.rewind.mistake.no-punch': "Без газу під час гальмування: просідає й ледве повертається",

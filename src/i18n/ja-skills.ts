@@ -207,6 +207,7 @@ export const JA_SKILLS: SkillTable = {
   'check.group.entry': "進入",
   'check.group.execution': "実行",
   'check.group.exit': "脱出",
+  'skill.video': "お手本動画",
   'skill.rewind.desc': "高速前進中に機首を強く上げてスロットルをパンチして止め、傾いた推力で同じ線を後退して戻る。機首は元の方向のまま。",
   'skill.rewind.success': "後退速度 ≥ 3 m/s、線からのずれ < 2 m、高度損失 < 2 m、機首の向きは同じ",
   'skill.rewind.mistake.no-punch': "ブレーキでスロットルを入れない：沈んでほとんど戻れない",

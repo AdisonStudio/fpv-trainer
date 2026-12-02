@@ -5,6 +5,7 @@ import { byId, h, setText } from './dom';
 import type { Progress } from '../training/progress';
 import { sidesStatus } from '../training/side-rotation';
 import { sideName } from '../drills/text';
+import { videoLinks } from './video-links';
 import type { DrillSide } from '../drills/types';
 
 const KIND_ICON: Record<SkillKind, string> = { path: '◎', rotation: '⟳', mixed: '◐' };
@@ -21,6 +22,8 @@ function details(s: SkillEntry): HTMLElement[] {
   if (success) out.push(line(t('skill.success'), success));
   const versions = s.skill ? s.skill.mistakes().map((m) => m.name) : (s.planned?.mistakes ?? []).map((x) => tOr(`skill.${s.id}.mistake.${x}`, x));
   if (versions.length) out.push(line(t('skill.versions'), [t('skill.correct'), ...versions.map((v) => `✗ ${v}`)].join('、')));
+  const videos = videoLinks(s.id);
+  if (videos) out.push(videos);
   if (s.sides) out.push(h('p', { class: 'muted' }, t('skill.sides')));
   if (s.needsReference) out.push(h('p', { class: 'muted' }, t('skill.needsReference')));
   if (!s.skill) out.push(h('p', { class: 'muted' }, t('skill.planned')));

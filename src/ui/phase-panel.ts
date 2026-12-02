@@ -4,6 +4,7 @@ import { hasPhases, type LiveView, type MistakeInfo, type PhaseGuideItem, type S
 import { byId, h, setText } from './dom';
 import type { StickMode } from '../input/stick-mode';
 import { stickHints } from './stick-hints';
+import { videoLinks } from './video-links';
 
 export interface PhaseOptions {
   segment: string;
@@ -47,7 +48,7 @@ const phaseCards = (phases: readonly PhaseGuideItem[], mistake: MistakeInfo | nu
 function skillCard(skill: Skill, side: Side | null, mistake: MistakeInfo | null): HTMLElement {
   const success = tOr(`skill.${skill.id}.success`, '');
   return h('div', { class: 'card free' }, h('b', {}, `${skill.name()}${skill.sides && side ? `（${sideName(side)}）` : ''}`), h('div', {}, skill.description()),
-    ...(success ? [h('div', {}, `${t('skill.success')}：${success}`)] : []), ...wrong(mistake));
+    ...(success ? [h('div', {}, `${t('skill.success')}：${success}`)] : []), ...[videoLinks(skill.id)].filter((v) => v !== null), ...wrong(mistake));
 }
 
 /** Phase indicator: status, phase cards (or the skill card) with stick hints, and skill options (spec 階段指示). */
@@ -75,7 +76,7 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
     const phases = run && hasPhases(run) ? run.phases : null;
     if (!built || built.run !== run || built.mistake !== s.mistake || built.side !== s.side || built.stickMode !== s.stickMode) {
       built = { run, mistake: s.mistake, side: s.side, stickMode: s.stickMode };
-      if (phases) cards.replaceChildren(...phaseCards(phases, s.mistake, s.stickMode));
+      if (phases) cards.replaceChildren(...phaseCards(phases, s.mistake, s.stickMode), ...[s.skill && videoLinks(s.skill.skill.id)].filter((v): v is HTMLElement => !!v));
       else if (s.skill) cards.replaceChildren(skillCard(s.skill.skill, s.side, s.mistake));
       else cards.replaceChildren(h('div', { class: 'card free' }, h('b', {}, t('phase.free')), h('div', {}, t('phase.freeGoal')), h('div', {}, t('phase.freeNote'))));
       segment.replaceChildren(...(phases ?? []).map((p, i) => h('option', { value: p.id }, i === 0 ? t('phase.whole') : p.name)));

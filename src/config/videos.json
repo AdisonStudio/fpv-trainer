@@ -1,0 +1,193 @@
+{
+  "_readme": "Example videos per skill id (the ?skill= id). Each entry: a list of { label, url }; the url may carry a start time (&t=…s). Keys starting with _ are ignored. Skills without an entry show no video link.",
+  "hover": [
+    {
+      "label": "Tricktionary #1",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=4s"
+    }
+  ],
+  "reverse": [
+    {
+      "label": "Tricktionary #68 Moonwalk（相近）",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=421s"
+    }
+  ],
+  "frontflip": [
+    {
+      "label": "Tricktionary #3",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=22s"
+    }
+  ],
+  "backflip": [
+    {
+      "label": "Tricktionary #4",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=25s"
+    }
+  ],
+  "roll": [
+    {
+      "label": "Tricktionary #5 Regular",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=30s"
+    },
+    {
+      "label": "Tricktionary #6 Switch",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=34s"
+    }
+  ],
+  "yaw-spin": [
+    {
+      "label": "Tricktionary #7 Regular",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=38s"
+    },
+    {
+      "label": "Tricktionary #8 Switch",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=41s"
+    }
+  ],
+  "dive": [
+    {
+      "label": "Tricktionary #11",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=55s"
+    }
+  ],
+  "reverse-dive": [
+    {
+      "label": "Tricktionary #12",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=62s"
+    }
+  ],
+  "stall": [
+    {
+      "label": "Tricktionary #15",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=80s"
+    }
+  ],
+  "power-loop": [
+    {
+      "label": "Tricktionary #22",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=117s"
+    }
+  ],
+  "split-s": [
+    {
+      "label": "Tricktionary #24",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=130s"
+    }
+  ],
+  "flare": [
+    {
+      "label": "Tricktionary #26",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=140s"
+    }
+  ],
+  "tic-toc": [
+    {
+      "label": "Tricktionary #46",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=275s"
+    }
+  ],
+  "rewind": [
+    {
+      "label": "Tricktionary #47",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=284s"
+    }
+  ],
+  "knife-edge": [
+    {
+      "label": "Tricktionary #56",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=343s"
+    }
+  ],
+  "orbit": [
+    {
+      "label": "Tricktionary #61 Regular",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=368s"
+    },
+    {
+      "label": "Tricktionary #62 Switch",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=379s"
+    }
+  ],
+  "immelmann": [
+    {
+      "label": "Tricktionary #67",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=415s"
+    }
+  ],
+  "reverse-split-s": [
+    {
+      "label": "Tricktionary #69",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=429s"
+    }
+  ],
+  "barrel-roll": [
+    {
+      "label": "Tricktionary #71",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=446s"
+    }
+  ],
+  "trippy-spin": [
+    {
+      "label": "Tricktionary #89",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=566s"
+    }
+  ],
+  "matty-flip": [
+    {
+      "label": "Tricktionary #63",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=390s"
+    }
+  ],
+  "juicy-flick": [
+    {
+      "label": "Tricktionary #65",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=402s"
+    }
+  ],
+  "rodeo-flip": [
+    {
+      "label": "Tricktionary #73 Regular",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=458s"
+    },
+    {
+      "label": "Tricktionary #74 Switch",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=471s"
+    }
+  ],
+  "rubik-s-cube": [
+    {
+      "label": "Tricktionary #76",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=493s"
+    }
+  ],
+  "hurricane-flip": [
+    {
+      "label": "Tricktionary #77 Regular",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=498s"
+    },
+    {
+      "label": "Tricktionary #78 Switch",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=508s"
+    }
+  ],
+  "laser-flip": [
+    {
+      "label": "Tricktionary #81 Regular",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=523s"
+    },
+    {
+      "label": "Tricktionary #82 Switch",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=528s"
+    }
+  ],
+  "inverted-yaw-spin": [
+    {
+      "label": "Tricktionary #85 Regular",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=544s"
+    },
+    {
+      "label": "Tricktionary #86 Switch",
+      "url": "https://www.youtube.com/watch?v=hIbHrO-VBu8&t=549s"
+    }
+  ]
+}
