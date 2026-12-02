@@ -15,7 +15,7 @@ const memory = () => {
 
 describe('remembered view choices', () => {
   it('defaults: chase view 5 m behind, Angle mode, dome, 1× replay', () => {
-    expect(loadViewPrefs(null, '')).toEqual({ view: 'chase', chaseDistance: 5, chaseHeight: 1, droneScale: 2, flightMode: 'angle', arena: 'dome', replaySpeed: 1 });
+    expect(loadViewPrefs(null, '')).toEqual({ view: 'top-side', chaseDistance: 5, chaseHeight: 1, droneScale: 2, flightMode: 'angle', arena: 'dome', replaySpeed: 1 });
   });
 
   it('a change is stored and comes back on the next load', () => {

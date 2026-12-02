@@ -16,7 +16,7 @@ export interface RigSettings {
   orbitPitchDeg: number; // positive = camera higher
 }
 
-export const DEFAULT_RIG: RigSettings = { view: 'chase', zoom: 1, chaseDistance: 5, chaseHeight: 1, orbitYawDeg: 0, orbitPitchDeg: 0 };
+export const DEFAULT_RIG: RigSettings = { view: 'top-side', zoom: 1, chaseDistance: 5, chaseHeight: 1, orbitYawDeg: 0, orbitPitchDeg: 0 };
 export const ZOOM_RANGE = [0.25, 4] as const;
 /** Allowed camera elevation above the craft's horizon, deg (89 keeps lookAt away from straight down). */
 export const ELEVATION_RANGE = [-20, 89] as const;
