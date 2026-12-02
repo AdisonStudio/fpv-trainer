@@ -135,4 +135,12 @@ export const UK_CORE: CoreTable = {
   'maneuver.backflip.mistake.late-release.hint': "Pitch: pitch відпущено лише близько 375°, тож апарат перекручується",
   'maneuver.backflip.mistake.late-brake.name': "Пізнє гальмування після вирівнювання",
   'maneuver.backflip.mistake.late-brake.hint': "Газ: газ додано лише через 0.4 с після вирівнювання",
+  'drone.massG': "Вага (г)",
+  'drone.thrustToWeight': "Тяга / вага",
+  'drone.hoverPercent': "Газ зависання (%)",
+  'drone.topSpeedKmh': "Макс. швидкість (км/год)",
+  'drone.range': "{name} має бути від {lo} до {hi}",
+  'drone.hoverMismatch': "Газ зависання не відповідає тязі/вазі: має бути приблизно {lo}–{hi}%",
+  'drone.tooSlow': "Завелика швидкість: ця тяга дає щонайбільше ~{max} км/год",
+  'settings.wind': "Неправильний вітер (0–15 м/с; спереду, ззаду, зліва чи справа)",
 };

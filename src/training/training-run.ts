@@ -1,3 +1,4 @@
+import type { Wind } from '../physics/wind';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
 import { hoverStick, type FcSettings } from '../fc/command';
 import type { DemoRun } from '../maneuvers/demo';
@@ -20,6 +21,7 @@ export interface SessionConfig {
   speed: number; // simulation speed in demo/segment modes (the timeline's speed, 0.1–2)
   startAltitude: number; // maneuver option
   punchThrottle: number | null; // maneuver demo option (null = the maneuver's own)
+  wind: Wind; // applies on the open field when the pilot flies; demos fly in still air
 }
 
 /**
@@ -62,3 +64,8 @@ export function trainingRun(c: SessionConfig): TrainingRun {
   }
   return { ...base, start: run.start, script: null, demoOffset: 0, mistake: null, tracker: track(null) };
 }
+
+/** The wind the simulator uses: only on the open field and never in a demo (a demo shows the clean move). */
+export const windFor = (c: Pick<SessionConfig, 'wind' | 'arena' | 'mode' | 'skill'>): Wind | undefined =>
+  c.arena.id === 'grass' && !(c.skill && c.mode === 'demo') && c.wind.speed > 0 ? c.wind : undefined;
+

@@ -1,3 +1,4 @@
+import { windAt, type Wind } from '../physics/wind';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
 import { command, type FcSettings } from '../fc/command';
 import { pilotRates, type PilotAxes } from '../fc/rates';
@@ -13,6 +14,7 @@ export interface SimConfig {
   drone: DroneSpec;
   arena: Arena;
   fc: FcSettings;
+  wind?: Wind; // none: still air (demos are always flown in still air)
 }
 
 const ZERO_ROTATION: PilotAxes = { roll: 0, pitch: 0, yaw: 0 };
@@ -51,7 +53,8 @@ export class FlightSim {
     while (this.time + STEP_MS <= until) {
       const input = inputs.at(this.time);
       if (!this.held) {
-        this.state = step(this.state, command(input, this.config.fc, this.config.drone, this.state.q), this.config.drone, this.config.arena);
+        const air = this.config.wind ? windAt(this.config.wind, this.time) : undefined;
+        this.state = step(this.state, command(input, this.config.fc, this.config.drone, this.state.q), this.config.drone, this.config.arena, undefined, air);
         const r = pilotRates(this.state.omega);
         const dt = STEP_MS / 1000;
         this.rotation = { roll: this.rotation.roll + r.roll * dt, pitch: this.rotation.pitch + r.pitch * dt, yaw: this.rotation.yaw + r.yaw * dt };

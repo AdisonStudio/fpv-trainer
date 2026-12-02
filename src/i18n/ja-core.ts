@@ -135,4 +135,12 @@ export const JA_CORE: CoreTable = {
   'maneuver.backflip.mistake.late-release.hint': "Pitch：約 375° でようやく pitch を戻すため回りすぎる",
   'maneuver.backflip.mistake.late-brake.name': "水平に戻った後のスロットルが遅い",
   'maneuver.backflip.mistake.late-brake.hint': "スロットル：水平に戻って 0.4 秒後にようやくスロットルでブレーキ",
+  'drone.massG': "重量（g）",
+  'drone.thrustToWeight': "推力重量比",
+  'drone.hoverPercent': "ホバリングスロットル（%）",
+  'drone.topSpeedKmh': "最高速度（km/h）",
+  'drone.range': "{name} は {lo}〜{hi} の範囲で",
+  'drone.hoverMismatch': "ホバリングスロットルが推力重量比と合いません：この比ならおよそ {lo}〜{hi}%",
+  'drone.tooSlow': "最高速度が高すぎます：この推力では約 {max} km/h まで",
+  'settings.wind': "風の設定が無効です（風速 0〜15 m/s、向き：前／後／左／右）",
 };

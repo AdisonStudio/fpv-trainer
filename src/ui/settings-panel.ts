@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS, exportSettings, importSettings, PROFILE_SLOTS, valida
 import { axisRate, maxRate, RATE_AXES, RATE_LABELS, RATE_LIMITS, RATES_TYPES, type AxisRates, type RateAxis, type RateProfile, type RatesType } from '../fc/rates';
 import { THROTTLE_CURVES, THROTTLE_LIMIT_TYPES, throttleCurve, type ThrottleSettings } from '../fc/throttle';
 import { byId, guarded, h, setText } from './dom';
+import { createCraftSettings } from './craft-settings';
 
 const AXIS_COLOR = { roll: '#4fc3f7', pitch: '#ef5350', yaw: '#ffd54f' } as const;
 const FIELDS = ['rcRate', 'rate', 'expo'] as const;
@@ -34,7 +35,7 @@ function plot(canvas: HTMLCanvasElement, curves: { color: string; f: (x: number)
   }
 }
 
-/** Rates (3 profiles, every Betaflight rates type in Configurator units), throttle curve and limit, JSON export/import. */
+/** Rates (3 profiles, every Betaflight rates type in Configurator units), throttle curve and limit, airframe and wind, JSON export/import. */
 export function createSettingsPanel(initial: UserSettings, onChange: (s: UserSettings) => void): (s: UserSettings) => void {
   const root = byId('settings-panel');
   let settings = initial;
@@ -102,6 +103,7 @@ export function createSettingsPanel(initial: UserSettings, onChange: (s: UserSet
   } }, t('set.export'));
   const importBtn = h('button', { onclick: () => file.click() }, t('set.import'));
   const resetBtn = h('button', { onclick: () => apply(DEFAULT_SETTINGS) }, t('set.reset'));
+  const craft = createCraftSettings(apply);
 
   root.append(
     h('div', {}, h('h2', {}, 'Rate profile'), slot, name, h('label', {}, `${t('set.type')} `, type), quickLabel,
@@ -114,11 +116,13 @@ export function createSettingsPanel(initial: UserSettings, onChange: (s: UserSet
       h('label', {}, 'MID ', thr.mid), hoverLabel, h('label', {}, 'EXPO ', thr.expo),
       h('label', {}, `${t('set.limit')} `, limitType, thr.limitPercent, '%')),
     h('div', {}, h('h2', {}, t('set.thrCurve')), thrCanvas),
+    ...craft.nodes,
     h('div', {}, h('h2', {}, t('set.save')), exportBtn, importBtn, resetBtn, file, msg),
   );
 
   const render = (s: UserSettings) => {
     settings = s;
+    craft.render(s);
     const p = profile();
     slot.replaceChildren(...Array.from({ length: PROFILE_SLOTS }, (_, i) => h('option', { value: i }, `${i + 1}. ${s.rateProfiles[i]!.name}`)));
     slot.value = String(s.activeProfile);

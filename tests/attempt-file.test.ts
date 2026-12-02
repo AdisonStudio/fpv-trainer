@@ -1,3 +1,4 @@
+import { NO_WIND } from '../src/physics/wind';
 import { describe, expect, it } from 'vitest';
 import { AttemptLog, type Attempt } from '../src/training/attempt-log';
 import { Session } from '../src/training/session';
@@ -10,7 +11,7 @@ import { FC } from './helpers';
 
 /** A finished demo attempt, made the way the app makes them. */
 function demoAttempt(): Attempt {
-  const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.dome, fc: FC, skill: skillById('backflip'), mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, punchThrottle: null, mistake: null, side: null });
+  const s = new Session({ drone: DEFAULT_DRONE, arena: ARENAS.dome, fc: FC, skill: skillById('backflip'), mode: 'demo', segment: 'prep', speed: 1, startAltitude: 10, punchThrottle: null, wind: NO_WIND, mistake: null, side: null });
   for (let i = 0; i < 300; i++) s.advance(1000 / 60, { ...NEUTRAL }, false);
   return s.log.last!;
 }

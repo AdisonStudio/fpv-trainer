@@ -1,5 +1,7 @@
 import { t } from '../i18n/i18n';
-import { DEFAULT_DRONE } from './drone';
+import { DEFAULT_DRONE, type DroneSpec } from './drone';
+import { droneFromSetup, type DroneSetup } from './drone-setup';
+import { WIND_FROM, type Wind } from '../physics/wind';
 import type { FcSettings } from '../fc/command';
 import { BETAFLIGHT_DEFAULT, LINEAR_PHASE2, rateProfileProblem, type AxisRates, type RateProfile } from '../fc/rates';
 import { DEFAULT_THROTTLE, throttleProblem, type ThrottleSettings } from '../fc/throttle';
@@ -19,6 +21,8 @@ export interface UserSettings {
   activeProfile: number;
   throttle: ThrottleSettings;
   camera: CameraSettings;
+  drone: DroneSetup | null; // null = the default 5" craft (exactly; tricks are tuned on it)
+  wind: Wind; // on the open field when you fly (demos fly in still air; indoors there is none)
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -27,9 +31,15 @@ export const DEFAULT_SETTINGS: UserSettings = {
   activeProfile: 0,
   throttle: DEFAULT_THROTTLE,
   camera: { uptiltDeg: DEFAULT_DRONE.cameraUptiltDeg, fovDeg: 120 },
+  drone: null,
+  wind: { speed: 1, from: 'head', gust: false }, // light air (Beaufort 1)
 };
 
 export const activeFc = (s: UserSettings): FcSettings => ({ rates: s.rateProfiles[s.activeProfile]!, throttle: s.throttle });
+
+/** The craft flown: the default 5", or the pilot's airframe (validated when saved). */
+export const activeDrone = (s: UserSettings): DroneSpec => (s.drone ? (droneFromSetup(s.drone) as DroneSpec) : DEFAULT_DRONE);
+export const WIND_SPEEDS = [0, 1, 2, 4, 6, 8] as const; // m/s
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown): number => (typeof v === 'number' ? v : Number.NaN);
@@ -93,7 +103,16 @@ export function validateSettings(input: unknown): UserSettings | string {
   const camera: CameraSettings = { uptiltDeg: num(c.uptiltDeg), fovDeg: num(c.fovDeg) };
   if (!(camera.uptiltDeg >= 0 && camera.uptiltDeg <= 60)) return t('settings.uptilt');
   if (!(camera.fovDeg >= 70 && camera.fovDeg <= 150)) return t('settings.fov');
-  return { version: SETTINGS_VERSION, rateProfiles: profiles, activeProfile: active, throttle, camera };
+  let drone: DroneSetup | null = null; // files from before airframes: the default craft
+  if (isObj(v.drone)) {
+    drone = { massG: num(v.drone.massG), thrustToWeight: num(v.drone.thrustToWeight), hoverPercent: num(v.drone.hoverPercent), topSpeedKmh: num(v.drone.topSpeedKmh) };
+    const problem = droneFromSetup(drone);
+    if (typeof problem === 'string') return problem;
+  }
+  const w = isObj(v.wind) ? v.wind : DEFAULT_SETTINGS.wind;
+  const wind: Wind = { speed: num(w.speed), from: w.from as Wind['from'], gust: w.gust === true };
+  if (!(wind.speed >= 0 && wind.speed <= 15) || !WIND_FROM.includes(wind.from)) return t('settings.wind');
+  return { version: SETTINGS_VERSION, rateProfiles: profiles, activeProfile: active, throttle, camera, drone, wind };
 }
 
 export const exportSettings = (s: UserSettings): string => JSON.stringify(s, null, 2);

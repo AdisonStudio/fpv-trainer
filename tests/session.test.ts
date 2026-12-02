@@ -1,3 +1,4 @@
+import { NO_WIND } from '../src/physics/wind';
 import { describe, expect, it } from 'vitest';
 import { Session, type SessionConfig } from '../src/training/session';
 import { DEFAULT_DRONE } from '../src/config/drone';
@@ -12,7 +13,7 @@ import { FC } from './helpers';
 const HOVER = hoverStick(FC, DEFAULT_DRONE);
 const base: SessionConfig = {
   drone: DEFAULT_DRONE, arena: ARENAS.gym, fc: FC, skill: skillById('backflip'), mode: 'practice',
-  segment: 'prep', speed: 1, startAltitude: 10, punchThrottle: null, mistake: null, side: null,
+  segment: 'prep', speed: 1, startAltitude: 10, punchThrottle: null, wind: NO_WIND, mistake: null, side: null,
 };
 const FRAME = 1000 / 60;
 const run = (s: Session, ms: number, sticks: Partial<ControlFrame> = {}, armed = true) => {

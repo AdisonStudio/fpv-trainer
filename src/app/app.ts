@@ -1,6 +1,6 @@
 import { getLang, t } from '../i18n/i18n';
 import { collisionRadiusM, DEFAULT_DRONE } from '../config/drone';
-import { activeFc, DEFAULT_SETTINGS, type UserSettings } from '../config/settings';
+import { activeFc, DEFAULT_SETTINGS, type UserSettings, activeDrone } from '../config/settings';
 import { loadSettings, saveSettings } from '../config/settings-store';
 import type { KeyValueStore } from '../input/profile-store';
 import { ARENAS, type ArenaId } from '../physics/arena';
@@ -81,7 +81,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
   }, progress, storage);
   const choice = training.initial;
   const session = new Session({
-    drone: DEFAULT_DRONE, arena: venueOf(choice.skill) ?? ARENAS[prefs.arena], fc: activeFc(settings), skill: choice.skill, mode: choice.mode,
+    drone: activeDrone(settings), wind: settings.wind, arena: venueOf(choice.skill) ?? ARENAS[prefs.arena], fc: activeFc(settings), skill: choice.skill, mode: choice.mode,
     segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, punchThrottle: null, mistake: choice.mistake, side: choice.side,
   });
   /** Any change of skill/mode/arena/options restarts the attempt; errors are shown, not thrown. */
@@ -111,10 +111,14 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
   });
   scene.setDroneScale(view.droneScale);
   const renderSettings = createSettingsPanel(settings, (next) => {
+    const craftOrWind = JSON.stringify([settings.drone, settings.wind]) !== JSON.stringify([next.drone, next.wind]);
     save(next);
     renderSettings(next);
     syncCamera(view, next.camera);
-    try { session.setFc(activeFc(next)); } catch (e) { notice(errorText(e)); } // a skill restarts: its demo depends on the rates
+    try {
+      if (craftOrWind) configure({ drone: activeDrone(next), wind: next.wind }); // a new airframe or wind restarts the attempt
+      session.setFc(activeFc(next)); // a skill restarts: its demo depends on the rates
+    } catch (e) { notice(errorText(e)); }
   });
   const phasePanel = createPhasePanel((o) => {
     Object.assign(options, o);
@@ -197,7 +201,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
       controller(snap, now);
       wizard(snap);
       sticks(flown ? f.sample.input : live.frame, shownArmed, now, toggles.demo.checked ? f.demo : null, f.sticksBy);
-      panels(f.sample, shownArmed, f.rotation0, arena, view.goggle);
+      panels(f.sample, shownArmed, f.rotation0, arena, view.goggle, f.replaying && f.attempt ? f.attempt.drone : session.config.drone); // weight of the craft shown
       ruler(f.upTo, f.sample, arena, collisionRadiusM(DEFAULT_DRONE));
       phasePanel({
         skill: f.skill, side: f.replaying ? f.attempt?.skill?.side ?? null : session.skill ? session.side : null,

@@ -1,5 +1,5 @@
 import { t } from '../i18n/i18n';
-import { collisionRadiusM, DEFAULT_DRONE, GRAVITY } from '../config/drone';
+import { collisionRadiusM, DEFAULT_DRONE, GRAVITY, type DroneSpec } from '../config/drone';
 import { ceilingAt, type Arena } from '../physics/arena';
 import { pilotRates } from '../fc/rates';
 import { rotate, tiltDeg } from '../math/quat';
@@ -12,7 +12,7 @@ import { byId, h, setText } from './dom';
 const fmt = (v: number, digits = 0) => (Object.is(Math.round(v), -0) ? 0 : v).toFixed(digits);
 
 /** Derived numbers every panel shows; computed once per frame from one FlightSample. */
-export function readings(s: FlightSample) {
+export function readings(s: FlightSample, drone: DroneSpec = DEFAULT_DRONE) {
   const { state, thrust } = s;
   const thrustWorld = rotate(state.q, vec3(0, thrust, 0));
   return {
@@ -24,7 +24,7 @@ export function readings(s: FlightSample) {
     actualRates: pilotRates(state.omega),
     thrust,
     thrustVertical: thrustWorld.y,
-    weight: DEFAULT_DRONE.massKg * GRAVITY,
+    weight: drone.massKg * GRAVITY,
   };
 }
 
@@ -56,9 +56,9 @@ export function createFlightPanels() {
 
   /** `rotation0`: pitch integral at the attempt start, so the OSD shows how far into the flip we are. */
   const scale = createGoggleOsd();
-  return (s: FlightSample, armed: boolean, rotation0: number, arena: Arena, goggle: GoggleSettings): void => {
+  return (s: FlightSample, armed: boolean, rotation0: number, arena: Arena, goggle: GoggleSettings, drone: DroneSpec): void => {
     scale(s, goggle);
-    const r = readings(s);
+    const r = readings(s, drone);
     const sticks = [s.input.pitch * 100, s.input.roll * 100, s.input.yaw * 100];
     const target = [r.targetRates.pitch, r.targetRates.roll, r.targetRates.yaw];
     const actual = [r.actualRates.pitch, r.actualRates.roll, r.actualRates.yaw];

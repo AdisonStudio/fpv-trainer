@@ -134,4 +134,12 @@ export const ZH_CORE = {
   'maneuver.backflip.mistake.late-release.hint': "Pitch：轉到約 375° 才放 pitch，翻過頭",
   'maneuver.backflip.mistake.late-brake.name': "翻正後補油太晚",
   'maneuver.backflip.mistake.late-brake.hint': "油門：回正後 0.4 秒才加油煞車",
+  'drone.massG': "機重（g）",
+  'drone.thrustToWeight': "推重比",
+  'drone.hoverPercent': "懸停油門（%）",
+  'drone.topSpeedKmh': "極速（km/h）",
+  'drone.range': "{name} 要在 {lo}–{hi} 之間",
+  'drone.hoverMismatch': "懸停油門和推重比對不上：這個推重比的懸停油門應在約 {lo}%–{hi}% 之間",
+  'drone.tooSlow': "極速太高：這個推力最多約 {max} km/h",
+  'settings.wind': "風的設定無效（風速 0–15 m/s，風向：迎面／背後／左／右）",
 } as const;

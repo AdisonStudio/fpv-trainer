@@ -135,4 +135,12 @@ export const EN_CORE: CoreTable = {
   'maneuver.backflip.mistake.late-release.hint': "Pitch: pitch released only at about 375°, so it over-rotates",
   'maneuver.backflip.mistake.late-brake.name': "Late brake after upright",
   'maneuver.backflip.mistake.late-brake.hint': "Throttle: throttle added only 0.4 s after levelling out",
+  'drone.massG': "Weight (g)",
+  'drone.thrustToWeight': "Thrust / weight",
+  'drone.hoverPercent': "Hover throttle (%)",
+  'drone.topSpeedKmh': "Top speed (km/h)",
+  'drone.range': "{name} must be between {lo} and {hi}",
+  'drone.hoverMismatch': "Hover throttle does not fit the thrust-to-weight: with it, hover should be about {lo}–{hi}%",
+  'drone.tooSlow': "Top speed too high: this thrust reaches about {max} km/h at most",
+  'settings.wind': "Wind setting invalid (speed 0–15 m/s; from head, tail, left or right)",
 };
