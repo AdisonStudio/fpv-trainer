@@ -23,17 +23,17 @@ input[type='range'] { padding: 0; width: 110px; vertical-align: middle; }
   display: grid; height: 100vh; row-gap: 0; padding: 6px;
   grid-template-columns: minmax(0, 1fr);
   /* row splitters (6px) double as the gaps between rows; --h-* are set by dragging them */
-  grid-template-rows: 40px minmax(0, 1fr) 6px var(--h-mid, 236px) 6px var(--h-lower, 214px);
+  grid-template-rows: 40px minmax(0, 1fr) 6px var(--h-mid, 142px) 6px var(--h-lower, 152px);
   grid-template-areas: 'top' 'views' 'split1' 'mid' 'split2' 'lower';
 }
 /* Draggable splitters set --split (left share); double-click restores the default. */
 .views { grid-area: views; display: grid; grid-template-columns: minmax(0, var(--split, 38%)) 8px minmax(0, 1fr); min-height: 0; }
-.lower { grid-area: lower; display: grid; grid-template-columns: minmax(0, var(--split, 50%)) 8px minmax(0, 1fr); min-height: 0; }
+.lower { grid-area: lower; display: grid; grid-template-columns: minmax(0, var(--split, 45%)) 8px minmax(0, 1fr); min-height: 0; }
 .splitter { cursor: col-resize; border-radius: 3px; touch-action: none; }
 .row-splitter { cursor: row-resize; border-radius: 3px; touch-action: none; margin: 1px 0; }
 #rows-split-1 { grid-area: split1; } #rows-split-2 { grid-area: split2; }
 .splitter:hover, .splitter.dragging, .row-splitter:hover, .row-splitter.dragging { background: var(--accent); }
-.mid { grid-area: mid; display: grid; grid-template-columns: minmax(0, 1fr) 8px minmax(0, var(--w-sticks, 380px)) 8px minmax(0, var(--w-causal, 460px)); min-height: 0; }
+.mid { grid-area: mid; display: grid; grid-template-columns: minmax(0, 1fr) 8px minmax(0, var(--w-sticks, 430px)) 8px minmax(0, var(--w-causal, 314px)); min-height: 0; }
 .analysis { display: grid; grid-template-rows: minmax(0, 1fr) 44px; gap: 6px; min-height: 0; min-width: 0; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; position: relative; min-height: 0; overflow: hidden; }
 .topbar { grid-area: top; margin-bottom: 6px; display: flex; align-items: center; gap: 16px; padding: 0 8px; white-space: nowrap; }

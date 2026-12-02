@@ -35,16 +35,16 @@ export function createLayoutControl(storage: KeyValueStore | null): void {
   apply(fromUrl ?? saved ?? 'goggle');
   // Left share of the top row: about 4:3 for the goggle at 1920 × 1080 by default.
   createSplitter(views, handle, storage, { storageKey: 'fpv-trainer.split.views', defaultPct: 38, minPct: 15, maxPct: 85 });
-  createSplitter(byId('lower'), byId('lower-split'), storage, { storageKey: 'fpv-trainer.split.lower', defaultPct: 50, minPct: 25, maxPct: 75 });
+  createSplitter(byId('lower'), byId('lower-split'), storage, { storageKey: 'fpv-trainer.split.lower', defaultPct: 45, minPct: 25, maxPct: 75 });
   // Row heights: views (rest) | middle | lower.
   createTrackResizers({
     axis: 'y', host: byId('app'), flex: views, handles: [byId('rows-split-1'), byId('rows-split-2')],
-    vars: ['--h-mid', '--h-lower'], defaults: [236, 214], mins: [220, 140, 130], storageKey: 'fpv-trainer.rows',
+    vars: ['--h-mid', '--h-lower'], defaults: [142, 152], mins: [220, 140, 130], storageKey: 'fpv-trainer.rows',
   }, storage);
   // Middle row widths: curves (rest) | sticks | causal.
   const mid = byId('mid');
   createTrackResizers({
     axis: 'x', host: mid, flex: mid.querySelector<HTMLElement>('.analysis')!, handles: [byId('mid-split-1'), byId('mid-split-2')],
-    vars: ['--w-sticks', '--w-causal'], defaults: [380, 460], mins: [300, 220, 240], storageKey: 'fpv-trainer.mid',
+    vars: ['--w-sticks', '--w-causal'], defaults: [430, 314], mins: [300, 220, 240], storageKey: 'fpv-trainer.mid',
   }, storage);
 }
