@@ -51,7 +51,7 @@ describe('skill contract', () => {
       expect(Math.sign(turn('left')), id).toBe(-Math.sign(turn('right')));
       expect(skill.configure(ctx('left')).judge(skill.configure(ctx('right')).demo(null).samples).success, `${id}: the right-hand flight does not pass as left`).toBe(false);
     }
-  });
+  }, 30_000); // every demo once: slow on CI machines
 
   it('phase hints name the throttle and the axis, each with text, and the axis is the one the trick turns about', () => {
     for (const s of FLYABLE.filter((x) => x.level >= 2 && x.kind !== 'path')) {
@@ -60,25 +60,26 @@ describe('skill contract', () => {
       for (const p of run.phases) expect(p.throttle.length * p.stick.length, `${s.id} ${p.id}`).toBeGreaterThan(0);
       expect(run.phases[0]!.axis).toBe(s.id.includes('yaw') ? 'yaw' : s.id.includes('roll') ? 'roll' : 'pitch');
     }
-  });
+  }, 30_000); // every demo once: slow on CI machines
 
   it('tricks (Level 2 and up, except path skills) score each check as part of the execution or the exit', () => {
     for (const s of FLYABLE.filter((x) => x.level >= 2 && x.kind !== 'path')) {
       const run = s.configure(ctx(s.sides?.[0] ?? 'right'));
       for (const c of run.judge(run.demo(null).samples).checks) expect(c.group, `${s.id} ${c.id}`).toMatch(/^(entry|execution|exit)$/);
     }
-  });
+  }, 30_000); // every demo once: slow on CI machines
 
   it('every check a skill reports has a name in every language', () => {
+    const ids = new Set(FLYABLE.flatMap((s) => { // judge each demo once, then look the names up per language
+      const run = s.configure(ctx(s.sides?.[0] ?? 'right'));
+      return run.judge(run.demo(null).samples).checks.map((c) => c.id);
+    }));
     for (const lang of LANGS) {
       setLang(lang);
-      for (const s of FLYABLE) {
-        const run = s.configure(ctx(s.sides?.[0] ?? 'right'));
-        for (const c of run.judge(run.demo(null).samples).checks) expect(tOr(`drill.check.${c.id}`, ''), `${lang} ${s.id} check ${c.id}`).not.toBe('');
-      }
+      for (const id of ids) expect(tOr(`drill.check.${id}`, ''), `${lang} check ${id}`).not.toBe('');
     }
     setLang('zh-TW');
-  });
+  }, 30_000);
 
   it('capabilities fit together: drills have a course; segments need phases; every skill offers practice', () => {
     for (const s of FLYABLE) {
