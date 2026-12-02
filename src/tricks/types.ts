@@ -23,6 +23,8 @@ export interface TrickGoal {
   maxLoss?: number; // allowed height loss from the start, m
   minGain?: number; // required height gain at the highest point (climbing tricks), m
   minDrop?: number; // required height loss (a dive must dive), m
+  backSpeed?: number; // rewind: speed reached back along the entry line, m/s
+  maxLateral?: number; // allowed sideways distance from the entry line, m
   inverted?: { ms: number }; // must stay inverted (tilt ≥ 165°) at least this long
   noseUpFall?: { ms: number }; // reverse dive: nose up (≥ 45°) while falling (> 2 m/s) at least this long
   maxDrift?: number; // allowed horizontal distance from the start (tricks in place), m

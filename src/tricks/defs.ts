@@ -20,6 +20,7 @@ const immelmann: Step[] = [settle(), rot('pitch', -1, 180, 0.7, 0.35), rot('roll
 const powerLoop: Step[] = [settle(), rot('pitch', -1, 360, { up: 0.8, down: 0.05 }, 0.5), level]; // throttle on the bottom half, off over the top
 const knifeEdge: Step[] = [settle(), rot('roll', 1, 70, 'altitude'), { kind: 'hold', ms: 2000, roll: 70, throttle: 'altitude' }, rot('roll', -1, 70, 'altitude'), level];
 const reverseSplitS: Step[] = [settle(), rot('pitch', 1, 180, 0.15), rot('roll', 1, 180, 0.2), level]; // push over the bottom of a half loop, then roll upright
+const rewind = (punch: number): Step[] => [settle(), rot('pitch', -1, 60, punch), { kind: 'hold', until: 'slow', pitch: -60, throttle: punch }, { kind: 'hold', ms: 1500, pitch: -35, throttle: 'altitude' }, level]; // brake nose-up, then fly back along the line
 const ticToc = (amp: number[], throttle = 0.5): Step[] => [settle(), ...amp.map((deg, i) => rot('pitch', i % 2 ? 1 : -1, deg, throttle)), level];
 
 export const TRICKS: readonly TrickDef[] = [
@@ -77,6 +78,11 @@ export const TRICKS: readonly TrickDef[] = [
     id: 'knife-edge', name: 'Knife Edge', level: 3, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 10, speed: 0 }, steps: knifeEdge,
     goal: { rotations: { roll: 70 }, bankHold: { deg: 60, ms: 1500 }, maxLoss: 1.5 }, timeoutMs: 10_000,
     mistakes: [{ id: 'low-bank', steps: swap(swap(knifeEdge, 1, rot('roll', 1, 40, 'altitude')), 2, { kind: 'hold', ms: 2000, roll: 40, throttle: 'altitude' }), fails: true }],
+  },
+  {
+    id: 'rewind', name: 'Rewind', level: 3, kind: 'mixed', sides: null, start: { altitude: 10, speed: 8 }, steps: rewind(0.6),
+    goal: { rotations: { pitch: -60 }, backSpeed: 3, maxLateral: 2, maxLoss: 2, exitHeading: 'same' }, timeoutMs: 10_000,
+    mistakes: [{ id: 'no-punch', steps: rewind(0.15), fails: true }], // brakes without throttle: sinks and barely goes back
   },
   {
     id: 'tic-toc', name: 'Tic-Toc', level: 3, kind: 'mixed', sides: null, start: { altitude: 10, speed: 0 }, steps: ticToc([60, 120, 120, 120, 120, 60]),

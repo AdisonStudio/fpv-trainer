@@ -207,4 +207,8 @@ export const EN_SKILLS: SkillTable = {
   'check.group.entry': "Entry",
   'check.group.execution': "Execution",
   'check.group.exit': "Exit",
+  'skill.rewind.desc': "At speed, pull the nose up hard with a punch of throttle to brake, then let the tilted thrust fly you back along the same line, nose still facing the original way.",
+  'skill.rewind.success': "Back along the line at ≥ 3 m/s, within 2 m of it, height loss < 2 m, nose unchanged",
+  'skill.rewind.mistake.no-punch': "No throttle while braking: sinks and barely comes back",
+  'drill.check.backSpeed': "Speed back",
 };

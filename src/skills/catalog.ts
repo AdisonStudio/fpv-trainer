@@ -71,6 +71,7 @@ export const SKILLS: readonly SkillEntry[] = [
   { id: 'orbit', level: 3, kind: 'path', name: 'Orbit', skill: drillSkill(ORBIT_DRILL, 3), planned: { mistakes: DRILL_MISTAKES.orbit ?? [] }, sides: true },
   built(trickById('knife-edge')),
   built(trickById('tic-toc')),
+  built(trickById('rewind')),
 
   trick(4, 'rotation', 'Inverted Yaw Spin'),
   trick(4, 'mixed', 'Juicy Flick', true),

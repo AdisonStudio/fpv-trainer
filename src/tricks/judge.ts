@@ -74,6 +74,13 @@ export function judgeTrick(def: TrickDef, side: Side, samples: readonly FlightSa
   if (g.inverted) execution.push(atLeast('inverted', longestRun(flown, (s) => tiltDeg(s.state.q) >= 165) / 1000, g.inverted.ms / 1000, 's'));
   if (g.noseUpFall) execution.push(atLeast('noseUpFall', longestRun(flown, (s) => attitudeDeg(s.state.q).pitch <= -45 && s.state.vel.y < -2) / 1000, g.noseUpFall.ms / 1000, 's'));
   if (g.minDrop) execution.push(atLeast('heightDrop', height(first) - Math.min(...flown.map(height)), g.minDrop, 'm'));
+  const v0 = first.state.vel;
+  const n0 = Math.hypot(v0.x, v0.z) || 1;
+  if (g.backSpeed !== undefined) execution.push(atLeast('backSpeed', Math.max(0, ...flown.map((s) => -(s.state.vel.x * v0.x + s.state.vel.z * v0.z) / n0)), g.backSpeed, 'm/s'));
+  if (g.maxLateral !== undefined) { // distance from the entry line
+    const side = (s: FlightSample) => Math.abs(((s.state.pos.x - first.state.pos.x) * -v0.z + (s.state.pos.z - first.state.pos.z) * v0.x) / n0);
+    execution.push(atMost('lateral', Math.max(...flown.map(side)), g.maxLateral, 'm'));
+  }
   if (g.minGain) execution.push(atLeast('heightGain', Math.max(...flown.map(height)) - height(first), g.minGain, 'm'));
 
   const exitChecks: Check[] = [passFail('exitStable', exit !== null)];
