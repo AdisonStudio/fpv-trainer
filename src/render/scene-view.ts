@@ -134,7 +134,7 @@ export class SceneView {
     }
     this.headingTicks.update(o.trail, o.showTrail && o.headingTicks, this.droneScale);
     this.ticks.update(o.trail, o.showTrail && o.thrustTicks, this.droneScale);
-    this.strobe.update(o.trail, o.showTrail && o.strobe, o.strobeLite, this.droneScale);
+    this.strobe.update(o.trail, o.showTrail && o.strobe, o.strobeLite, this.droneScale, goggle.uptiltDeg);
     this.ghosts.update(o.ghosts, o.showGhosts, o.spread, along, this.droneScale);
     this.thrust.update(sample, this.droneScale);
     this.nose.update(sample, o.showNose, this.droneScale);

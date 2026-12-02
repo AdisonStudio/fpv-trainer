@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { DEFAULT_DRONE } from '../config/drone';
 import { rotate } from '../math/quat';
 import { vec3 } from '../math/vec3';
-import { HEADING_COLOR } from './heading-ticks';
 import type { FlightSample } from '../sim/sample';
 import { DRONE_LAYER } from './drone-mesh';
 import { trailColor, type TrailColorBy } from './trail-color';
@@ -11,17 +10,19 @@ import { TubeTrail, type ProfileVertex } from './tube-trail';
 export { PHASE_COLOR } from './trail-color';
 
 const SIZE_M = 0.035; // apex distance from the path, × drone display scale
-const NOSE = new THREE.Color(HEADING_COLOR);
+const NOSE = new THREE.Color('#0091ea'); // blue between the free-flight light blue and the entry-phase deep blue
+const TIP_SHARE = 0.2; // of each long side, from the apex
 const [NOSE_TAG, BODY_TAG] = [0, 1];
 
 /**
- * Isosceles-triangle cross-section with its apex toward the craft's nose: the front half of each
- * long side is yellow, the rest takes the trail colour. Vertices repeat at corners for sharp edges.
+ * Isosceles-triangle cross-section with its apex toward the craft's nose: only the tip of each long
+ * side (TIP_SHARE) is bright blue, so the nose angle reads clearly; the rest takes the trail colour.
+ * Vertices repeat at corners for sharp edges.
  */
 function arrowProfile(): ProfileVertex[] {
   const apex = { x: 1, y: 0 };
   const corner = { x: -0.4, y: 0.55 };
-  const mid = { x: (apex.x + corner.x) / 2, y: corner.y / 2 };
+  const mid = { x: apex.x + (corner.x - apex.x) * TIP_SHARE, y: corner.y * TIP_SHARE };
   const side = Math.hypot(0.55, 1.4);
   const left = { nx: 0.55 / side, ny: 1.4 / side };
   const right = { nx: left.nx, ny: -left.ny };
@@ -43,7 +44,7 @@ function marker(color: string): THREE.Mesh {
 }
 
 /**
- * Centre of the flight path as a triangular prism pointing at the craft's nose (yellow tip, rest
+ * Centre of the flight path as a triangular prism pointing at the craft's nose (bright blue tip, rest
  * coloured by the chosen variable) plus start/end discs, so the heading shows without arrows.
  */
 export class TrailView {
