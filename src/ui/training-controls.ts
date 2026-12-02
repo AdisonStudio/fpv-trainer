@@ -6,6 +6,8 @@ import type { Progress } from '../training/progress';
 import { sideOf, skillById } from '../skills/catalog';
 import { sideName } from '../drills/text';
 import type { Skill } from '../skills/types';
+import type { KeyValueStore } from '../input/profile-store';
+import { SIDE_ROTATIONS, type SideRotation } from '../training/side-rotation';
 
 export interface TrainingChoice {
   skill: Skill | null; // null = free flight
@@ -15,18 +17,32 @@ export interface TrainingChoice {
 }
 
 const MODES: readonly TrainingMode[] = ['demo', 'segment', 'practice'];
+const ROTATION_KEY = 'fpv-trainer.sideRotation';
+
+export interface TrainingControls {
+  initial: TrainingChoice;
+  /** How practice switches sides between attempts (skills with sides). */
+  rotation(): SideRotation;
+  /** Picks a side as if chosen in the menu (reconfigures and waits for ▶). */
+  setSide(side: string): void;
+}
 
 /**
  * Topbar skill menu, mode, version and side pickers, keys 1–3, and bookmarks
  * (?skill=…, or the older ?maneuver= / ?drill=, &mode=&mistake=&side=). Everything offered comes from the skill.
  */
-export function createTrainingControls(onChange: (c: TrainingChoice) => void, progress: Progress): TrainingChoice {
+export function createTrainingControls(onChange: (c: TrainingChoice) => void, progress: Progress, storage: KeyValueStore | null): TrainingControls {
   const modeSel = byId<HTMLSelectElement>('mode-select');
   const modeWrap = byId('mode-wrap');
   const mistakeSel = byId<HTMLSelectElement>('mistake-select');
   const mistakeWrap = byId('mistake-wrap');
   const sideSel = byId<HTMLSelectElement>('side-select');
   const sideWrap = byId('side-wrap');
+  const rotationSel = byId<HTMLSelectElement>('rotation-select');
+  const rotationWrap = byId('rotation-wrap');
+  rotationSel.append(...SIDE_ROTATIONS.map((r) => h('option', { value: r }, t(`side.rotation.${r}`))));
+  rotationSel.value = SIDE_ROTATIONS.find((r) => r === storage?.getItem(ROTATION_KEY)) ?? 'fixed';
+  rotationSel.addEventListener('change', () => storage?.setItem(ROTATION_KEY, rotationSel.value));
   modeSel.append(...MODES.map((m, i) => h('option', { value: m }, `${i + 1} ${modeLabel(m)}`)));
   const params = new URLSearchParams(location.search);
   const choice: TrainingChoice = {
@@ -51,6 +67,7 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void, pr
     sideSel.replaceChildren(...(skill?.sides ?? []).map((s) => h('option', { value: s }, sideName(s))));
     sideSel.value = choice.side ?? '';
     sideWrap.hidden = !skill?.sides;
+    rotationWrap.hidden = !skill?.sides || choice.mode !== 'practice';
   };
   const skillMenu = createSkillMenu((p) => set(p), progress);
   const set = (c: Partial<TrainingChoice>) => {
@@ -66,5 +83,5 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void, pr
     if (n >= 0 && choice.skill && !isTyping(e) && !e.repeat) set({ mode: MODES[n]! }); // a mode the skill lacks becomes practice
   });
   sync();
-  return { ...choice };
+  return { initial: { ...choice }, rotation: () => rotationSel.value as SideRotation, setSide: (side) => set({ side }) };
 }

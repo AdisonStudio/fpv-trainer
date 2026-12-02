@@ -198,4 +198,10 @@ export const UK_SKILLS: SkillTable = {
   'skill.trippy-spin.mistake.spiral': "Спіраль усередину",
   'skill.trippy-spin.mistake.tail-off': "Хвіст не на дерево",
   'drill.check.tailToCenter': "Відхилення хвоста від цілі",
+  'skill.weakSide': " (слабша сторона)",
+  'side.rotation': "Чергування",
+  'side.rotation.tip': "У практиці автоматично змінювати сторону після кожної спроби (під час скидання)",
+  'side.rotation.fixed': "Фіксовано",
+  'side.rotation.alternate': "По черзі",
+  'side.rotation.weak': "Слабша ×2",
 };

@@ -198,4 +198,10 @@ export const EN_SKILLS: SkillTable = {
   'skill.trippy-spin.mistake.spiral': "Spirals inwards",
   'skill.trippy-spin.mistake.tail-off': "Tail not on the tree",
   'drill.check.tailToCenter': "Tail off the target",
+  'skill.weakSide': " (weak side)",
+  'side.rotation': "Switch",
+  'side.rotation.tip': "In practice, switch sides automatically after each attempt (applied on reset)",
+  'side.rotation.fixed': "Fixed",
+  'side.rotation.alternate': "Alternate",
+  'side.rotation.weak': "Weak side ×2",
 };

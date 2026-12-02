@@ -7,7 +7,7 @@
 - 飛控：`fc/command.ts` = rates（Actual／線性、3 組 profile）＋ throttle 曲線 → 角速度目標與推力；`fc/level.ts` 為 Angle／Horizon 自穩（Phase 5 提前做）。飛控模式記在 `ControlFrame.mode`。
 - 模擬：`physics/step.ts` 固定 2 ms；`sim/flight-sim.ts` 每步積分機體軸旋轉（`FlightSample.rotation`），可 `held`（空中起始）。
 - 技巧契約 `skills/types.ts`（`Skill`／`SkillRun`／`SkillResult`＋選配能力）；`skills/catalog.ts` 是登錄表；`maneuver-skill.ts`、`drill-skill.ts` 為轉接。契約測試 `tests/skill-contract.test.ts` 自動涵蓋每個技巧。
-- `training/`：`session.ts`（模擬＋紀錄＋切嘗試，不認得任何技巧）、`training-run.ts`（自由飛行／練習／示範／分段策略）、`attempt-log.ts`、`progress.ts`、`attempt-file.ts`（v2，可讀 v1）。`app/display.ts`：live／replay，所有面板讀同一筆 `Frame.sample`。
+- `training/`：`session.ts`（模擬＋紀錄＋切嘗試，不認得任何技巧）、`training-run.ts`（自由飛行／練習／示範／分段策略）、`attempt-log.ts`、`progress.ts`、`side-rotation.ts`（有左右的技巧：兩向都過才算達標、弱邊、練習自動換向）、`attempt-file.ts`（v2，可讀 v1）。`app/display.ts`：live／replay，所有面板讀同一筆 `Frame.sample`。
 - 第二、三級步驟型招式在 `tricks/`（`defs.ts` 資料、`pilot.ts` 示範、`judge.ts` 判定），由 `skills/trick-skill.ts` 轉接。
 - 招式只是資料（`maneuvers/backflip.ts`）；`tracker.ts` 階段、`evaluate.ts` 評估、`demo.ts` 以閉迴路腳本產生示範輸入。
 - 分析：`analysis/metrics.ts`、`altitude-loss.ts`、`ghosts.ts`，皆為純函式。

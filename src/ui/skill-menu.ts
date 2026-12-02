@@ -2,7 +2,8 @@ import { t, tOr } from '../i18n/i18n';
 import { LEVELS, SKILLS, skillsOf, type SkillEntry, type SkillKind } from '../skills/catalog';
 import type { Skill } from '../skills/types';
 import { byId, h, setText } from './dom';
-import { progressKeyOf, type Progress } from '../training/progress';
+import type { Progress } from '../training/progress';
+import { sidesStatus } from '../training/side-rotation';
 import { sideName } from '../drills/text';
 import type { DrillSide } from '../drills/types';
 
@@ -32,17 +33,23 @@ function details(s: SkillEntry): HTMLElement[] {
  */
 export interface SkillPick { skill: Skill | null }
 
-/** "Angle ✓ · Acro 3/5" (left/right shown separately for sided drills); empty when never practised. */
+/**
+ * "Angle ✓ · Acro Left ✓ Right 2/5 (weak side)": ✓ alone only when every side passed; otherwise each
+ * side with the weaker one marked. Empty when never practised.
+ */
 function progressSummary(s: SkillEntry, progress: Progress): string {
   const sides = s.skill?.sides ?? [''];
   const parts = (['angle', 'acro'] as const).map((mode) => {
-    const each = sides.map((side) => {
-      const p = progress.get(progressKeyOf(s.id, side, mode));
-      if (!p) return null;
-      const last = p.recent.slice(-5);
-      return `${side ? sideName(side as DrillSide) : ''}${p.passed ? '✓' : `${last.filter(Boolean).length}/${last.length}`}`;
+    const status = sidesStatus(progress, s.id, sides, mode);
+    if (status.each.every((e) => !e.progress)) return null;
+    const label = mode === 'angle' ? 'Angle' : 'Acro';
+    if (status.passed) return `${label} ✓`;
+    const each = status.each.map(({ side, progress: p }) => {
+      const last = p?.recent.slice(-5) ?? [];
+      const text = !p ? '—' : p.passed ? '✓' : `${last.filter(Boolean).length}/${last.length}`;
+      return `${side ? sideName(side as DrillSide) : ''}${text}${side && side === status.weak ? t('skill.weakSide') : ''}`;
     });
-    return each.some((x) => x !== null) ? `${mode === 'angle' ? 'Angle' : 'Acro'} ${each.map((x) => x ?? '—').join(' ')}` : null;
+    return `${label} ${each.join(' ')}`;
   });
   return parts.filter(Boolean).join(' · ');
 }

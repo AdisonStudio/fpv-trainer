@@ -197,4 +197,10 @@ export const ZH_SKILLS = {
   'skill.trippy-spin.mistake.spiral': "越繞越小成螺旋",
   'skill.trippy-spin.mistake.tail-off': "機尾沒對著樹",
   'drill.check.tailToCenter': "機尾偏離目標",
+  'skill.weakSide': "（弱邊）",
+  'side.rotation': "輪替",
+  'side.rotation.tip': "練習時每次結束後自動換方向（重來時套用）",
+  'side.rotation.fixed': "固定",
+  'side.rotation.alternate': "交替",
+  'side.rotation.weak': "弱邊加練",
 } as const;

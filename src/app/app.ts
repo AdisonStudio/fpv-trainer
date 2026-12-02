@@ -33,7 +33,9 @@ import { Session } from '../training/session';
 import { createTrainingControls } from '../ui/training-controls';
 import { createViewControls, syncCamera } from '../ui/view-controls';
 import { loadViewPrefs, viewPrefsSaver } from '../ui/view-prefs';
-import { Progress } from '../training/progress';
+import { Progress, progressKeyOf } from '../training/progress';
+import { sideAfter, sideRate } from '../training/side-rotation';
+import type { Attempt } from '../training/attempt-types';
 
 const MAX_FRAME_MS = 250; // a long stall (debugger) must not fast-forward physics; hidden tabs pause anyway
 const INPUT_POLL_MS = 4; // same as tools/usb-test.html; browsers clamp timers to ≥ 4 ms
@@ -53,13 +55,14 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const display = new Display(prefs.replaySpeed, (s) => savePrefs({ replaySpeed: s }));
   const progress = new Progress(storage);
   const options: PhaseOptions = { segment: 'prep', startAltitude: 10, punchThrottle: 0.6 };
-  const choice = createTrainingControls((c) => {
+  const training = createTrainingControls((c) => {
     const grass = c.skill?.level === 1 ? ARENAS.grass : null; // drills are laid out on the grass field (trees as references)
     configure({ skill: c.skill, mode: c.mode, mistake: c.mistake, side: c.side, ...(grass && { arena: grass }) });
     if (grass) byId<HTMLSelectElement>('arena-select').value = grass.id;
     if (c.skill && c.skill.level >= 2) flightMode.set('acro'); // tricks need Acro; drills keep the pilot's mode
     if (c.skill) pause.set(true); // wait for ▶ / P to start
-  }, progress);
+  }, progress, storage);
+  const choice = training.initial;
   const session = new Session({
     drone: DEFAULT_DRONE, arena: choice.skill?.level === 1 ? ARENAS.grass : ARENAS[prefs.arena], fc: activeFc(settings), skill: choice.skill, mode: choice.mode,
     segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, punchThrottle: null, mistake: choice.mistake, side: choice.side,
@@ -68,11 +71,22 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   function configure(change: Parameters<Session['configure']>[0]): void {
     try { display.live(); session.configure(change); } catch (e) { notice(errorText(e)); }
   }
+  let rotatedAfter: Attempt | null = null;
+  /** Reset (R / radio): practice may switch sides first (spec: both directions are practised). */
+  function nextAttempt(): void {
+    const skill = session.skill;
+    const last = session.log.last;
+    const rate = (side: string) => sideRate(progress.get(progressKeyOf(skill!.id, side, flightMode())));
+    const side = skill && session.mode === 'practice' && last !== rotatedAfter ? sideAfter(session.log.all, skill, session.side, training.rotation(), rate) : null;
+    rotatedAfter = last; // switch once per attempt, not on every reset
+    if (side === null || side === session.side) configure({});
+    else training.setSide(side); // reconfigures and waits for ▶
+  }
   let sceneArena: ArenaId = 'gym';
   const view = createViewControls(settings.camera, choice.skill?.level === 1 ? { ...prefs, arena: 'grass' } : prefs, savePrefs, {
     onArena: (id: ArenaId) => configure({ arena: ARENAS[id] }),
     onDroneScale: (s) => scene.setDroneScale(s),
-    onReset: () => configure({}),
+    onReset: () => nextAttempt(),
     onCamera: (camera) => {
       save({ ...settings, camera });
       renderSettings(settings); // keep the settings panel's copy current
@@ -110,7 +124,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   const flightMode = createFlightModeControl(choice.skill && choice.skill.level >= 2 ? 'acro' : prefs.flightMode, (m) => savePrefs({ flightMode: m }));
   createLayoutControl(storage);
   createLangControl(storage, () => session.log.all.length > 0);
-  const pause = createPauseControl(display, () => configure({}), !!choice.skill); // P key + radio pause / reset; a maneuver waits for ▶
+  const pause = createPauseControl(display, () => nextAttempt(), !!choice.skill); // P key + radio pause / reset; a maneuver waits for ▶
   const sound = createSoundDriver(storage, notice);
   let controllerWasReady = false;
   let last = performance.now();

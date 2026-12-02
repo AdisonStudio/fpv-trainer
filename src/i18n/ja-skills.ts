@@ -198,4 +198,10 @@ export const JA_SKILLS: SkillTable = {
   'skill.trippy-spin.mistake.spiral': "だんだん小さくなり螺旋になる",
   'skill.trippy-spin.mistake.tail-off': "機尾が木を向いていない",
   'drill.check.tailToCenter': "機尾と目標のずれ",
+  'skill.weakSide': "（苦手側）",
+  'side.rotation': "切替",
+  'side.rotation.tip': "練習では各試行の後に自動で向きを替える（リセット時に適用）",
+  'side.rotation.fixed': "固定",
+  'side.rotation.alternate': "交互",
+  'side.rotation.weak': "苦手側を多めに",
 };
