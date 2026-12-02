@@ -139,6 +139,10 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
   const [sticks, panels, ruler] = [createStickView(stickMode), createFlightPanels(), createAltitudeRuler()];
   const [metrics, keyHelp, keyboard] = [createMetricsBar(), createKeyHelp(), createKeyboardInput()];
   const [source, badge, connection, fps] = [byId('input-source'), byId('replay-badge'), createConnectionView(), createFpsCounter()] as const;
+  badge.addEventListener('click', (e) => { // the "paused" (or replay) badge plays / pauses like ▶ and P
+    e.stopPropagation();
+    pause.toggle();
+  });
   const flightMode = createFlightModeControl(choice.skill && choice.skill.level >= 2 ? 'acro' : prefs.flightMode, (m) => savePrefs({ flightMode: m }));
   createLayoutControl(storage);
   createLangControl(storage, () => session.log.all.length > 0);

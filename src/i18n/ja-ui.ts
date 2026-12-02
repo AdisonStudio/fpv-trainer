@@ -298,4 +298,5 @@ export const JA_UI: UiTable = {
   'feedback.auto': "上に再現手順を書いてください。以下は再現のために自動で添付した情報です（個人情報・設定・飛行記録は含みません。不要なら削除してください）：",
   'feedback.withFiles': "要望・問題のフィードバック（ファイル添付可、Google ログイン必要）",
   'help.list.filter': "絞り込み（* と ? が使えます。例：a*d）",
+  'app.badgeTitle': "クリックで再生／一時停止",
 };

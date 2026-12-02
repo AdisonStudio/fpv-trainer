@@ -68,7 +68,8 @@ button.mini { padding: 0 6px; font-size: 11px; }
 .key-help kbd { display: inline-block; min-width: 22px; padding: 0 5px; margin-right: 6px; border-radius: 4px; background: #2e3550; font: 600 11px ui-monospace, monospace; text-align: center; }
 .key-help div { margin: 2px 0; }
 .key-help p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
-.replay-badge { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); z-index: 2; background: #5b2a86; padding: 2px 12px; border-radius: 10px; font-weight: 600; }
+.replay-badge { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); z-index: 2; background: #5b2a86; padding: 2px 12px; border-radius: 10px; font-weight: 600; cursor: pointer; user-select: none; }
+.replay-badge:hover { background: #6d36a0; }
 
 .goggle { padding: 0; }
 .goggle canvas.osd-canvas { pointer-events: none; z-index: 1; }
