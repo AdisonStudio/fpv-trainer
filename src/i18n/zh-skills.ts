@@ -184,4 +184,11 @@ export const ZH_SKILLS = {
   'drill.check.exitDir': "出場方向偏差",
   'drill.check.minHeight': "最低高度",
   'drill.check.noseToCenter': "機頭偏離目標",
+  'skill.reverse-split-s.desc': "從 15 m 前進中先往下推半個迴圈（機頭朝下翻到倒飛、反方向），再半滾回正。",
+  'skill.reverse-split-s.success': "出場方向反轉 ±25°、最低點 ≥ 3 m",
+  'skill.reverse-split-s.mistake.slow-push': "往下推太慢，高度不夠",
+  'skill.reverse-dive.desc': "從 20 m 機頭朝上（鏡頭看向上方）、收油讓機身往下掉，3 m 以上回正並煞住。",
+  'skill.reverse-dive.success': "機頭朝上下墜 ≥ 0.8 s、下降 ≥ 6 m、最低點 ≥ 3 m、出場方向不變",
+  'skill.reverse-dive.mistake.late-recovery': "回正太晚，來不及煞住",
+  'drill.check.noseUpFall': "機頭朝上下墜",
 } as const;

@@ -24,6 +24,7 @@ export interface TrickGoal {
   minGain?: number; // required height gain at the highest point (climbing tricks), m
   minDrop?: number; // required height loss (a dive must dive), m
   inverted?: { ms: number }; // must stay inverted (tilt ≥ 165°) at least this long
+  noseUpFall?: { ms: number }; // reverse dive: nose up (≥ 45°) while falling (> 2 m/s) at least this long
   maxDrift?: number; // allowed horizontal distance from the start (tricks in place), m
   stall?: { maxSpeed: number }; // speed must drop below this at some point (stall, flare)
   stopWithin?: number; // flare: horizontal distance from the start of the flare to the stop, m

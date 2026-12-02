@@ -185,4 +185,11 @@ export const EN_SKILLS: SkillTable = {
   'drill.check.exitDir': "Exit heading error",
   'drill.check.minHeight': "Lowest height",
   'drill.check.noseToCenter': "Nose off the target",
+  'skill.reverse-split-s.desc': "From 15 m, push over the bottom of a half loop (nose down to inverted, heading reversed), then half roll upright.",
+  'skill.reverse-split-s.success': "Exit heading reversed ±25°, lowest point ≥ 3 m",
+  'skill.reverse-split-s.mistake.slow-push': "Pushes over too slowly and runs out of height",
+  'skill.reverse-dive.desc': "From 20 m, nose up (the camera looks up) with the throttle cut so the craft falls; level out and brake above 3 m.",
+  'skill.reverse-dive.success': "Nose-up fall ≥ 0.8 s, drop ≥ 6 m, lowest point ≥ 3 m, same exit heading",
+  'skill.reverse-dive.mistake.late-recovery': "Levels out too late: cannot stop the fall in time",
+  'drill.check.noseUpFall': "Nose-up fall",
 };

@@ -185,4 +185,11 @@ export const JA_SKILLS: SkillTable = {
   'drill.check.exitDir': "出口方向の誤差",
   'drill.check.minHeight': "最低高度",
   'drill.check.noseToCenter': "機首と目標のずれ",
+  'skill.reverse-split-s.desc': "15 m から機首を下げて半ループで背面・逆向きになり、半ロールで正立に戻す。",
+  'skill.reverse-split-s.success': "出口方向が逆 ±25°、最低点 ≥ 3 m",
+  'skill.reverse-split-s.mistake.slow-push': "押し下げが遅く高度が足りない",
+  'skill.reverse-dive.desc': "20 m から機首を上げ（カメラは上向き）、スロットルを絞って落下させ、3 m より上で水平に戻して止める。",
+  'skill.reverse-dive.success': "機首上げ落下 ≥ 0.8 秒、降下 ≥ 6 m、最低点 ≥ 3 m、出口方向は同じ",
+  'skill.reverse-dive.mistake.late-recovery': "水平に戻すのが遅く、落下を止めきれない",
+  'drill.check.noseUpFall': "機首上げ落下",
 };

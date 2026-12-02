@@ -72,6 +72,7 @@ export function judgeTrick(def: TrickDef, side: Side, samples: readonly FlightSa
     execution.push(atMost('stopDistance', flareAt >= 0 && stop ? horizontal(stop.state.pos, flown[flareAt]!.state.pos) : 99, g.stopWithin, 'm'));
   }
   if (g.inverted) execution.push(atLeast('inverted', longestRun(flown, (s) => tiltDeg(s.state.q) >= 165) / 1000, g.inverted.ms / 1000, 's'));
+  if (g.noseUpFall) execution.push(atLeast('noseUpFall', longestRun(flown, (s) => attitudeDeg(s.state.q).pitch <= -45 && s.state.vel.y < -2) / 1000, g.noseUpFall.ms / 1000, 's'));
   if (g.minDrop) execution.push(atLeast('heightDrop', height(first) - Math.min(...flown.map(height)), g.minDrop, 'm'));
   if (g.minGain) execution.push(atLeast('heightGain', Math.max(...flown.map(height)) - height(first), g.minGain, 'm'));
 

@@ -185,4 +185,11 @@ export const UK_SKILLS: SkillTable = {
   'drill.check.exitDir': "Похибка курсу на виході",
   'drill.check.minHeight': "Найменша висота",
   'drill.check.noseToCenter': "Відхилення носа від цілі",
+  'skill.reverse-split-s.desc': "З 15 м пів-петлі вниз (ніс униз, догори дриґом, курс назад), потім пів-бочки до нормального положення.",
+  'skill.reverse-split-s.success': "Курс розвернуто ±25°, найнижча точка ≥ 3 м",
+  'skill.reverse-split-s.mistake.slow-push': "Повільно переходить униз і не вистачає висоти",
+  'skill.reverse-dive.desc': "З 20 м ніс угору (камера дивиться вгору), газ прибрано — апарат падає; вирівняйтеся й загальмуйте вище 3 м.",
+  'skill.reverse-dive.success': "Падіння носом угору ≥ 0.8 с, зниження ≥ 6 м, найнижча точка ≥ 3 м, той самий курс",
+  'skill.reverse-dive.mistake.late-recovery': "Пізно вирівнюється: не встигає зупинити падіння",
+  'drill.check.noseUpFall': "Падіння носом угору",
 };

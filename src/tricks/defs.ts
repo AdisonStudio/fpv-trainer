@@ -12,12 +12,14 @@ const swap = (steps: readonly Step[], i: number, step: Step): Step[] => steps.ma
 const halfRoll: Step[] = [settle(400), rot('roll', 1, 180, 0.15), { kind: 'hold', ms: 300, throttle: 0.05 }, rot('roll', 1, 180, 0.2), level];
 const barrelRoll: Step[] = [settle(), rot('roll', 1, 360, 0.5), level]; // a quick roll while travelling: the line carries on
 const dive: Step[] = [settle(), rot('pitch', 1, 80, 0.15), { kind: 'hold', ms: 1200, throttle: 0.25 }, rot('pitch', -1, 80, 0.9), level];
+const reverseDive: Step[] = [settle(), rot('pitch', -1, 70, 0.05), { kind: 'hold', ms: 1600, pitch: -70, throttle: 0.1 }, level]; // nose up, falling: the camera looks up
 const stall: Step[] = [settle(), rot('pitch', -1, 60, 0.35), { kind: 'hold', until: 'slow', throttle: 0.35 }, rot('pitch', 1, 60, 0.4), level];
 const flare: Step[] = [{ kind: 'hold', ms: 300, throttle: 'altitude' }, rot('pitch', -1, 45, 'altitude'), { kind: 'hold', until: 'slow', throttle: 'altitude' }, level];
 const splitS: Step[] = [settle(), rot('roll', 1, 180, 0.12), rot('pitch', -1, 180, 0.5), level];
 const immelmann: Step[] = [settle(), rot('pitch', -1, 180, 0.7, 0.35), rot('roll', 1, 180, 0.3), level]; // a climbing half loop, then a half roll
 const powerLoop: Step[] = [settle(), rot('pitch', -1, 360, { up: 0.8, down: 0.05 }, 0.5), level]; // throttle on the bottom half, off over the top
 const knifeEdge: Step[] = [settle(), rot('roll', 1, 70, 'altitude'), { kind: 'hold', ms: 2000, roll: 70, throttle: 'altitude' }, rot('roll', -1, 70, 'altitude'), level];
+const reverseSplitS: Step[] = [settle(), rot('pitch', 1, 180, 0.15), rot('roll', 1, 180, 0.2), level]; // push over the bottom of a half loop, then roll upright
 const ticToc = (amp: number[], throttle = 0.5): Step[] => [settle(), ...amp.map((deg, i) => rot('pitch', i % 2 ? 1 : -1, deg, throttle)), level];
 
 export const TRICKS: readonly TrickDef[] = [
@@ -35,6 +37,11 @@ export const TRICKS: readonly TrickDef[] = [
     id: 'dive', name: 'Dive', level: 2, kind: 'mixed', sides: null, start: { altitude: 20, speed: 5 }, steps: dive,
     goal: { rotations: { pitch: 80 }, minDrop: 5, minAltitude: 3, exitHeading: 'same' }, timeoutMs: 10_000,
     mistakes: [{ id: 'late-pullout', steps: swap(dive, 2, { kind: 'hold', ms: 2600, throttle: 0.25 }), fails: true }],
+  },
+  {
+    id: 'reverse-dive', name: 'Reverse Dive', level: 2, kind: 'mixed', sides: null, start: { altitude: 20, speed: 3 }, steps: reverseDive,
+    goal: { rotations: { pitch: -70 }, noseUpFall: { ms: 800 }, minDrop: 6, minAltitude: 3, exitHeading: 'same' }, timeoutMs: 10_000,
+    mistakes: [{ id: 'late-recovery', steps: swap(reverseDive, 2, { kind: 'hold', ms: 2600, pitch: -70, throttle: 0.1 }), fails: true }],
   },
   {
     id: 'stall', name: 'Stall', level: 2, kind: 'mixed', sides: null, start: { altitude: 10, speed: 6 }, steps: stall,
@@ -60,6 +67,11 @@ export const TRICKS: readonly TrickDef[] = [
     id: 'power-loop', name: 'Power Loop', level: 3, kind: 'mixed', sides: null, start: { altitude: 15, speed: 7 }, steps: powerLoop,
     goal: { rotations: { pitch: -360 }, exitHeading: 'same', minGain: 3, maxLoss: 2 }, timeoutMs: 10_000,
     mistakes: [{ id: 'flat-throttle', steps: swap(powerLoop, 1, rot('pitch', -1, 360, 0.6, 0.5)), fails: true }], // the same throttle all round: pushed down over the top
+  },
+  {
+    id: 'reverse-split-s', name: 'Reverse Split-S', level: 3, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 15, speed: 6 }, steps: reverseSplitS,
+    goal: { rotations: { pitch: 180, roll: 180 }, exitHeading: 'reversed', minAltitude: 3 }, timeoutMs: 10_000,
+    mistakes: [{ id: 'slow-push', steps: swap(reverseSplitS, 1, rot('pitch', 1, 180, 0.5, 0.2)), fails: true }], // pushes over too slowly: runs out of height
   },
   {
     id: 'knife-edge', name: 'Knife Edge', level: 3, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 10, speed: 0 }, steps: knifeEdge,
