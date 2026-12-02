@@ -39,6 +39,26 @@ const matty = (flips: number, roll: number, hold: number): Step[] => [
   settle, punch(200, 0.9), rot('pitch', -1, 185 + 360 * (flips - 1), 0.9), { kind: 'hold', ms: hold, throttle: 0.1 },
   ...(roll ? [rot('roll', 1, roll, 0.1)] : []), rot('pitch', -1, 175, 0.4), level,
 ];
+// Knife edge family (#57–#60): a 4AX has no lift, so each pops up a little, banks ~85° and coasts.
+const KE = 85;
+const onEdge = (ms: number): Step => ({ kind: 'hold', ms, roll: KE, throttle: 0.1 });
+const POP = 0.6; // a little climb first (150 ms at 60 % ≈ +0.8 m)
+const edgeIn = (pop: number): Step[] => [settle, ...(pop ? [punch(pop, POP)] : []), rot('roll', 1, KE, 0.1)];
+const butterKnife = (pop: number): Step[] => [...edgeIn(pop), onEdge(450), rot('roll', -1, KE, 0.6), level];
+const knifeEdgeRoll = (stopOnEdge: boolean): Step[] => stopOnEdge
+  ? [...edgeIn(150), onEdge(250), rot('roll', 1, 360, 0.1), onEdge(250), rot('roll', -1, KE, 0.6), level]
+  : [...edgeIn(150), onEdge(250), rot('roll', 1, 360 - KE, 0.1), level]; // rolls on round to level: never back on edge
+const tidwell = (onSide: boolean): Step[] => onSide
+  ? [...edgeIn(150), onEdge(200), rot('pitch', -1, 360, 0.1), onEdge(200), rot('roll', -1, KE, 0.6), level]
+  : [settle, punch(150, POP), rot('pitch', -1, 360, 0.1), level];
+const knifeEdgeBackFlip = (thr: number): Step[] => [...edgeIn(150), onEdge(400), rot('roll', -1, KE, thr), punch(200, thr), rot('pitch', -1, 360, 0.1), level];
+// #87: upside down a 4AX's thrust points down, so it cannot hold height there — thrown up first, it
+// swings pitch while yawing on idle throttle through the rise and fall, then rolls upright.
+const invertedTicToc = (yaw: number): Step[] => [
+  settle, punch(450, 0.9), rot('roll', 1, 180, 0.05),
+  ...[40, 80, 80, 80, 40].map((deg, i) => rot('pitch', i % 2 ? 1 : -1, deg, 0.05, yaw ? { yaw } : undefined)),
+  rot('roll', 1, 180, 0.3), level,
+];
 const rubik = (roll: boolean): Step[] => [settle, punch(300, 0.9), rot('pitch', -1, 90, 0.05), rot('yaw', 1, 90, 0.05), ...(roll ? [rot('roll', 1, 90, 0.05)] : []), level];
 
 export const ADVANCED_TRICKS: readonly TrickDef[] = [
@@ -100,6 +120,11 @@ export const ADVANCED_TRICKS: readonly TrickDef[] = [
     goal: { rotations: { yaw: 360 }, minGain: 1, maxLoss: 3 }, timeoutMs: 10_000,
     mistakes: [{ id: 'half', steps: shoveIt(180), fails: true }],
   },
+  {
+    id: 'butter-knife', name: 'Butter Knife', level: 3, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 1.5, speed: 8 }, venue: 'dome', steps: butterKnife(150), // #57
+    goal: { rotations: { roll: KE }, bankHold: { deg: 75, ms: 400 }, maxHeight: 3, minAltitude: 0.3, maxLateral: 3 }, timeoutMs: 8000,
+    mistakes: [{ id: 'no-pop', steps: butterKnife(0), fails: true }], // no climb first: the drop on edge takes it into the ground
+  },
   // ── Level 4
   {
     id: 'rodeo-flip', name: 'Rodeo Flip', level: 4, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 10, speed: 4 }, venue: 'dome', steps: diagonal('pitch', -1, 'roll', 1), // #73–#74
@@ -157,7 +182,28 @@ export const ADVANCED_TRICKS: readonly TrickDef[] = [
     goal: { rotations: { pitch: -360, roll: 360 }, maxLoss: 8 }, timeoutMs: 12_000,
     mistakes: [{ id: 'no-roll', steps: matty(1, 0, 200), fails: true }],
   },
+  {
+    id: 'knife-edge-roll', name: 'Knife Edge Roll', level: 4, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 10, speed: 8 }, venue: 'dome', steps: knifeEdgeRoll(true), // #58
+    goal: { rotations: { roll: KE + 360 }, bankHold: { deg: 75, ms: 200 }, maxLateral: 4, maxLoss: 6 }, timeoutMs: 10_000,
+    mistakes: [{ id: 'no-stop', steps: knifeEdgeRoll(false), fails: true }],
+  },
+  {
+    id: 'tidwell-flip', name: 'Tidwell Flip', level: 4, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 10, speed: 8 }, venue: 'dome', steps: tidwell(true), // #59
+    goal: { rotations: { roll: KE, pitch: -360 }, bankHold: { deg: 75, ms: 150 }, maxLoss: 6 }, timeoutMs: 10_000,
+    mistakes: [{ id: 'not-on-edge', steps: tidwell(false), fails: true }], // flipped flat: a plain back flip
+  },
+  {
+    id: 'knife-edge-back-flip', name: 'Knife Edge Back Flip', level: 4, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 10, speed: 8 }, venue: 'dome', steps: knifeEdgeBackFlip(0.9), // #60
+    goal: { rotations: { roll: KE, pitch: -360 }, bankHold: { deg: 75, ms: 300 }, maxLoss: 3 }, timeoutMs: 10_000,
+    mistakes: [{ id: 'no-punch', steps: knifeEdgeBackFlip(0.2), fails: true }],
+  },
   // ── Level 5
+  {
+    id: 'inverted-yaw-spin-tic-toc', name: 'Inverted Yaw Spin Tic-Toc', level: 5, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 12, speed: 0 }, venue: 'dome', // #87
+    steps: invertedTicToc(1),
+    goal: { rotations: { roll: 360, yaw: 180 }, inverted: { ms: 250, minTilt: 120 }, swings: 3, maxLoss: 10 }, timeoutMs: 15_000,
+    mistakes: [{ id: 'no-yaw', steps: invertedTicToc(0), fails: true }], // swings without the spin: an inverted tic-toc only
+  },
   {
     id: 'rubik-s-cube', name: "Rubik's Cube", level: 5, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 12, speed: 3 }, venue: 'dome', steps: rubik(true), // #76
     goal: { rotations: { pitch: -90, yaw: 90, roll: 90 }, maxLoss: 6 }, timeoutMs: 10_000,

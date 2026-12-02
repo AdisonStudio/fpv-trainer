@@ -21,12 +21,13 @@ export interface TrickGoal {
   rotations: Partial<Record<RateAxis, number>>; // required rotation about each axis
   exitHeading?: 'same' | 'reversed'; // nose heading at the exit vs the entry
   minAltitude?: number; // lowest allowed height above the ground, m
+  maxHeight?: number; // highest allowed height above the ground (stay low: butter knife), m
   maxLoss?: number; // allowed height loss from the start, m
   minGain?: number; // required height gain at the highest point (climbing tricks), m
   minDrop?: number; // required height loss (a dive must dive), m
   backSpeed?: number; // rewind: speed reached back along the entry line, m/s
   maxLateral?: number; // allowed sideways distance from the entry line, m
-  inverted?: { ms: number }; // must stay inverted (tilt ≥ 165°) at least this long
+  inverted?: { ms: number; minTilt?: number }; // must stay inverted (tilt ≥ minTilt, default 165°) at least this long
   noseUpFall?: { ms: number }; // reverse dive: nose up (≥ 45°) while falling (> 2 m/s) at least this long
   maxDrift?: number; // allowed horizontal distance from the start (tricks in place), m
   stall?: { maxSpeed: number; ms?: number }; // horizontal speed must drop below this (flare); with ms: the whole speed, for that long (hanging at the top)

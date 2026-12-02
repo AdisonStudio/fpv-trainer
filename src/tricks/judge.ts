@@ -72,7 +72,7 @@ export function judgeTrick(def: TrickDef, side: Side, samples: readonly FlightSa
     const stop = flareAt < 0 ? null : flown.slice(flareAt).find((s) => horizontal(s.state.vel, vec3()) < 0.5);
     execution.push(atMost('stopDistance', flareAt >= 0 && stop ? horizontal(stop.state.pos, flown[flareAt]!.state.pos) : 99, g.stopWithin, 'm'));
   }
-  if (g.inverted) execution.push(atLeast('inverted', longestRun(flown, (s) => tiltDeg(s.state.q) >= 165) / 1000, g.inverted.ms / 1000, 's'));
+  if (g.inverted) execution.push(atLeast('inverted', longestRun(flown, (s) => tiltDeg(s.state.q) >= (g.inverted!.minTilt ?? 165)) / 1000, g.inverted.ms / 1000, 's'));
   if (g.noseUpFall) execution.push(atLeast('noseUpFall', longestRun(flown, (s) => attitudeDeg(s.state.q).pitch <= -45 && s.state.vel.y < -2) / 1000, g.noseUpFall.ms / 1000, 's'));
   if (g.minDrop) execution.push(atLeast('heightDrop', height(first) - Math.min(...flown.map(height)), g.minDrop, 'm'));
   const v0 = first.state.vel;
@@ -89,6 +89,7 @@ export function judgeTrick(def: TrickDef, side: Side, samples: readonly FlightSa
   const lowest = Math.min(...flown.map(height));
   if (g.maxLoss !== undefined) exitChecks.push(atMost('maxLoss', Math.max(0, height(first) - lowest), g.maxLoss, 'm'));
   if (g.minAltitude !== undefined) exitChecks.push(atLeast('minHeight', lowest, g.minAltitude, 'm'));
+  if (g.maxHeight !== undefined) execution.push(atMost('maxHeight', Math.max(...flown.map(height)), g.maxHeight, 'm'));
   if (g.maxDrift !== undefined) exitChecks.push(atMost('drift', Math.max(...flown.map((s) => horizontal(s.state.pos, first.state.pos))), g.maxDrift, 'm'));
 
   const checks = [...groupOf(execution, 'execution'), ...groupOf(exitChecks, 'exit')];
