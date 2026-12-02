@@ -18,7 +18,7 @@ const flare: Step[] = [{ kind: 'hold', ms: 300, throttle: 'altitude' }, rot('pit
 const splitS: Step[] = [settle(), rot('roll', 1, 180, 0.12), rot('pitch', -1, 180, 0.5), level];
 const immelmann: Step[] = [settle(), rot('pitch', -1, 180, 0.7, 0.35), rot('roll', 1, 180, 0.3), level]; // a climbing half loop, then a half roll
 const powerLoop: Step[] = [settle(), rot('pitch', -1, 360, { up: 0.8, down: 0.05 }, 0.5), level]; // throttle on the bottom half, off over the top
-const knifeEdge = (throttle: number): Step[] => [settle(), rot('roll', 1, 85, throttle), { kind: 'hold', ms: 600, roll: 85, throttle }, rot('roll', -1, 85, 0.5), level]; // ~90° on its side, coasting straight on low throttle (#56)
+const knifeEdge = (throttle: number): Step[] => [settle(), { kind: 'hold', ms: 250, throttle: 0.85 }, rot('roll', 1, 85, throttle), { kind: 'hold', ms: 600, roll: 85, throttle }, rot('roll', -1, 85, 0.5), level]; // a small pop up, then ~85° on its side through the gap (4AX: no lift, it coasts and drops), straight back level (#56)
 const reverseSplitS: Step[] = [settle(), rot('roll', 1, 180, 0.12), rot('pitch', -1, 180, 0.5), level]; // a Split-S entered flying backward (#69)
 const rewind = (punch: number): Step[] => [settle(), rot('pitch', -1, 60, punch), { kind: 'hold', until: 'slow', pitch: -60, throttle: punch }, { kind: 'hold', ms: 1500, pitch: -35, throttle: 'altitude' }, level]; // brake nose-up, then fly back along the line
 const ticToc = (amp: number[], throttle = 0.5): Step[] => [settle(), ...amp.map((deg, i) => rot('pitch', i % 2 ? 1 : -1, deg, throttle)), level];
@@ -77,7 +77,7 @@ export const TRICKS: readonly TrickDef[] = [
   },
   {
     id: 'knife-edge', name: 'Knife Edge', level: 3, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 10, speed: 8 }, venue: 'dome', steps: knifeEdge(0.1),
-    goal: { rotations: { roll: 85 }, bankHold: { deg: 75, ms: 500 }, maxLateral: 3, maxLoss: 5 }, timeoutMs: 10_000,
+    goal: { rotations: { roll: 85 }, bankHold: { deg: 75, ms: 500 }, maxLateral: 3, maxLoss: 2 }, timeoutMs: 10_000,
     mistakes: [{ id: 'throttle-on', steps: knifeEdge(0.5), fails: true }], // thrust on its side pushes it off the line
   },
   {
