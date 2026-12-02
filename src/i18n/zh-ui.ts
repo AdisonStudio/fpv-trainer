@@ -265,7 +265,7 @@ export const ZH_UI = {
   'help.tips.title': "建議",
   'help.links.title': "分享連結",
   'help.about.title': "聲明",
-  'help.start.body': "沒有遙控器也能用鍵盤：W／S 油門（放開後保持）、A／D Yaw、方向鍵 Pitch／Roll、空白鍵 Arm。\n遙控器：用 USB 接上電腦並選 Joystick 模式，先動一下搖桿讓瀏覽器認得，再到「{radioTab}」分頁按「{calibrate}」照步驟做一次；之後會自動使用。\n搖桿配置預設 Mode 2（美國手：左桿油門＋Yaw）；可在搖桿面板改成 Mode 1（日本手）或 Mode 3（中國手），只影響畫面與提示，遙控器與 rates 設定不用改。\n頂部「{menu}」選技巧；「{mode}」選 1 {demo}、2 {segment}、3 {practice}（鍵盤 1–3）。\n按 ▶ 或 P 開始／暫停，R 重來；時間軸可以回放上一次並調整速度。\n這份說明隨時可以從右上角 ⓘ 再打開。",
+  'help.start.body': "沒有遙控器也能用鍵盤：W／S 油門（放開後保持）、A／D Yaw、方向鍵 Pitch／Roll、空白鍵 Arm。\n遙控器：用 USB 接上電腦並選 Joystick 模式，先動一下搖桿讓瀏覽器認得，再到「{radioTab}」分頁按「{calibrate}」照步驟做一次；之後會自動使用。\n搖桿配置預設 Mode 2（美國手：左桿油門＋Yaw）；可在搖桿面板改成 Mode 1（日本手）或 Mode 3（中國手），只影響畫面與提示，遙控器與 rates 設定不用改。\n頂部「{menu}」選技巧；「{mode}」選 1 {demo}、2 {segment}、3 {practice}（鍵盤 1–3）。\n按 ▶ 或 P 開始／暫停，R 重來；時間軸可以回放上一次並調整速度。\n這份說明隨時可以從右下角「!」再打開。",
   'help.practice.body': "先看示範：橘色圈是示範的搖桿位置；「{version}」可以看常見錯誤，淡色軌跡與機體是正確動作。\n{segment}：從某個階段開始練，搭配 0.5× 慢速。\n{practice}：飛完會依檢查項判定，招式分「執行」與「出場」兩部分。\n達標：連續 3 次、最近 5 次中 4 次，或最近 10 次中 8 次成功；Angle 與 Acro 分開計算。\n有左右的技巧兩個方向都要達標，招式選單會標出弱邊；「{rotation}」可以讓練習自動交替方向或多練弱邊。\n進度存在這個瀏覽器；飛行紀錄只在記憶體中，要保留請在「{historyTab}」匯出。",
   'help.tips.body': "從第 1 級基本功依序練：先用 Angle，熟了再換 Acro；第 2 級以上的招式會自動切到 Acro。\n在「{settingsTab}」填入你實機的 Betaflight rates 與油門設定，手感才會接近。\n失敗時看時間軸上的掉高原因與因果面板，再用回放對照示範。\n一次只修一個問題；先用慢速分段練熟，再用全速。\n這裡練的是理解與操作順序，不代表實機手感；實飛請先在空曠、低風險的地方練習。",
   'help.links.body': "網址列會跟著目前的語言、招式、模式、版本與方向，直接複製就能分享。\n參數：lang（zh-TW、en、ja、uk）、skill（招式）、mode（demo、segment、practice）、side（left、right）、mistake（錯誤版本）、speed（0.1、0.25、0.5、1、2）、start=1（直接開始，不用按 ▶）。完整列表在「連結列表」。\n?lang=zh-TW&skill=orbit&mode=practice&side=left\n?lang=zh-TW&skill=hover&mode=demo&mistake=oscillation&speed=0.5&start=1",

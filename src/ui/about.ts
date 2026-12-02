@@ -5,7 +5,7 @@ import type { KeyValueStore } from '../input/profile-store';
 import { byId, h, setText } from './dom';
 
 /**
- * ⓘ in the title bar: the help — quick start, how practice works, tips, shareable links — and the
+ * The help (opened from the bottom-right "!" card) — quick start, how practice works, tips, shareable links — and the
  * disclaimer (spec: 頁面明示模擬限制), local-only data and licences, and a link to every demo. Opens
  * on Quick Start at the first visit (not when a link starts a demo at once).
  */
@@ -83,7 +83,6 @@ export function createAbout(storage: KeyValueStore | null, autoOpen = true): (se
     show(section);
     if (!dialog.open) dialog.showModal();
   };
-  byId('about-btn').addEventListener('click', () => open('start'));
   let seen = true;
   try {
     seen = storage?.getItem(HELP_SEEN_KEY) === '1' || storage === null; // no storage: do not open on every visit

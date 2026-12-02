@@ -16,7 +16,7 @@ npm run build
 2. repo 的 Settings → Pages → Build and deployment → Source 選 **GitHub Actions**。
 3. 之後每次 push `main`，`.github/workflows/deploy.yml` 會先跑測試，通過才 build 並部署到 `https://<帳號>.github.io/<repo>/`。
 
-`vite.config.ts` 用相對路徑（`base: './'`），放在任何子路徑都能運作；build 時會產生 `LICENSES.txt`（本專案 MIT 與 three.js 的授權），標題列 ⓘ 有模擬限制聲明與授權連結。
+`vite.config.ts` 用相對路徑（`base: './'`），放在任何子路徑都能運作；build 時會產生 `LICENSES.txt`（本專案 MIT 與 three.js 的授權），右下角「!」→「說明」有使用說明、連結列表、模擬限制聲明與授權連結。
 
 預設：巨蛋、Chase 視角（距離 5 m）、Angle 模式。場地、外部視角、追焦距離與高度、機體倍數、飛控模式、回放速度都會記在本機，下次開啟時套用；網址參數優先於記住的值（無效的參數會被忽略）。
 
