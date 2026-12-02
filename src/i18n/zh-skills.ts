@@ -191,4 +191,10 @@ export const ZH_SKILLS = {
   'skill.reverse-dive.success': "機頭朝上下墜 ≥ 0.8 s、下降 ≥ 6 m、最低點 ≥ 3 m、出場方向不變",
   'skill.reverse-dive.mistake.late-recovery': "回正太晚，來不及煞住",
   'drill.check.noseUpFall': "機頭朝上下墜",
+  'skill.trippy-spin.name': "Trippy Spin",
+  'skill.trippy-spin.desc': "倒刷鍋：繞灰樹半徑 8 m 飛兩圈，機頭朝外、機尾一直對著樹。",
+  'skill.trippy-spin.success': "2 圈、半徑 ±2 m、高度 ±1 m、機尾偏離樹 < 30°",
+  'skill.trippy-spin.mistake.spiral': "越繞越小成螺旋",
+  'skill.trippy-spin.mistake.tail-off': "機尾沒對著樹",
+  'drill.check.tailToCenter': "機尾偏離目標",
 } as const;

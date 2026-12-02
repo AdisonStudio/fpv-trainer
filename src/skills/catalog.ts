@@ -3,7 +3,7 @@ import { DOUBLE_BACKFLIP, DOUBLE_ROLL, FRONTFLIP, HALF_YAW, ROLL, YAW_SPIN } fro
 import { drillById } from '../drills/drills';
 import { DRILL_MISTAKES } from '../drills/drill-demo';
 import { drillSkill } from './drill-skill';
-import { ORBIT_DRILL } from '../drills/loop-drills';
+import { ORBIT_DRILL, TRIPPY_SPIN_DRILL } from '../drills/loop-drills';
 import { maneuverSkill } from './maneuver-skill';
 import { trickSkill } from './trick-skill';
 import { TRICKS } from '../tricks/defs';
@@ -69,7 +69,6 @@ export const SKILLS: readonly SkillEntry[] = [
   built(trickById('immelmann')),
   built(trickById('power-loop')),
   { id: 'orbit', level: 3, kind: 'path', name: 'Orbit', skill: drillSkill(ORBIT_DRILL, 3), planned: { mistakes: DRILL_MISTAKES.orbit ?? [] }, sides: true },
-  trick(3, 'path', 'Reverse Orbit'),
   built(trickById('knife-edge')),
   built(trickById('tic-toc')),
 
@@ -81,7 +80,7 @@ export const SKILLS: readonly SkillEntry[] = [
   trick(4, 'mixed', 'Coin Toss', true),
   trick(4, 'mixed', 'Laser Flip', true),
 
-  trick(5, 'mixed', 'Trippy Spin', true),
+  { id: 'trippy-spin', level: 5, kind: 'path', name: 'Trippy Spin', skill: drillSkill(TRIPPY_SPIN_DRILL, 5), planned: { mistakes: DRILL_MISTAKES['trippy-spin'] ?? [] }, sides: true },
   trick(5, 'mixed', "Rubik's Cube"),
   trick(5, 'mixed', 'Power Loop → Roll → Dive'),
   trick(5, 'mixed', 'Weak-side flow'),

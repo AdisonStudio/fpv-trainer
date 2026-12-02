@@ -192,4 +192,10 @@ export const JA_SKILLS: SkillTable = {
   'skill.reverse-dive.success': "機首上げ落下 ≥ 0.8 秒、降下 ≥ 6 m、最低点 ≥ 3 m、出口方向は同じ",
   'skill.reverse-dive.mistake.late-recovery': "水平に戻すのが遅く、落下を止めきれない",
   'drill.check.noseUpFall': "機首上げ落下",
+  'skill.trippy-spin.name': "Trippy Spin",
+  'skill.trippy-spin.desc': "灰色の木の周りを半径 8 m で 2 周、機首は外向き、機尾は常に木へ。",
+  'skill.trippy-spin.success': "2 周、半径 ±2 m、高度 ±1 m、機尾と木のずれ < 30°",
+  'skill.trippy-spin.mistake.spiral': "だんだん小さくなり螺旋になる",
+  'skill.trippy-spin.mistake.tail-off': "機尾が木を向いていない",
+  'drill.check.tailToCenter': "機尾と目標のずれ",
 };

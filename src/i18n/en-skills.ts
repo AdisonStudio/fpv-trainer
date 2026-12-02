@@ -192,4 +192,10 @@ export const EN_SKILLS: SkillTable = {
   'skill.reverse-dive.success': "Nose-up fall ≥ 0.8 s, drop ≥ 6 m, lowest point ≥ 3 m, same exit heading",
   'skill.reverse-dive.mistake.late-recovery': "Levels out too late: cannot stop the fall in time",
   'drill.check.noseUpFall': "Nose-up fall",
+  'skill.trippy-spin.name': "Trippy Spin",
+  'skill.trippy-spin.desc': "Two laps around the grey tree at 8 m with the nose facing out and the tail always on the tree.",
+  'skill.trippy-spin.success': "2 laps, radius ±2 m, height ±1 m, tail within 30° of the tree",
+  'skill.trippy-spin.mistake.spiral': "Spirals inwards",
+  'skill.trippy-spin.mistake.tail-off': "Tail not on the tree",
+  'drill.check.tailToCenter': "Tail off the target",
 };

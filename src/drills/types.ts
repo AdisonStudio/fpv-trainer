@@ -1,7 +1,7 @@
 import type { Vec3 } from '../math/vec3';
 
 /** Level 1 drills (spec 第一級：基本功). */
-export type DrillId = 'hover' | 'altitude' | 'line' | 'speed' | 'sideways' | 'reverse' | 'turns' | 'circle' | 'landing' | 'orbit';
+export type DrillId = 'hover' | 'altitude' | 'line' | 'speed' | 'sideways' | 'reverse' | 'turns' | 'circle' | 'landing' | 'orbit' | 'trippy-spin';
 /** Variant: which way the drill is flown (left/right), or the figure 8 (circle drill only). */
 export type DrillSide = 'left' | 'right' | 'eight';
 

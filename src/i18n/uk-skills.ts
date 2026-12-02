@@ -192,4 +192,10 @@ export const UK_SKILLS: SkillTable = {
   'skill.reverse-dive.success': "Падіння носом угору ≥ 0.8 с, зниження ≥ 6 м, найнижча точка ≥ 3 м, той самий курс",
   'skill.reverse-dive.mistake.late-recovery': "Пізно вирівнюється: не встигає зупинити падіння",
   'drill.check.noseUpFall': "Падіння носом угору",
+  'skill.trippy-spin.name': "Trippy Spin",
+  'skill.trippy-spin.desc': "Два кола навколо сірого дерева на 8 м, ніс назовні, хвіст завжди на дерево.",
+  'skill.trippy-spin.success': "2 кола, радіус ±2 м, висота ±1 м, хвіст у межах 30° від дерева",
+  'skill.trippy-spin.mistake.spiral': "Спіраль усередину",
+  'skill.trippy-spin.mistake.tail-off': "Хвіст не на дерево",
+  'drill.check.tailToCenter': "Відхилення хвоста від цілі",
 };
