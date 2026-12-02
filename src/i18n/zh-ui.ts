@@ -208,7 +208,7 @@ export const ZH_UI = {
   'wiz.inverted': ' 反向',
   'wiz.confirmNote': '　（上方為校正後讀數：推右、推上應為正值）',
 
-  'about.title': "關於與聲明",
+  'about.title': "說明與聲明",
   'about.disclaimer': "這是 FPV 動作的理解與練習工具，不是飛行模擬器。物理是簡化模型，多數參數是估計值；模擬中的高度餘裕、手感與評估都不代表實機，不能作為實飛安全的依據。實飛請遵守當地法規。",
   'about.data': "所有設定與校正只存在你的瀏覽器，不會上傳；飛行紀錄只在記憶體中，重新整理就會清空。",
   'about.license': "© 2026 Adison Wu，MIT 授權。",
@@ -260,4 +260,13 @@ export const ZH_UI = {
   'sticks.mistake': "錯誤示範",
   'sticks.correct': "正確",
   'met.recent': "最近 {list}",
+  'help.start.title': "快速開始",
+  'help.practice.title': "練習方式",
+  'help.tips.title': "建議",
+  'help.links.title': "分享連結",
+  'help.about.title': "聲明",
+  'help.start.body': "沒有遙控器也能用鍵盤：W／S 油門（放開後保持）、A／D Yaw、方向鍵 Pitch／Roll、空白鍵 Arm。\n遙控器：用 USB 接上電腦並選 Joystick 模式，先動一下搖桿讓瀏覽器認得，再到「{radioTab}」分頁按「{calibrate}」照步驟做一次；之後會自動使用。\n搖桿配置為 Mode 2（美國手）：左桿油門＋Yaw，右桿 Pitch＋Roll。\n頂部「{menu}」選技巧；「{mode}」選 1 {demo}、2 {segment}、3 {practice}（鍵盤 1–3）。\n按 ▶ 或 P 開始／暫停，R 重來；時間軸可以回放上一次並調整速度。\n這份說明隨時可以從右上角 ⓘ 再打開。",
+  'help.practice.body': "先看示範：橘色圈是示範的搖桿位置；「{version}」可以看常見錯誤，淡色軌跡與機體是正確動作。\n{segment}：從某個階段開始練，搭配 0.5× 慢速。\n{practice}：飛完會依檢查項判定，招式分「執行」與「出場」兩部分。\n達標：連續 3 次、最近 5 次中 4 次，或最近 10 次中 8 次成功；Angle 與 Acro 分開計算。\n有左右的技巧兩個方向都要達標，招式選單會標出弱邊；「{rotation}」可以讓練習自動交替方向或多練弱邊。\n進度存在這個瀏覽器；飛行紀錄只在記憶體中，要保留請在「{historyTab}」匯出。",
+  'help.tips.body': "從第 1 級基本功依序練：先用 Angle，熟了再換 Acro；第 2 級以上的招式會自動切到 Acro。\n在「{settingsTab}」填入你實機的 Betaflight rates 與油門設定，手感才會接近。\n失敗時看時間軸上的掉高原因與因果面板，再用回放對照示範。\n一次只修一個問題；先用慢速分段練熟，再用全速。\n這裡練的是理解與操作順序，不代表實機手感；實飛請先在空曠、低風險的地方練習。",
+  'help.links.body': "網址列會跟著目前的語言、招式、模式、版本與方向，直接複製就能分享。\n參數：lang（zh-TW、en、ja、uk）、skill（招式）、mode（demo、segment、practice）、side（left、right）、mistake（錯誤版本）。\n?lang=zh-TW&skill=orbit&mode=practice&side=left\n?lang=en&skill=backflip&mode=demo",
 } as const;

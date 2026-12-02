@@ -13,16 +13,18 @@ import { syncUrl } from './ui/url-state';
 import './style.css';
 
 // Language first: every panel is built once, in the chosen language.
+let storage: Storage | null = null;
 let saved: string | null = null;
 try {
-  saved = localStorage.getItem(LANG_KEY);
+  storage = localStorage;
+  saved = storage.getItem(LANG_KEY);
 } catch (error) {
   console.warn('Saved language unavailable (storage blocked); using the browser language.', error);
 }
 setLang(detectLang(saved, new URLSearchParams(location.search).get('lang'), navigator.languages));
 applyStatic(document);
 syncUrl({ lang: getLang() }); // ?lang=zh → ?lang=zh-TW; a shared link keeps the language
-createAbout();
+createAbout(storage);
 createSponsor();
 
 // ?input=dummy / dummy-flight run scripted fake sticks (no hardware) for layout checks only.
