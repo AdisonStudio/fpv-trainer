@@ -53,18 +53,21 @@ export function tOr(key: string, fallback: string): string {
   return key in TABLES[current] ? TABLES[current][key as Key] : fallback;
 }
 
-const isLang = (v: string | null | undefined): v is Lang => LANGS.some((l) => l === v);
+/** A language code as people write it (zh, zh-tw, zh-Hant-HK, ja-JP, UK, en-GB…) → a supported language, or null. */
+export function matchLang(code: string | null | undefined): Lang | null {
+  const tag = code?.trim().toLowerCase() ?? '';
+  if (tag.startsWith('zh')) return 'zh-TW';
+  if (tag.startsWith('ja')) return 'ja';
+  if (tag.startsWith('uk')) return 'uk';
+  if (tag.startsWith('en')) return 'en';
+  return null;
+}
 
-/** ?lang= (explicit) → saved choice → browser languages → English. */
+/** ?lang= (explicit) → saved choice → browser languages → English. Codes are matched leniently. */
 export function detectLang(saved: string | null, url: string | null, browser: readonly string[]): Lang {
-  if (isLang(url)) return url;
-  if (isLang(saved)) return saved;
-  for (const b of browser) {
-    const tag = b.toLowerCase();
-    if (tag.startsWith('zh')) return 'zh-TW';
-    if (tag.startsWith('ja')) return 'ja';
-    if (tag.startsWith('uk')) return 'uk';
-    if (tag.startsWith('en')) return 'en';
+  for (const code of [url, saved, ...browser]) {
+    const lang = matchLang(code);
+    if (lang) return lang;
   }
   return 'en';
 }

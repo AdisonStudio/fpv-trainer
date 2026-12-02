@@ -4,11 +4,12 @@ import { DUMMY_PROFILE, DummyInputSource } from './input/dummy-source';
 import { GamepadInputSource } from './input/gamepad-source';
 import { ProfileStore } from './input/profile-store';
 import { ScriptedInputSource } from './input/scripted-source';
-import { applyStatic, detectLang, setLang, t } from './i18n/i18n';
+import { applyStatic, detectLang, getLang, setLang, t } from './i18n/i18n';
 import { createAbout } from './ui/about';
 import { createSponsor } from './ui/sponsor';
 import { byId } from './ui/dom';
 import { LANG_KEY } from './ui/lang-control';
+import { syncUrl } from './ui/url-state';
 import './style.css';
 
 // Language first: every panel is built once, in the chosen language.
@@ -20,6 +21,7 @@ try {
 }
 setLang(detectLang(saved, new URLSearchParams(location.search).get('lang'), navigator.languages));
 applyStatic(document);
+syncUrl({ lang: getLang() }); // ?lang=zh → ?lang=zh-TW; a shared link keeps the language
 createAbout();
 createSponsor();
 

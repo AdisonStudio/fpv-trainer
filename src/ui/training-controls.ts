@@ -2,6 +2,7 @@ import { t } from '../i18n/i18n';
 import { byId, h, isTyping } from './dom';
 import { modeLabel, type TrainingMode } from '../training/attempt-log';
 import { createSkillMenu } from './skill-menu';
+import { syncUrl } from './url-state';
 import type { Progress } from '../training/progress';
 import { sideOf, skillById } from '../skills/catalog';
 import { sideName } from '../drills/text';
@@ -69,10 +70,19 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void, pr
     sideWrap.hidden = !skill?.sides;
     rotationWrap.hidden = !skill?.sides || choice.mode !== 'practice';
   };
+  /** The address bar shows this choice (old ?drill= / ?maneuver= links become ?skill=). */
+  const shareable = () => {
+    const skill = choice.skill;
+    syncUrl({
+      skill: skill?.id ?? null, drill: null, maneuver: null, mode: skill ? choice.mode : null,
+      mistake: skill && choice.mode === 'demo' ? choice.mistake : null, side: skill?.sides ? choice.side : null,
+    });
+  };
   const skillMenu = createSkillMenu((p) => set(p), progress);
   const set = (c: Partial<TrainingChoice>) => {
     Object.assign(choice, c);
     sync();
+    shareable();
     onChange({ ...choice });
   };
   modeSel.addEventListener('change', () => set({ mode: modeSel.value as TrainingMode }));
@@ -83,5 +93,6 @@ export function createTrainingControls(onChange: (c: TrainingChoice) => void, pr
     if (n >= 0 && choice.skill && !isTyping(e) && !e.repeat) set({ mode: MODES[n]! }); // a mode the skill lacks becomes practice
   });
   sync();
+  shareable();
   return { initial: { ...choice }, rotation: () => rotationSel.value as SideRotation, setSide: (side) => set({ side }) };
 }

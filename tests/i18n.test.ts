@@ -47,6 +47,14 @@ describe('translations', () => {
     expect(LANGS).toEqual(['zh-TW', 'en', 'ja', 'uk']);
   });
 
+  it('?lang= is matched the way people write it', () => {
+    for (const code of ['zh', 'zh-tw', 'ZH-TW', 'zh-Hant-HK']) expect(detectLang(null, code, ['en'])).toBe('zh-TW');
+    expect(detectLang(null, 'ja-JP', ['en'])).toBe('ja');
+    expect(detectLang(null, 'UK', ['en'])).toBe('uk');
+    expect(detectLang(null, 'en-GB', ['ja'])).toBe('en');
+    expect(detectLang('ja', 'fr', ['uk'])).toBe('ja'); // an unknown ?lang= falls through to the saved choice
+  });
+
   it('evaluation ids stay language-neutral, so results do not depend on the UI language', () => {
     expect(typeof evaluate).toBe('function');
     for (const lang of LANGS) {
