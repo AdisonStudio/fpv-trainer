@@ -19,6 +19,7 @@ import { createMetricsBar } from '../ui/metrics-bar';
 import { createPhasePanel, type PhaseOptions } from '../ui/phase-panel';
 import { createSettingsPanel } from '../ui/settings-panel';
 import { createStickView } from '../ui/stick-view';
+import { createStickModeControl } from '../ui/stick-mode-control';
 import { createTimeline } from '../ui/timeline';
 import { createTrailMenu } from '../ui/trail-menu';
 import { createTrailInspect } from '../ui/trail-inspect';
@@ -119,8 +120,9 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   wireTabs();
   const toggles = { ghosts: byId<HTMLInputElement>('show-ghosts'), spread: byId<HTMLInputElement>('ghost-spread'), demo: byId<HTMLInputElement>('show-demo-stick'), nose: byId<HTMLInputElement>('show-nose') };
   const controller = createControllerPanel(input);
-  const wizard = createWizardDialog(input);
-  const [sticks, panels, ruler] = [createStickView(), createFlightPanels(), createAltitudeRuler()];
+  const stickMode = createStickModeControl(storage);
+  const wizard = createWizardDialog(input, stickMode);
+  const [sticks, panels, ruler] = [createStickView(stickMode), createFlightPanels(), createAltitudeRuler()];
   const [metrics, keyHelp, keyboard] = [createMetricsBar(), createKeyHelp(), createKeyboardInput()];
   const [source, badge, connection, fps] = [byId('input-source'), byId('replay-badge'), createConnectionView(), createFpsCounter()] as const;
   const flightMode = createFlightModeControl(choice.skill && choice.skill.level >= 2 ? 'acro' : prefs.flightMode, (m) => savePrefs({ flightMode: m }));
@@ -181,7 +183,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       phasePanel({
         skill: f.skill, side: f.replaying ? f.attempt?.skill?.side ?? null : session.skill ? session.side : null,
         mode: f.replaying ? f.attempt?.mode ?? 'practice' : session.mode, tracker: f.tracker, held: session.held && !f.replaying, armed: live.armed,
-        releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options, mistake: f.mistake,
+        releaseAt: session.releaseAt, replaying: f.replaying, flightMode: mode, options, mistake: f.mistake, stickMode: stickMode(),
       });
       timeline({
         samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? !pause.paused,

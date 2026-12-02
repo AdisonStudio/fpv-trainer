@@ -1,5 +1,6 @@
 import type { DroneSpec } from '../config/drone';
 import type { FcSettings } from '../fc/command';
+import type { RateAxis } from '../fc/rates';
 import type { DemoRun } from '../maneuvers/demo';
 import type { Arena } from '../physics/arena';
 import type { DroneState } from '../physics/state';
@@ -71,7 +72,8 @@ export interface SkillRun {
 
 // Optional capabilities (interface segregation): a run implements only what it has.
 export interface HasCourse { marks(): readonly Mark[] }
-export interface PhaseGuideItem { id: string; name: string; goal: string; left: string; right: string }
+/** A phase with what to do on the throttle and on the stick axis (`axis`); the UI places both on the hands of the pilot's stick mode. */
+export interface PhaseGuideItem { id: string; name: string; goal: string; throttle: string; stick: string; axis: RateAxis }
 export interface HasPhases { phases: readonly PhaseGuideItem[] }
 export interface HasSegments { segmentStart(phase: string): StartSpec & { demoOffset: number } }
 /** Live status sample by sample (phase, Ready/Armed/…, failure), for skills whose phases follow the flight. */

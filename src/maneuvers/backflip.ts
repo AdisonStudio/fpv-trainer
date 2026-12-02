@@ -13,10 +13,10 @@ export const BACKFLIP: ManeuverDef = {
   startRateDps: 100, // [GUESS]
   start: { altitude: 10, pitchDeg: 0, speed: 0 }, // [GUESS]
   phases: [
-    { id: 'prep', name: '1 準備', goal: '確認位置、空間、起始高度與輸入', left: '維持懸停', right: '置中' },
-    { id: 'entry', name: '2 起翻', goal: '起跳並開始向後旋轉', left: '短暫加油後收油', right: 'pitch 往下拉（向後翻）' },
-    { id: 'rotate', name: '3 旋轉', goal: '完成旋轉，每 90° 認姿態', left: '倒飛時保持低油門', right: '維持 pitch，接近 360° 前放開' },
-    { id: 'recover', name: '4 改出', goal: '回正、穩定、修高度、懸停', left: '加油煞住下墜，再回懸停值', right: '置中，小幅修正' },
+    { id: 'prep', name: '1 準備', goal: '確認位置、空間、起始高度與輸入', throttle: '維持懸停', stick: '置中' },
+    { id: 'entry', name: '2 起翻', goal: '起跳並開始向後旋轉', throttle: '短暫加油後收油', stick: 'pitch 往下拉（向後翻）' },
+    { id: 'rotate', name: '3 旋轉', goal: '完成旋轉，每 90° 認姿態', throttle: '倒飛時保持低油門', stick: '維持 pitch，接近 360° 前放開' },
+    { id: 'recover', name: '4 改出', goal: '回正、穩定、修高度、懸停', throttle: '加油煞住下墜，再回懸停值', stick: '置中，小幅修正' },
   ],
   ghostStepDeg: 45,
   recovery: DEFAULT_RECOVERY,

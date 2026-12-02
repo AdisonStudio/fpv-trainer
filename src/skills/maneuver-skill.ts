@@ -73,7 +73,7 @@ export function maneuverSkill(base: ManeuverDef, level: Level, kind: SkillKind):
           return result;
         },
         demo,
-        phases: def.phases.map((p) => ({ id: p.id, name: phaseText(def, p, 'name'), goal: phaseText(def, p, 'goal'), left: phaseText(def, p, 'left'), right: phaseText(def, p, 'right') })),
+        phases: def.phases.map((p) => ({ id: p.id, name: phaseText(def, p, 'name'), goal: phaseText(def, p, 'goal'), throttle: phaseText(def, p, 'throttle'), stick: phaseText(def, p, 'stick'), axis: def.axis })),
         track(segment) { // the live tracker; a segment starts it where the demo enters that phase
           const from = segment && segment !== 'prep' ? segmentStart(def, hover, demo(null), segment as PhaseId).from : undefined;
           return new ManeuverTracker(def, hover, from);

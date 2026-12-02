@@ -1,4 +1,7 @@
 import { t } from '../i18n/i18n';
+import { DEFAULT_STICK_MODE, stickOf, type StickFunction, type StickMode } from './stick-mode';
+
+const STICK_FUNCTIONS: readonly StickFunction[] = ['throttle', 'yaw', 'pitch', 'roll'];
 import { PROFILE_VERSION, validateProfile, type ArmBinding, type Profile } from './profile';
 import { STICK_CHANNELS, type RawSample, type StickChannel } from './types';
 import { ArmDetector, PushDetector, StillnessDetector, type PushStatus } from './wizard-detect';
@@ -10,7 +13,11 @@ export type WizardStep = (typeof WIZARD_STEPS)[number];
 export const FULL_TRAVEL = 1.0; // raw units (of 2.0) counted as "moved through full travel"
 const NEEDED_AXES = 4;
 
-export const stepPrompt = (step: WizardStep): string => t(`wizard.prompt.${step}` as const);
+/** The prompt for a step; the stick of a stick step comes from the pilot's stick mode. */
+export const stepPrompt = (step: WizardStep, mode: StickMode = DEFAULT_STICK_MODE): string => {
+  const fn = STICK_FUNCTIONS.find((f) => f === step);
+  return t(`wizard.prompt.${step}` as const, fn ? { stick: t(stickOf(mode, fn) === 'left' ? 'stick.left' : 'stick.right') } : undefined);
+};
 
 export interface WizardView {
   step: WizardStep;

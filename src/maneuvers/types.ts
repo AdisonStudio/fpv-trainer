@@ -11,8 +11,8 @@ export interface PhaseDef {
   id: PhaseId;
   name: string;
   goal: string;
-  left: string; // left-stick hint (throttle / yaw)
-  right: string; // right-stick hint (pitch / roll)
+  throttle: string; // throttle hint
+  stick: string; // hint for the stick axes (the maneuver's axis); the UI places both by the stick mode
 }
 
 export interface ManeuverStart {

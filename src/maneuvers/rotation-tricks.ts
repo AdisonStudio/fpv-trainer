@@ -30,7 +30,7 @@ function rotationTrick(id: string, name: string, axis: RateAxis, direction: 1 | 
     doneDeg: deg - 10,
     startRateDps: 100,
     start: { altitude: 10, pitchDeg: 0, speed: 0 },
-    phases: PHASE_IDS.map((p) => ({ id: p, name: '', goal: '', left: '', right: '' })),
+    phases: PHASE_IDS.map((p) => ({ id: p, name: '', goal: '', throttle: '', stick: '' })),
     ghostStepDeg: 45,
     recovery: DEFAULT_RECOVERY,
     thresholds: { ...BACKFLIP.thresholds, maxLossM: o.maxLossM ?? BACKFLIP.thresholds.maxLossM, releaseLateDeg: deg - 10, timeoutMs: 6000 + (deg / 360) * 1500 },

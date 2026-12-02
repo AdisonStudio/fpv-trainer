@@ -52,11 +52,13 @@ describe('skill contract', () => {
     }
   });
 
-  it('yaw tricks put the yaw on the left stick (Mode 2) and leave the right stick centred', () => {
-    const run = FLYABLE.find((s) => s.id === 'yaw-spin')!.configure(ctx('left'));
-    const entry = hasPhases(run) ? run.phases.find((p) => p.id === 'entry')! : null;
-    expect(entry?.left).toContain('Yaw');
-    expect(entry?.right).not.toContain('Yaw');
+  it('phase hints name the throttle and the axis, each with text, and the axis is the one the trick turns about', () => {
+    for (const s of FLYABLE.filter((x) => x.level >= 2 && x.kind !== 'path')) {
+      const run = s.configure(ctx(s.sides?.[0] ?? 'right'));
+      if (!hasPhases(run)) continue;
+      for (const p of run.phases) expect(p.throttle.length * p.stick.length, `${s.id} ${p.id}`).toBeGreaterThan(0);
+      expect(run.phases[0]!.axis).toBe(s.id.includes('yaw') ? 'yaw' : s.id.includes('roll') ? 'roll' : 'pitch');
+    }
   });
 
   it('tricks (Level 2 and up, except path skills) score each check as part of the execution or the exit', () => {

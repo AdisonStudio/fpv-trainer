@@ -4,6 +4,7 @@ import type { ControlFrame } from '../input/types';
 export type SticksBy = 'pilot' | 'demo' | 'mistake';
 import { byId, setText } from './dom';
 import { percent, stickPoints, type StickPoint } from './stick-model';
+import { STICK_LAYOUT, type StickFunction, type StickMode } from '../input/stick-mode';
 
 export const TRAIL_MS = 1000;
 
@@ -52,27 +53,40 @@ function drawStick(canvas: HTMLCanvasElement, trail: TrailPoint[], now: number, 
   ctx.fill();
 }
 
-/** Mode 2 virtual sticks with the last second of movement; the demo's sticks as an orange ring. */
+/** Virtual sticks in the pilot's stick mode with the last second of movement; the demo's sticks as an orange ring. */
 /**
  * `by`: who flew `frame`. A correct demo shows no overlay (it would sit on the same spot); a mistake
  * demo shows the correct sticks as the overlay. The legend names both.
  */
-export function createStickView(): (frame: ControlFrame | null, armed: boolean, now: number, demo: ControlFrame | null, by: SticksBy) => void {
+export function createStickView(stickMode: () => StickMode): (frame: ControlFrame | null, armed: boolean, now: number, demo: ControlFrame | null, by: SticksBy) => void {
   const canvases = { left: byId<HTMLCanvasElement>('stick-left'), right: byId<HTMLCanvasElement>('stick-right') };
   const trails: Record<'left' | 'right', TrailPoint[]> = { left: [], right: [] };
   const readout = {
     throttle: byId('v-throttle'), yaw: byId('v-yaw'), pitch: byId('v-pitch'), roll: byId('v-roll'),
   };
   const arm = byId('v-arm');
+  // <dt>name</dt><dd>value</dd> per function, taken once from the markup: moved nodes lose their siblings.
+  const names = Object.fromEntries((Object.keys(readout) as StickFunction[]).map((fn) => [fn, readout[fn].previousElementSibling!])) as Record<StickFunction, Element>;
+  const pairOf = (fn: StickFunction) => [names[fn], readout[fn]];
+  let laidOut: StickMode | null = null;
   const legend = { main: byId('legend-main'), overlay: byId('legend-overlay'), overlayWrap: byId('legend-overlay-wrap') };
 
   return (frame, armed, now, demo, by) => {
-    const demoPoints = demo && by !== 'demo' ? stickPoints(demo) : null;
+    const mode = stickMode();
+    if (mode !== laidOut) { // the readouts move under the stick that carries them
+      laidOut = mode;
+      for (const side of ['left', 'right'] as const) {
+        const { vertical, horizontal } = STICK_LAYOUT[mode][side];
+        canvases[side].nextElementSibling!.replaceChildren(...pairOf(vertical), ...pairOf(horizontal));
+        trails[side] = [];
+      }
+    }
+    const demoPoints = demo && by !== 'demo' ? stickPoints(demo, mode) : null;
     setText(legend.main, t(by === 'pilot' ? 'sticks.you' : by === 'demo' ? 'sticks.demoLegend' : 'sticks.mistake'));
     setText(legend.overlay, t(by === 'mistake' ? 'sticks.correct' : 'sticks.demoLegend'));
     legend.overlayWrap.hidden = by === 'demo';
     if (frame) {
-      const points = stickPoints(frame);
+      const points = stickPoints(frame, mode);
       for (const side of ['left', 'right'] as const) {
         trails[side].push({ ...points[side], t: now });
       }

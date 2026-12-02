@@ -2,6 +2,8 @@ import { t, tOr, type UiKey } from '../i18n/i18n';
 import { sideName } from '../drills/text';
 import { hasPhases, type LiveView, type MistakeInfo, type PhaseGuideItem, type Side, type Skill, type SkillResult, type SkillRun } from '../skills/types';
 import { byId, h, setText } from './dom';
+import type { StickMode } from '../input/stick-mode';
+import { stickHints } from './stick-hints';
 
 export interface PhaseOptions {
   segment: string;
@@ -21,6 +23,7 @@ export interface PhasePanelState {
   flightMode: 'acro' | 'angle' | 'horizon';
   options: PhaseOptions;
   mistake: MistakeInfo | null; // a mistake demo: its phase (or the skill card) says what goes wrong
+  stickMode: StickMode; // where the hints go: which hand has the throttle and each axis
 }
 
 const STATUS_HINT: Partial<Record<string, UiKey>> = {
@@ -34,8 +37,11 @@ const STATUS_HINT: Partial<Record<string, UiKey>> = {
 const wrong = (m: MistakeInfo | null) => (m ? [h('div', { class: 'mistake' }, `✗ ${m.hint}`)] : []);
 
 /** One card per phase with its stick hints; the mistake's hint on its phase. */
-const phaseCards = (phases: readonly PhaseGuideItem[], mistake: MistakeInfo | null) => phases.map((p) => h('div', { class: 'card', 'data-phase': p.id },
-  h('b', {}, p.name), h('div', {}, p.goal), h('div', {}, t('phase.left', { v: p.left })), h('div', {}, t('phase.right', { v: p.right })), ...wrong(mistake?.phase === p.id ? mistake : null)));
+const phaseCards = (phases: readonly PhaseGuideItem[], mistake: MistakeInfo | null, mode: StickMode) => phases.map((p) => {
+  const hints = stickHints(mode, p);
+  return h('div', { class: 'card', 'data-phase': p.id }, h('b', {}, p.name), h('div', {}, p.goal),
+    h('div', {}, t('phase.left', { v: hints.left })), h('div', {}, t('phase.right', { v: hints.right })), ...wrong(mistake?.phase === p.id ? mistake : null));
+});
 
 /** A skill without phases as one card: name (and side), what to do, what counts as success (targets are [GUESS]). */
 function skillCard(skill: Skill, side: Side | null, mistake: MistakeInfo | null): HTMLElement {
@@ -62,14 +68,14 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
   };
   const opts = h('div', { class: 'opts' }, ...Object.values(rows).flat());
   root.append(h('div', { class: 'status' }, h('h2', {}, t('phase.title')), statusName, statusHint), cards, opts);
-  let built: { run: SkillRun | null; mistake: MistakeInfo | null; side: Side | null } | null = null;
+  let built: { run: SkillRun | null; mistake: MistakeInfo | null; side: Side | null; stickMode: StickMode } | null = null;
 
   return (s) => {
     const run = s.skill?.run ?? null;
     const phases = run && hasPhases(run) ? run.phases : null;
-    if (!built || built.run !== run || built.mistake !== s.mistake || built.side !== s.side) {
-      built = { run, mistake: s.mistake, side: s.side };
-      if (phases) cards.replaceChildren(...phaseCards(phases, s.mistake));
+    if (!built || built.run !== run || built.mistake !== s.mistake || built.side !== s.side || built.stickMode !== s.stickMode) {
+      built = { run, mistake: s.mistake, side: s.side, stickMode: s.stickMode };
+      if (phases) cards.replaceChildren(...phaseCards(phases, s.mistake, s.stickMode));
       else if (s.skill) cards.replaceChildren(skillCard(s.skill.skill, s.side, s.mistake));
       else cards.replaceChildren(h('div', { class: 'card free' }, h('b', {}, t('phase.free')), h('div', {}, t('phase.freeGoal')), h('div', {}, t('phase.freeNote'))));
       segment.replaceChildren(...(phases ?? []).map((p, i) => h('option', { value: p.id }, i === 0 ? t('phase.whole') : p.name)));

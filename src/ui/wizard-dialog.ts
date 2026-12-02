@@ -1,6 +1,7 @@
 import { t } from '../i18n/i18n';
 import type { InputController, InputSnapshot } from '../input/input-controller';
 import { STICK_CHANNELS } from '../input/types';
+import type { StickMode } from '../input/stick-mode';
 import { FULL_TRAVEL, stepPrompt, WIZARD_STEPS, type WizardStep } from '../input/wizard';
 import { armText } from './controller-panel';
 import { byId, guarded, h, setText } from './dom';
@@ -11,7 +12,7 @@ const STEP_LABEL: Record<WizardStep, string> = {
 };
 
 /** Modal calibration wizard; mirrors CalibrationWizard state, only "下一步" advances. */
-export function createWizardDialog(input: InputController): (snap: InputSnapshot) => void {
+export function createWizardDialog(input: InputController, stickMode: () => StickMode): (snap: InputSnapshot) => void {
   const dialog = byId<HTMLDialogElement>('wizard');
   const error = h('div', { class: 'err' });
   const run = (fn: () => void) => guarded((m) => setText(error, m), fn)();
@@ -44,7 +45,7 @@ export function createWizardDialog(input: InputController): (snap: InputSnapshot
       setText(error, '');
       steps.replaceChildren(...WIZARD_STEPS.map((s, i) =>
         h('span', { class: s === w.step ? 'cur' : i < w.stepNumber - 1 ? 'done' : '' }, `${i + 1}. ${STEP_LABEL[s]}`)));
-      setText(prompt, stepPrompt(w.step));
+      setText(prompt, stepPrompt(w.step, stickMode()));
     }
     setText(status, snap.error ? `${w.status}　⚠ ${snap.error}` : w.status);
     const raw = snap.raw?.axes ?? [];
