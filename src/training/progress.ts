@@ -29,6 +29,16 @@ export function progressKey(a: Attempt): string | null {
   return progressKeyOf(a.skill.id, side, mode);
 }
 
+/**
+ * Progress saved before a skill had sides ("roll//acro") was flown on what is now its first side
+ * (the default), so it moves there ("roll/right/acro") unless that side has its own record.
+ */
+function withSide(key: string): string {
+  const [id, side, mode] = key.split('/');
+  const first = id && skillById(id)?.sides?.[0];
+  return side === '' && first && mode ? progressKeyOf(id, first, mode as FlightMode) : key;
+}
+
 const valid = (v: unknown): v is SkillProgress =>
   typeof v === 'object' && v !== null && Array.isArray((v as SkillProgress).recent) && (v as SkillProgress).recent.every((x) => typeof x === 'boolean')
   && typeof (v as SkillProgress).passed === 'boolean';
@@ -43,7 +53,8 @@ export class Progress {
     if (!raw) return;
     try {
       const parsed = JSON.parse(raw) as Record<string, unknown>;
-      for (const [k, v] of Object.entries(parsed)) if (valid(v)) this.data[k] = { recent: v.recent.slice(-KEEP), passed: v.passed };
+      const sideless = (k: string) => Number(k.split('/')[1] === ''); // records of the current sides first: they win over moved ones
+      for (const [k, v] of Object.entries(parsed).sort(([a], [b]) => sideless(a) - sideless(b))) if (valid(v)) this.data[withSide(k)] ??= { recent: v.recent.slice(-KEEP), passed: v.passed };
     } catch (e) {
       console.warn('Saved progress unreadable; starting fresh (the old copy is kept aside).', e);
       storage?.setItem(`${PROGRESS_KEY}.invalid`, raw);

@@ -52,3 +52,19 @@ describe('progress', () => {
     expect(map.get(`${PROGRESS_KEY}.invalid`)).toBe('{oops');
   });
 });
+
+describe('progress saved before a skill had sides', () => {
+  it('moves to the first side, unless that side already has its own record', () => {
+    const { s, map } = store();
+    map.set(PROGRESS_KEY, JSON.stringify({
+      'roll//acro': { recent: [true, true, true], passed: true },
+      'yaw-spin//acro': { recent: [false], passed: false }, 'yaw-spin/right/acro': { recent: [true], passed: false },
+      'backflip//acro': { recent: [true], passed: false }, // no sides: stays as it is
+    }));
+    const p = new Progress(s);
+    expect(p.get('roll/right/acro')).toEqual({ recent: [true, true, true], passed: true });
+    expect(p.get('yaw-spin/right/acro')).toEqual({ recent: [true], passed: false });
+    expect(p.get('backflip//acro')).toEqual({ recent: [true], passed: false });
+  });
+});
+
