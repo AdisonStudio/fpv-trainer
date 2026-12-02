@@ -1,4 +1,4 @@
-import { t } from '../i18n/i18n';
+import { getLang, t } from '../i18n/i18n';
 import { collisionRadiusM, DEFAULT_DRONE } from '../config/drone';
 import { activeFc, DEFAULT_SETTINGS, type UserSettings } from '../config/settings';
 import { loadSettings, saveSettings } from '../config/settings-store';
@@ -35,14 +35,15 @@ import { Session } from '../training/session';
 import { createTrainingControls } from '../ui/training-controls';
 import { createViewControls, syncCamera } from '../ui/view-controls';
 import { loadViewPrefs, viewPrefsSaver } from '../ui/view-prefs';
-import { Progress, progressKeyOf } from '../training/progress';
+import { Progress, progressKey, progressKeyOf } from '../training/progress';
+import { attemptEvents, calibrationEvent, errorEvent, NO_ANALYTICS, skillSelectEvent, type Analytics, type AnalyticsEvent, type EventContext } from '../analytics/events';
 import { sideAfter, sideRate } from '../training/side-rotation';
 import type { Attempt } from '../training/attempt-types';
 
 const MAX_FRAME_MS = 250; // a long stall (debugger) must not fast-forward physics; hidden tabs pause anyway
 const INPUT_POLL_MS = 4; // same as tools/usb-test.html; browsers clamp timers to ≥ 4 ms
 /** Wires input → session → panels. Every panel reads the same displayed FlightSample each frame. */
-export function startApp(input: InputController, storage: KeyValueStore | null): void {
+export function startApp(input: InputController, storage: KeyValueStore | null, analytics: Analytics = NO_ANALYTICS): void {
   const loaded = storage ? loadSettings(storage) : { settings: DEFAULT_SETTINGS, problem: null };
   let settings: UserSettings = loaded.settings;
   const notice = toast();
@@ -59,10 +60,19 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
     syncUrl({ speed: s === 1 ? null : String(s) }); // the address bar keeps the chosen speed
   });
   const progress = new Progress(storage);
+  const stickMode = createStickModeControl(storage);
+  const reported = new WeakSet<Attempt>(); // attempts already sent to statistics
+  input.onCalibration = (result, device) => send(calibrationEvent(result, device));
+  window.addEventListener('error', (e) => send(errorEvent(e.error ?? e.message)));
+  window.addEventListener('unhandledrejection', (e) => send(errorEvent(e.reason)));
   const options: PhaseOptions = { segment: 'prep', startAltitude: 10, punchThrottle: 0.6 };
   /** Path skills (drills, Orbit, Trippy Spin) are laid out on the grass field: its trees are the references. */
   const onGrass = (skill: Skill | null): boolean => skill?.kind === 'path';
+  let inputType: EventContext['inputType'] = 'keyboard'; // what flies right now, for statistics
+  const context = (): EventContext => ({ lang: getLang(), stickMode: stickMode(), inputType });
+  const send = (e: AnalyticsEvent) => analytics.event(e.name, e.params);
   const training = createTrainingControls((c) => {
+    send(skillSelectEvent(c, context()));
     const grass = onGrass(c.skill) ? ARENAS.grass : null;
     configure({ skill: c.skill, mode: c.mode, mistake: c.mistake, side: c.side, ...(grass && { arena: grass }) });
     if (grass) byId<HTMLSelectElement>('arena-select').value = grass.id;
@@ -124,7 +134,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
   wireTabs();
   const toggles = { ghosts: byId<HTMLInputElement>('show-ghosts'), spread: byId<HTMLInputElement>('ghost-spread'), demo: byId<HTMLInputElement>('show-demo-stick'), nose: byId<HTMLInputElement>('show-nose') };
   const controller = createControllerPanel(input);
-  const stickMode = createStickModeControl(storage);
+
   const wizard = createWizardDialog(input, stickMode);
   const [sticks, panels, ruler] = [createStickView(stickMode), createFlightPanels(), createAltitudeRuler()];
   const [metrics, keyHelp, keyboard] = [createMetricsBar(), createKeyHelp(), createKeyboardInput()];
@@ -160,6 +170,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
       controllerWasReady ||= snap.connection === 'Ready';
       const canUseKeys = snap.connection !== 'Ready' && !snap.wizard;
       const keys = keyboard(now, pageActive, canUseKeys, controllerWasReady);
+      inputType = keys ? 'keyboard' : 'radio';
       const gate = keys?.gate ?? snap.gate;
       const mode = flightMode(); // recorded in every frame, so replay flies the same mode
       const flight = keys?.flight ?? snap.flight;
@@ -193,7 +204,14 @@ export function startApp(input: InputController, storage: KeyValueStore | null):
         samples: f.samples, cursorT: f.cursorT, loss: f.loss, replaying: f.replaying, playing: display.playback?.playing ?? !pause.paused,
         speed: display.replaySpeed, speedFixed: !f.replaying && !(skill && session.mode !== 'practice'), label: f.label, canReplay: session.log.last !== null,
       });
-      progress.track(session.log.last); // each finished practice attempt counts once
+      const lastAttempt = session.log.last;
+      const counted = lastAttempt && progressKey(lastAttempt);
+      const passedBefore = !!counted && !!progress.get(counted)?.passed;
+      const after = progress.track(lastAttempt); // each finished practice attempt counts once
+      if (lastAttempt && !reported.has(lastAttempt)) {
+        reported.add(lastAttempt);
+        attemptEvents(lastAttempt, passedBefore, after, context()).forEach(send);
+      }
       metrics(f.attempt, progress.track(f.attempt), session.log.last ? t('met.afterReset') : skill ? `${skill.name()}: ${skill.description()}` : null);
       history(session.log.all, display.selected);
       sound(f, f.sample.input.arm, f.replaying ? (display.playback?.playing ?? false) : advancing); // arm as simulated (demo, gate)

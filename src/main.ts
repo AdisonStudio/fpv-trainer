@@ -10,6 +10,12 @@ import { createSponsor } from './ui/sponsor';
 import { byId } from './ui/dom';
 import { LANG_KEY } from './ui/lang-control';
 import { startsAtOnce, syncUrl } from './ui/url-state';
+import { createTracking } from './analytics/consent';
+import { loadGa4 } from './analytics/ga4';
+import { GA_MEASUREMENT_ID } from './config/analytics';
+import { createConsentBanner } from './ui/consent-banner';
+
+const dummyMode = () => ['dummy', 'dummy-flight'].includes(new URLSearchParams(location.search).get('input') ?? '');
 import './style.css';
 
 // Language first: every panel is built once, in the chosen language.
@@ -24,8 +30,10 @@ try {
 setLang(detectLang(saved, new URLSearchParams(location.search).get('lang'), navigator.languages));
 applyStatic(document);
 syncUrl({ lang: getLang() }); // ?lang=zh → ?lang=zh-TW; a shared link keeps the language
-const openHelp = createAbout(storage, !startsAtOnce(location.search)); // a link that plays at once is not interrupted
+const tracking = createTracking(GA_MEASUREMENT_ID, dummyMode() ? null : storage, location, loadGa4);
+const openHelp = createAbout(storage, !startsAtOnce(location.search), tracking); // a link that plays at once is not interrupted
 createSponsor(openHelp);
+createConsentBanner(tracking, () => openHelp('about'));
 
 // ?input=dummy / dummy-flight run scripted fake sticks (no hardware) for layout checks only.
 const mode = new URLSearchParams(location.search).get('input');
@@ -37,7 +45,7 @@ const input = dummy
 byId('dummy-banner').hidden = !dummy;
 
 try {
-  startApp(input, dummy ? null : localStorage); // dummy mode never touches saved settings
+  startApp(input, dummy ? null : localStorage, tracking.analytics); // dummy mode never touches saved settings
 } catch (error) {
   const fatal = byId('fatal');
   fatal.hidden = false;

@@ -218,3 +218,8 @@ dialog::backdrop { background: rgba(0,0,0,0.6); }
 .skill-item .progress { margin-left: 8px; font-size: 11px; color: var(--ok); }
 #stick-mode { max-width: 100%; }
 .stick-side label:has(#stick-mode) { display: flex; flex-direction: column; gap: 2px; }
+/* One-time statistics consent bar at the bottom (gone once answered). */
+.consent-bar { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 50; display: flex; gap: 10px; align-items: center;
+  max-width: min(760px, calc(100vw - 120px)); padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5); font-size: 13px; }
+.consent-bar a { color: var(--accent); }
+.consent-bar button { flex: none; white-space: nowrap; }

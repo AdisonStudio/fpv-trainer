@@ -38,6 +38,8 @@ export class InputController {
   private lastGate: GateState = { armed: false, message: null, paused: true };
   private frameOk = false; // last tick converted the raw sample with the profile
   private recent: { now: number; raw: RawSample }[] = []; // polls since takeFlightFrames()
+  /** Told when a calibration is saved or cancelled, with the device id (usage statistics). */
+  onCalibration: ((result: 'saved' | 'cancelled', device: string) => void) | null = null;
 
   constructor(
     private readonly source: InputSource,
@@ -66,6 +68,7 @@ export class InputController {
   }
 
   cancelCalibration(): void {
+    if (this.wizard && this.selected) this.onCalibration?.('cancelled', this.selected);
     this.wizard = null;
   }
 
@@ -81,6 +84,7 @@ export class InputController {
     if (!this.wizard) return;
     this.apply(this.wizard.profile());
     this.wizard = null;
+    if (this.selected) this.onCalibration?.('saved', this.selected);
   }
 
   editChannel(name: StickChannel, change: Partial<Pick<AxisCal, 'index' | 'inverted'>>): void {

@@ -211,7 +211,7 @@ export const EN_UI: UiTable = {
 
   'about.title': "Help & disclaimer",
   'about.disclaimer': "This is a tool for understanding and practising FPV tricks, not a flight simulator. The physics is simplified and most parameters are estimates; altitude margins, feel and scores here do not represent a real craft and must not be used to judge real-flight safety. Follow local regulations when flying.",
-  'about.data': "All settings and calibration stay in your browser and are never uploaded; flight records live in memory only and are cleared on reload.",
+  'about.data': "All settings and calibration stay in your browser and are never uploaded (usage statistics, below, only with your consent); flight records live in memory only and are cleared on reload.",
   'about.license': "© 2026 Adison Wu, MIT License.",
   'about.licenses': "Full licence texts (incl. three.js)",
   'about.close': "Close",
@@ -287,4 +287,11 @@ export const EN_UI: UiTable = {
   'help.list.copied': "Copied",
   'help.list.copyFail': "Could not copy: {reason}",
   'help.menu': "Help",
+  'consent.text': "Allow anonymous usage statistics? Only which skills are chosen, practice results, whether calibration worked, and error messages are sent, to improve thresholds and content — no personal data, settings or flight records.",
+  'consent.more': "Details",
+  'consent.allow': "Allow",
+  'consent.deny': "Don't allow",
+  'about.analytics': "Usage statistics (Google Analytics): only skill ids, modes, practice results, failed checks, whether calibration worked and error messages; no personal data, settings or flight records, and no advertising. Now:",
+  'about.analyticsOn': "allowed",
+  'about.analyticsOff': "not allowed",
 };

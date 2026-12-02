@@ -210,7 +210,7 @@ export const ZH_UI = {
 
   'about.title': "說明與聲明",
   'about.disclaimer': "這是 FPV 動作的理解與練習工具，不是飛行模擬器。物理是簡化模型，多數參數是估計值；模擬中的高度餘裕、手感與評估都不代表實機，不能作為實飛安全的依據。實飛請遵守當地法規。",
-  'about.data': "所有設定與校正只存在你的瀏覽器，不會上傳；飛行紀錄只在記憶體中，重新整理就會清空。",
+  'about.data': "所有設定與校正只存在你的瀏覽器，不會上傳（使用統計另見下方，需要你允許）；飛行紀錄只在記憶體中，重新整理就會清空。",
   'about.license': "© 2026 Adison Wu，MIT 授權。",
   'about.licenses': "授權全文（含 three.js）",
   'about.close': "關閉",
@@ -286,4 +286,11 @@ export const ZH_UI = {
   'help.list.copied': "已複製",
   'help.list.copyFail': "無法複製：{reason}",
   'help.menu': "說明",
+  'consent.text': "要允許匿名使用統計嗎？只會送出選了哪個招式、練習結果、校正是否完成與錯誤訊息，用來改進門檻與內容；不含個人資料、設定或飛行紀錄。",
+  'consent.more': "詳情",
+  'consent.allow': "允許",
+  'consent.deny': "不允許",
+  'about.analytics': "使用統計（Google Analytics）：只送技巧 id、模式、練習結果、未通過的檢查項、校正是否完成與錯誤訊息；不送個人資料、設定或飛行紀錄，不用於廣告。目前：",
+  'about.analyticsOn': "已允許",
+  'about.analyticsOff': "未允許",
 } as const;

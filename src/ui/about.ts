@@ -1,6 +1,7 @@
 import { getLang, t, type Key } from '../i18n/i18n';
 import { PLAYBACK_SPEEDS } from '../record/player';
 import { linksText, skillLinks, type LinkOptions } from './skill-links';
+import type { Tracking } from '../analytics/consent';
 import type { KeyValueStore } from '../input/profile-store';
 import { byId, h, setText } from './dom';
 
@@ -23,14 +24,27 @@ const labels = () => ({
 /** One line per item; a line starting with "?" is a link example, shown as code. */
 const lines = (key: Key) => h('ul', {}, ...t(key, labels()).split('\n').map((line) => h('li', {}, line.startsWith('?') ? h('code', {}, line) : line)));
 
-function body(section: Section): Node[] {
+function body(section: Section, tracking: Tracking | null): Node[] {
   if (section === 'list') return linkList();
   if (section !== 'about') return [lines(`help.${section}.body` as Key)];
   return [
     h('p', { class: 'warn-text' }, t('about.disclaimer')),
     h('p', {}, t('about.data')),
+    ...(tracking?.enabled ? [statistics(tracking)] : []),
     h('p', {}, t('about.license'), ' ', h('a', { href: 'LICENSES.txt', target: '_blank', rel: 'noopener' }, t('about.licenses'))),
   ];
+}
+
+/** What the statistics send, whether they are on, and a button to change it. */
+function statistics(tracking: Tracking): HTMLElement {
+  const p = h('p');
+  const render = () => {
+    const on = tracking.consent() === 'granted';
+    p.replaceChildren(t('about.analytics'), ' ', h('b', {}, t(on ? 'about.analyticsOn' : 'about.analyticsOff')), ' ',
+      h('button', { onclick: () => { tracking.setConsent(on ? 'denied' : 'granted'); render(); } }, t(on ? 'consent.deny' : 'consent.allow')));
+  };
+  render();
+  return p;
 }
 
 /** Every skill's demo links (correct move and mistakes) in the current language, with speed and start options, and a copy-all button. */
@@ -65,13 +79,13 @@ function linkList(): Node[] {
 }
 
 /** Builds the help dialog; returns a function that opens it at a section. */
-export function createAbout(storage: KeyValueStore | null, autoOpen = true): (section: Section) => void {
+export function createAbout(storage: KeyValueStore | null, autoOpen = true, tracking: Tracking | null = null): (section: Section) => void {
   const dialog = byId<HTMLDialogElement>('about');
   const content = h('div', { class: 'help-body' });
   const tabs = SECTIONS.map((s) => h('button', { class: 'help-tab', onclick: () => show(s) }, t(`help.${s}.title` as Key)));
   const show = (section: Section) => {
     SECTIONS.forEach((s, i) => tabs[i]!.classList.toggle('active', s === section));
-    content.replaceChildren(...body(section));
+    content.replaceChildren(...body(section, tracking));
   };
   dialog.append(
     h('h2', {}, t('about.title')),
