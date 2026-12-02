@@ -24,9 +24,9 @@
 - Knife Edge：先稍微爬高（150 ms、60% 油門，約 +0.8 m），側立約 75°–85°（口語 90°）穿過窄縫，0.5–3 s（通常 < 1 s），穿過立刻回正；不控制升降。（已依此修改，Knife Edge 系列共用）
 - 倒扣時推力朝下：補油門只會加速下墜，倒扣類招式（Inverted Yaw Spin Tic-Toc 等）靠先拋起的高度完成。
 
-## Trippy Spin 重做（待做）
-- 核心是**倒置姿態下沿目標物環繞**，不一定下降。
-- [INFERRED] 4AX 要維持高度，機身傾角必須 < 90°（推力保留向上分量）；鏡頭因 uptilt 加大幅後仰而看起來是倒的，推力的水平分量提供向心力。需要新的示範飛行員：機頭朝外、大幅後仰、Yaw＋Roll 協調繞圈。
+## Trippy Spin（2026-12-02 已重做）
+- 繞樹、機頭朝外、推力往樹傾約 70°（4AX：水平分量拉著繞圈、垂直分量撐高度），半徑 5 m、約 11.6 m/s；示範飛行員在 `tricks/orbit.ts`，判定在 `tricks/orbit-judge.ts`。已做：Trippy Spin、Direction Change、Front Flip、Back Flip。
+- 待做：Trippy Spin Roll、Hurricane（繞圈時機身 Roll 每圈自然累積約 340°，要改成偵測短時間的高速側滾）、Figure 8（兩棵樹之間的轉換路徑）。
 
 ## Wall 系列（接觸物體類，待做）
 - Wall Ride 不是利用牆壁產生升力；沒碰牆時牆不提供支撐，仍須保留垂直推力分量；短暫的 Wall Ride 可靠慣性維持高度，但不等於持續懸停。

@@ -7,6 +7,7 @@ import { airborneAt } from '../physics/state';
 import type { FlightSample } from '../sim/sample';
 import { judgeTrick } from '../tricks/judge';
 import { flyTrick } from '../tricks/pilot';
+import { orbitStart, TREES } from '../tricks/orbit';
 import type { TrickDef } from '../tricks/types';
 import type { Skill, SkillResult, SkillRun } from './types';
 
@@ -34,7 +35,10 @@ export function trickSkill(def: TrickDef): Skill {
     configure(ctx): SkillRun {
       const side = ctx.side;
       const origin = ctx.arena.start;
-      const state = airborneAt(add(origin, vec3(0, def.start.altitude, 0)), IDENTITY, vec3((def.start.sideSpeed ?? 0) * (side === 'left' ? -1 : 1), 0, -def.start.speed));
+      const o = def.start.orbit;
+      const state = o
+        ? orbitStart({ ...o, dir: (o.dir * (side === 'left' ? -1 : 1)) as 1 | -1 }, add(origin, TREES[o.tree]), ctx.drone)
+        : airborneAt(add(origin, vec3(0, def.start.altitude, 0)), IDENTITY, vec3((def.start.sideSpeed ?? 0) * (side === 'left' ? -1 : 1), 0, -def.start.speed));
       const config = { drone: ctx.drone, arena: ctx.arena, fc: ctx.fc };
       let cache: { first: FlightSample | undefined; n: number; result: SkillResult } | null = null;
       return {

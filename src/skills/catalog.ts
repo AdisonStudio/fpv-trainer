@@ -3,7 +3,7 @@ import { DOUBLE_BACKFLIP, DOUBLE_ROLL, FRONTFLIP, HALF_YAW, ROLL, YAW_SPIN } fro
 import { drillById } from '../drills/drills';
 import { DRILL_MISTAKES } from '../drills/drill-demo';
 import { drillSkill } from './drill-skill';
-import { ORBIT_DRILL, TRIPPY_SPIN_DRILL } from '../drills/loop-drills';
+import { ORBIT_DRILL } from '../drills/loop-drills';
 import { maneuverSkill } from './maneuver-skill';
 import { trickSkill } from './trick-skill';
 import { TRICKS } from '../tricks/defs';
@@ -103,7 +103,10 @@ export const SKILLS: readonly SkillEntry[] = [
   built(trickById('knife-edge-back-flip')),
   trick(4, 'mixed', 'Coin Toss', true),
 
-  { id: 'trippy-spin', level: 5, kind: 'path', name: 'Trippy Spin', skill: drillSkill(TRIPPY_SPIN_DRILL, 5), planned: { mistakes: DRILL_MISTAKES['trippy-spin'] ?? [] }, sides: true },
+  built(trickById('trippy-spin')),
+  built(trickById('trippy-spin-direction-change')),
+  built(trickById('trippy-spin-front-flip')),
+  built(trickById('trippy-spin-back-flip')),
   built(trickById('rubik-s-cube')),
   built(trickById('inverted-yaw-spin-tic-toc')),
   built(trickById('double-flip-inverted-yaw-spin')),

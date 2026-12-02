@@ -11,7 +11,7 @@ describe('skill catalogue', () => {
     for (const level of LEVELS) expect(skillsOf(level).length).toBeGreaterThan(0);
     expect(FLYABLE.map((s) => s.id)).toEqual(['hover', 'altitude', 'line', 'speed', 'sideways', 'reverse', 'turns', 'circle', 'landing', 'half-roll', 'roll', 'double-roll', 'backflip', 'frontflip', 'double-backflip', 'half-yaw', 'yaw-spin', 'barrel-roll', 'dive', 'reverse-dive', 'stall', 'flare', 'tornado-dive', 'look-back', 'flippy-floppy', 'cali-slide', 'split-s', 'reverse-split-s', 'immelmann', 'power-loop', 'orbit', 'knife-edge', 'butter-knife', 'tic-toc', 'rewind', 'throw-back', 'reverse-power-loop', 'sideways-power-loop', 'corkscrew', 'wacky-roll', 'sideways-rewind', 'shove-it',
       'inverted-yaw-spin', 'juicy-flick', 'matty-flip', 'double-flip-matty', 'roll-matty', 'rodeo-flip', 'hurricane-flip', 'makita-flip', 'laser-flip', 'vanny-roll', 'sick-flip', 'knife-edge-roll', 'tidwell-flip', 'knife-edge-back-flip',
-      'trippy-spin', 'rubik-s-cube', 'inverted-yaw-spin-tic-toc', 'double-flip-inverted-yaw-spin']);
+      'trippy-spin', 'trippy-spin-direction-change', 'trippy-spin-front-flip', 'trippy-spin-back-flip', 'rubik-s-cube', 'inverted-yaw-spin-tic-toc', 'double-flip-inverted-yaw-spin']);
     expect(skillById('backflip')?.level).toBe(2);
     expect(skillsOf(1).map((s) => s.id)).toEqual(['hover', 'altitude', 'line', 'speed', 'sideways', 'reverse', 'turns', 'circle', 'landing']);
   });

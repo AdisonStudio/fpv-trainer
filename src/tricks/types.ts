@@ -1,6 +1,8 @@
 import type { RateAxis } from '../fc/rates';
 import type { Level, Side, SkillKind } from '../skills/types';
 import type { ArenaId } from '../physics/arena';
+import type { OrbitSpec } from './orbit';
+import type { OrbitGoal } from './orbit-judge';
 
 /**
  * Level 2–3 tricks built from steps (docs/architecture.md §3): rotate a given angle about an axis,
@@ -12,9 +14,10 @@ import type { ArenaId } from '../physics/arena';
 export type StepThrottle = number | 'hover' | 'altitude' | { up: number; down: number }; // up/down: by attitude, as a pilot flies a loop
 
 export type Step =
-  | { kind: 'rotate'; axis: RateAxis; dir: 1 | -1; deg: number; throttle: StepThrottle; stick?: number; also?: Partial<Record<RateAxis, number>> } // stick (default full) until turned; `also`: other sticks held meanwhile
+  | { kind: 'rotate'; axis: RateAxis; dir: 1 | -1; deg: number; throttle: StepThrottle; stick?: number; also?: Partial<Record<RateAxis, number>>; leadDeg?: number } // stick (default full) until turned; `also`: other sticks held meanwhile; leadDeg: let go this early (default: by the rate)
   | { kind: 'hold'; ms?: number; until?: 'slow' | 'apex'; roll?: number; pitch?: number; throttle: StepThrottle } // keep (or reach) an attitude; until slow (horizontal) or the top of a climb
-  | { kind: 'level' }; // recover: level pitch and roll, brake the fall, settle
+  | { kind: 'level' } // recover: level pitch and roll, brake the fall, settle
+  | ({ kind: 'orbit'; laps: number } & OrbitSpec); // circle a tree, thrust tilted towards it (dir mirrored for 'left')
 
 /** What the flight must show. Rotations are pilot-sign degrees (side 'left' mirrors roll and yaw). */
 export interface TrickGoal {
@@ -34,6 +37,7 @@ export interface TrickGoal {
   stopWithin?: number; // flare: horizontal distance from the start of the flare to the stop, m
   bankHold?: { deg: number; ms: number }; // knife edge: bank held at least this long
   swings?: number; // tic-toc: pitch direction changes
+  orbit?: OrbitGoal; // trippy spin: laps round a tree, facing out and tilted
 }
 
 export interface TrickDef {
@@ -42,7 +46,7 @@ export interface TrickDef {
   level: Level;
   kind: SkillKind;
   sides: readonly Side[] | null; // mirrored roll/yaw for 'left'
-  start: { altitude: number; speed: number; sideSpeed?: number }; // held mid-air, moving forward at `speed` (negative: backward) and right at `sideSpeed` (mirrored for left) when released
+  start: { altitude: number; speed: number; sideSpeed?: number; orbit?: OrbitSpec }; // orbit: start mid-orbit round that tree instead // held mid-air, moving forward at `speed` (negative: backward) and right at `sideSpeed` (mirrored for left) when released
   venue?: ArenaId; // where it fits (the gym is 15 m high and 43 m wide)
   steps: readonly Step[];
   goal: TrickGoal;

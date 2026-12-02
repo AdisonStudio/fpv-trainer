@@ -105,41 +105,33 @@ export const CIRCLE_DRILL: DrillDef = {
   },
 };
 
-// ── Orbit (Level 3) and Trippy Spin / 倒刷鍋 (Level 5): two laps around the grey tree at 8 m, the nose
-// (Orbit) or the tail (Trippy Spin, nose facing out) kept on the tree. Radius and laps are [GUESS].
+// ── Orbit (Level 3): two laps around the grey tree at 8 m with the nose on the tree. Radius and laps are [GUESS].
+// (Trippy Spin, nose out and tilted, is a trick: tricks/orbit.ts.)
 const ORBIT = { radius: 8, tolerance: 2, height: 1, facing: 30, laps: 2 };
 /** Heading that looks at the tree from `pos`. */
 export const towardTree = (pos: Vec3) => Math.atan2(GREY.x - pos.x, -(GREY.z - pos.z)) * (180 / Math.PI);
-/** How the craft faces the tree: nose on it (0°, Orbit) or tail on it (180°, Trippy Spin). */
-export const ORBIT_FACING = { orbit: 0, 'trippy-spin': 180 } as const;
 
-function orbitDrill(id: keyof typeof ORBIT_FACING): DrillDef {
-  const facing = ORBIT_FACING[id];
-  return {
-    id,
-    sides: ['left', 'right'],
-    timeoutMs: 90_000,
-    start: () => ({ pos: vec3(GREY.x + ORBIT.radius, HEIGHT, GREY.z), headingDeg: -90 + facing }), // east of the tree
-    marks: () => [{ kind: 'ring', center: GREY, radius: ORBIT.radius, height: HEIGHT }],
-    evaluate(track) {
-      let total = 0;
-      let end = -1;
-      for (let i = 1; i < track.length && end < 0; i++) {
-        total += sweptAngle([track[i - 1]!, track[i]!], GREY);
-        if (Math.abs(total) >= 360 * ORBIT.laps) end = i;
-      }
-      const flown = end < 0 ? track : track.slice(0, end + 1);
-      const checks = [
-        atLeast('laps', Math.floor(Math.abs(total) / 360), ORBIT.laps, `/${ORBIT.laps}`, `${ORBIT.laps}/${ORBIT.laps}`),
-        atMost('radius', maxOf(flown.map((p) => Math.abs(groundDistance(p.pos, GREY) - ORBIT.radius))), ORBIT.tolerance, 'm', `±${ORBIT.tolerance} m`),
-        atMost('height', maxOf(flown.map((p) => Math.abs(p.pos.y - HEIGHT))), ORBIT.height, 'm', `±${ORBIT.height} m`),
-        atMost(facing ? 'tailToCenter' : 'noseToCenter', maxOf(flown.map((p) => headingError(p.headingDeg, towardTree(p.pos) + facing))), ORBIT.facing, '°'),
-      ];
-      if (end >= 0 || crashed(track) || elapsed(track) >= 90_000) return finished(checks, crashed(track));
-      return running(checks, t('drill.step.loopGrey'));
-    },
-  };
-}
-
-export const ORBIT_DRILL = orbitDrill('orbit');
-export const TRIPPY_SPIN_DRILL = orbitDrill('trippy-spin');
+export const ORBIT_DRILL: DrillDef = {
+  id: 'orbit',
+  sides: ['left', 'right'],
+  timeoutMs: 90_000,
+  start: () => ({ pos: vec3(GREY.x + ORBIT.radius, HEIGHT, GREY.z), headingDeg: -90 }), // east of the tree, looking at it
+  marks: () => [{ kind: 'ring', center: GREY, radius: ORBIT.radius, height: HEIGHT }],
+  evaluate(track) {
+    let total = 0;
+    let end = -1;
+    for (let i = 1; i < track.length && end < 0; i++) {
+      total += sweptAngle([track[i - 1]!, track[i]!], GREY);
+      if (Math.abs(total) >= 360 * ORBIT.laps) end = i;
+    }
+    const flown = end < 0 ? track : track.slice(0, end + 1);
+    const checks = [
+      atLeast('laps', Math.floor(Math.abs(total) / 360), ORBIT.laps, `/${ORBIT.laps}`, `${ORBIT.laps}/${ORBIT.laps}`),
+      atMost('radius', maxOf(flown.map((p) => Math.abs(groundDistance(p.pos, GREY) - ORBIT.radius))), ORBIT.tolerance, 'm', `±${ORBIT.tolerance} m`),
+      atMost('height', maxOf(flown.map((p) => Math.abs(p.pos.y - HEIGHT))), ORBIT.height, 'm', `±${ORBIT.height} m`),
+      atMost('noseToCenter', maxOf(flown.map((p) => headingError(p.headingDeg, towardTree(p.pos)))), ORBIT.facing, '°'),
+    ];
+    if (end >= 0 || crashed(track) || elapsed(track) >= 90_000) return finished(checks, crashed(track));
+    return running(checks, t('drill.step.loopGrey'));
+  },
+};

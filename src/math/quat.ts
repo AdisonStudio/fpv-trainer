@@ -61,3 +61,25 @@ export function yawOnly(q: Quat): Quat {
   const yaw = useFwd ? Math.atan2(-fwd.x, -fwd.z) : Math.atan2(-right.z, right.x);
   return fromAxisAngle(vec3(0, 1, 0), yaw);
 }
+
+/** The inverse rotation (for a unit quaternion). */
+export const conjugate = (q: Quat): Quat => ({ w: q.w, x: -q.x, y: -q.y, z: -q.z });
+
+/** The rotation whose body x, y, z axes point along the given orthonormal world vectors (right, up, back). */
+export function fromBasis(x: Vec3, y: Vec3, z: Vec3): Quat {
+  const trace = x.x + y.y + z.z;
+  if (trace > 0) {
+    const s = Math.sqrt(trace + 1) * 2;
+    return normalizeQuat({ w: s / 4, x: (y.z - z.y) / s, y: (z.x - x.z) / s, z: (x.y - y.x) / s });
+  }
+  if (x.x > y.y && x.x > z.z) {
+    const s = Math.sqrt(1 + x.x - y.y - z.z) * 2;
+    return normalizeQuat({ w: (y.z - z.y) / s, x: s / 4, y: (y.x + x.y) / s, z: (z.x + x.z) / s });
+  }
+  if (y.y > z.z) {
+    const s = Math.sqrt(1 + y.y - x.x - z.z) * 2;
+    return normalizeQuat({ w: (z.x - x.z) / s, x: (y.x + x.y) / s, y: s / 4, z: (z.y + y.z) / s });
+  }
+  const s = Math.sqrt(1 + z.z - x.x - y.y) * 2;
+  return normalizeQuat({ w: (x.y - y.x) / s, x: (z.x + x.z) / s, y: (z.y + y.z) / s, z: s / 4 });
+}

@@ -8,6 +8,7 @@ import type { Check } from '../drills/types';
 import type { FlightSample } from '../sim/sample';
 import type { Side, SkillResult } from '../skills/types';
 import { mirror } from './pilot';
+import { orbitChecks } from './orbit-judge';
 import type { TrickDef } from './types';
 
 const REACHED_TOL = 15; // deg short of the goal still counts as reached
@@ -40,7 +41,16 @@ export function judgeTrick(def: TrickDef, side: Side, samples: readonly FlightSa
   const turned = (s: FlightSample, axis: (typeof RATE_AXES)[number]) => Math.sign(g.rotations[axis]!) * mirror(axis, side) * (s.rotation[axis] - first.rotation[axis]);
   const axes = RATE_AXES.filter((a) => g.rotations[a] !== undefined);
   // When every rotation was reached, the exit starts; it is over once settled for EXIT_HOLD_MS.
-  const reachedAt = axes.map((a) => samples.find((s) => turned(s, a) >= Math.abs(g.rotations[a]!) - REACHED_TOL)?.t ?? null);
+  /** When the largest one-way turn so far first reaches the goal (the same measure the check uses). */
+  const reachedAt = axes.map((a) => {
+    let low = 0;
+    for (const s of samples) {
+      const v = turned(s, a);
+      low = Math.min(low, v);
+      if (v - low >= Math.abs(g.rotations[a]!) - REACHED_TOL) return s.t;
+    }
+    return null;
+  });
   const allReached = reachedAt.every((r) => r !== null) ? Math.max(first.t, ...(reachedAt as number[])) : null;
   let exit: FlightSample | null = null;
   let since: number | null = null;
@@ -54,7 +64,18 @@ export function judgeTrick(def: TrickDef, side: Side, samples: readonly FlightSa
   const done = exit !== null || crashed || last.t - first.t >= def.timeoutMs;
   const flown = exit ? samples.filter((s) => s.t <= exit!.t) : samples;
 
-  const execution: Check[] = axes.map((a) => atLeast(`rot${a[0]!.toUpperCase()}${a.slice(1)}`, Math.max(0, ...flown.map((s) => turned(s, a))), Math.abs(g.rotations[a]!) - REACHED_TOL, '°'));
+  /** The largest one-way turn over any stretch (a flip inside an orbit, apart from the orbit's slow drift). */
+  const bestRun = (a: (typeof RATE_AXES)[number]) => {
+    let low = 0;
+    let best = 0;
+    for (const s of flown) {
+      const v = turned(s, a);
+      low = Math.min(low, v);
+      best = Math.max(best, v - low);
+    }
+    return best;
+  };
+  const execution: Check[] = axes.map((a) => atLeast(`rot${a[0]!.toUpperCase()}${a.slice(1)}`, bestRun(a), Math.abs(g.rotations[a]!) - REACHED_TOL, '°'));
   if (g.bankHold) execution.push(atLeast('bankHold', longestRun(flown, (s) => Math.abs(attitudeDeg(s.state.q).roll) >= g.bankHold!.deg) / 1000, g.bankHold.ms / 1000, 's'));
   if (g.swings) {
     let swings = 0;
@@ -72,6 +93,7 @@ export function judgeTrick(def: TrickDef, side: Side, samples: readonly FlightSa
     const stop = flareAt < 0 ? null : flown.slice(flareAt).find((s) => horizontal(s.state.vel, vec3()) < 0.5);
     execution.push(atMost('stopDistance', flareAt >= 0 && stop ? horizontal(stop.state.pos, flown[flareAt]!.state.pos) : 99, g.stopWithin, 'm'));
   }
+  if (g.orbit) execution.push(...orbitChecks(g.orbit, side, flown, origin));
   if (g.inverted) execution.push(atLeast('inverted', longestRun(flown, (s) => tiltDeg(s.state.q) >= (g.inverted!.minTilt ?? 165)) / 1000, g.inverted.ms / 1000, 's'));
   if (g.noseUpFall) execution.push(atLeast('noseUpFall', longestRun(flown, (s) => attitudeDeg(s.state.q).pitch <= -45 && s.state.vel.y < -2) / 1000, g.noseUpFall.ms / 1000, 's'));
   if (g.minDrop) execution.push(atLeast('heightDrop', height(first) - Math.min(...flown.map(height)), g.minDrop, 'm'));

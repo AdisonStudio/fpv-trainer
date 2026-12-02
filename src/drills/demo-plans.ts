@@ -1,6 +1,6 @@
 import { DEG, vec3, type Vec3 } from '../math/vec3';
 import { STEADY, type PilotStyle, type Setpoint } from './demo-pilot';
-import { ORBIT_FACING, towardTree } from './loop-drills';
+import { towardTree } from './loop-drills';
 import type { DrillId, DrillSide } from './types';
 
 /**
@@ -133,11 +133,10 @@ export function demoPlan(id: DrillId, side: DrillSide, mistake: string | null): 
       const t1 = lapMs(15, 5) - 300;
       return { plan: (t) => (t <= t1 ? one(t) : two(t - t1)), style: STEADY };
     }
-    case 'orbit':
-    case 'trippy-spin': { // two laps at 8 m, the nose (or the tail) kept on the tree
+    case 'orbit': { // two laps at 8 m, the nose kept on the tree
       const r = (f: number) => (m === 'spiral' ? 8 - 3 * f : 8);
       const ring = laps(GREY, r, 0, s === -1 ? 1 : -1, 3, 2 * lapMs(8, 3));
-      const facing = ORBIT_FACING[id] + (m === 'nose-off' || m === 'tail-off' ? 50 : 0);
+      const facing = m === 'nose-off' ? 50 : 0;
       return {
         plan: (t) => {
           const sp = ring(t);

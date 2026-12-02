@@ -5,7 +5,8 @@ import { axisRate, stickForRate, type RateAxis } from '../fc/rates';
 import type { ControlFrame } from '../input/types';
 import type { DemoRun } from '../maneuvers/demo';
 import { tiltDeg } from '../math/quat';
-import { DEG, length, type Vec3 } from '../math/vec3';
+import { add, DEG, length, type Vec3 } from '../math/vec3';
+import { orbitSticks, sweptDeg, TREES } from './orbit';
 import { STEP_MS } from '../physics/step';
 import type { DroneState } from '../physics/state';
 import { FlightSim, type SimConfig } from '../sim/flight-sim';
@@ -36,14 +37,14 @@ export function flyTrick(steps: readonly Step[], side: Side, start: DroneState, 
   const sim = new FlightSim(config, (s) => samples.push(s));
   sim.reset(config, start);
   let i = 0;
-  let entered: { t: number; rot: FlightSample['rotation']; height: number } | null = null;
+  let entered: { t: number; rot: FlightSample['rotation']; height: number; swept: number; pos: Vec3 } | null = null;
   let stableSince: number | null = null;
   for (let t = 0; t < MAX_MS; t += STEP_MS) {
     const s = sim.latest;
     const step = steps[i];
     if (s.state.crashed || !step) break;
     const height = s.state.pos.y - origin.y;
-    entered ??= { t, rot: s.rotation, height };
+    entered ??= { t, rot: s.rotation, height, swept: 0, pos: s.state.pos };
     const tilt = tiltDeg(s.state.q);
     const upness = Math.cos(tilt * DEG); // 1 upright … −1 inverted
     const throttleFor = (th: StepThrottle): number => (typeof th === 'object' ? th.down + (th.up - th.down) * Math.max(0, upness) : th === 'hover' ? hover : th === 'altitude'
@@ -58,8 +59,15 @@ export function flyTrick(steps: readonly Step[], side: Side, start: DroneState, 
       frame[step.axis] = sign * (step.stick ?? 1); // a loop is flown with part stick, a flip with full stick
       for (const [axis, v] of Object.entries(step.also ?? {}) as [RateAxis, number][]) frame[axis] = v * mirror(axis, side);
       frame.throttle = throttleFor(step.throttle);
-      const lead = LEAD_DEG * (axisRate(step.stick ?? 1, rates, step.axis) / axisRate(1, rates, step.axis)); // slower rotation, less carry-over
+      const lead = step.leadDeg ?? LEAD_DEG * (axisRate(step.stick ?? 1, rates, step.axis) / axisRate(1, rates, step.axis)); // slower rotation, less carry-over
       next = sign * (s.rotation[step.axis] - entered.rot[step.axis]) >= step.deg - lead;
+    } else if (step.kind === 'orbit') {
+      const o = { ...step, dir: (step.dir * mirror('yaw', side)) as 1 | -1 };
+      const center = add(origin, TREES[o.tree]);
+      Object.assign(frame, orbitSticks(o, center, s, config.drone, config.fc));
+      entered.swept += sweptDeg(center, entered.pos, s.state.pos);
+      entered.pos = s.state.pos;
+      next = Math.abs(entered.swept) >= step.laps * 360;
     } else if (step.kind === 'hold') {
       if (step.roll !== undefined) frame.roll = toward('roll', step.roll * mirror('roll', side));
       if (step.pitch !== undefined) frame.pitch = toward('pitch', step.pitch);

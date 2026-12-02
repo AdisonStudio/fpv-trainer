@@ -1,5 +1,7 @@
 import type { RateAxis } from '../fc/rates';
 import type { Step, StepThrottle, TrickDef } from './types';
+import type { OrbitSpec } from './orbit';
+import type { OrbitGoal } from './orbit-judge';
 
 /**
  * Tricks from the Tricktionary (docs/reference/skills.md, #numbers below) that the step engine can
@@ -59,6 +61,13 @@ const invertedTicToc = (yaw: number): Step[] => [
   ...[40, 80, 80, 80, 40].map((deg, i) => rot('pitch', i % 2 ? 1 : -1, deg, 0.05, yaw ? { yaw } : undefined)),
   rot('roll', 1, 180, 0.3), level,
 ];
+// Trippy Spin (#89–#92): round the grey tree, nose out, thrust tilted ~70° towards it (a 4AX has no
+// lift: the thrust holds the height and pulls round the circle). Radius 5 m → about 11.6 m/s.
+const TRIPPY: OrbitSpec = { tree: 'grey', radius: 5, tiltDeg: 70, dir: 1, height: 4 };
+const orbit = (laps: number, dir: 1 | -1 = 1, tiltDeg = TRIPPY.tiltDeg): Step => ({ kind: 'orbit', laps, ...TRIPPY, tiltDeg, dir });
+const trippyGoal = (o: Partial<OrbitGoal> = {}): OrbitGoal => ({ tree: 'grey', radius: TRIPPY.radius, tol: 1.5, laps: 2, minTilt: 60, facingDeg: 35, share: 0.7, ...o });
+const trippyStart = { altitude: TRIPPY.height, speed: 0, orbit: TRIPPY };
+const trippyFlip = (dir: 1 | -1, back: boolean): Step[] => [orbit(1), { kind: 'rotate', axis: 'pitch', dir, deg: 360, throttle: 0.3, leadDeg: 0 }, ...(back ? [orbit(1)] : []), level]; // the orbit takes over at once: no carry-over
 const rubik = (roll: boolean): Step[] => [settle, punch(300, 0.9), rot('pitch', -1, 90, 0.05), rot('yaw', 1, 90, 0.05), ...(roll ? [rot('roll', 1, 90, 0.05)] : []), level];
 
 export const ADVANCED_TRICKS: readonly TrickDef[] = [
@@ -203,6 +212,30 @@ export const ADVANCED_TRICKS: readonly TrickDef[] = [
     steps: invertedTicToc(1),
     goal: { rotations: { roll: 360, yaw: 180 }, inverted: { ms: 250, minTilt: 120 }, swings: 3, maxLoss: 10 }, timeoutMs: 15_000,
     mistakes: [{ id: 'no-yaw', steps: invertedTicToc(0), fails: true }], // swings without the spin: an inverted tic-toc only
+  },
+  {
+    id: 'trippy-spin', name: 'Trippy Spin', level: 5, kind: 'mixed', sides: ['right', 'left'], start: trippyStart, venue: 'grass', // #89
+    steps: [orbit(2), level],
+    goal: { rotations: {}, orbit: trippyGoal(), maxLoss: 3 }, timeoutMs: 15_000,
+    mistakes: [{ id: 'low-tilt', steps: [orbit(2, 1, 40), level], fails: true }], // barely tilted: a slow orbit, no upside-down view
+  },
+  {
+    id: 'trippy-spin-direction-change', name: 'Trippy Spin Direction Change', level: 5, kind: 'mixed', sides: ['right', 'left'], start: trippyStart, venue: 'grass', // #90
+    steps: [orbit(1), orbit(1, -1), level],
+    goal: { rotations: {}, orbit: trippyGoal({ laps: 1, bothWays: true, share: 0.6 }), maxLoss: 3 }, timeoutMs: 15_000,
+    mistakes: [{ id: 'one-way', steps: [orbit(2), level], fails: true }],
+  },
+  {
+    id: 'trippy-spin-front-flip', name: 'Trippy Spin Front Flip', level: 5, kind: 'mixed', sides: ['right', 'left'], start: trippyStart, venue: 'grass', // #91
+    steps: trippyFlip(1, true),
+    goal: { rotations: { pitch: 360 }, orbit: trippyGoal({ share: 0.6 }), maxLoss: 3 }, timeoutMs: 15_000,
+    mistakes: [{ id: 'lost-orbit', steps: trippyFlip(1, false), fails: true }], // does not lock back onto the circle after the flip
+  },
+  {
+    id: 'trippy-spin-back-flip', name: 'Trippy Spin Back Flip', level: 5, kind: 'mixed', sides: ['right', 'left'], start: trippyStart, venue: 'grass', // #92
+    steps: trippyFlip(-1, true),
+    goal: { rotations: { pitch: -360 }, orbit: trippyGoal({ share: 0.6 }), maxLoss: 3 }, timeoutMs: 15_000,
+    mistakes: [{ id: 'lost-orbit', steps: trippyFlip(-1, false), fails: true }],
   },
   {
     id: 'rubik-s-cube', name: "Rubik's Cube", level: 5, kind: 'mixed', sides: ['right', 'left'], start: { altitude: 12, speed: 3 }, venue: 'dome', steps: rubik(true), // #76
