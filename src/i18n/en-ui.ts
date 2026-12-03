@@ -195,7 +195,7 @@ export const EN_UI: UiTable = {
   'app.inputKeys': 'Input: keyboard',
   'app.inputLost': 'Input: radio disconnected (press any control key to use the keyboard)',
   'app.inputRadio': 'Input: radio',
-  'app.paused': "Paused (press ▶ or P to start)",
+  'app.paused': "Paused (click here, press ▶ or P to start)",
 
   'wiz.title': 'Radio calibration',
   'wiz.step.range': 'Full travel',

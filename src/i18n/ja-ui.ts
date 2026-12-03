@@ -195,7 +195,7 @@ export const JA_UI: UiTable = {
   'app.inputKeys': '入力：キーボード',
   'app.inputLost': '入力：送信機が切断（キーボード操作キーを押すとキーボードに切替）',
   'app.inputRadio': '入力：送信機',
-  'app.paused': "一時停止中（▶ または P で開始）",
+  'app.paused': "一時停止中（ここをクリック、▶ または P で開始）",
 
   'wiz.title': '送信機キャリブレーション',
   'wiz.step.range': 'フルストローク',
