@@ -12,6 +12,7 @@ import { byId, errorText, isTyping, setText } from '../ui/dom';
 import { toast } from '../ui/toast';
 import { createFlightPanels } from '../ui/flight-panels';
 import { createHistoryPanel } from '../ui/history-panel';
+import { MAX_RECORD_MS } from '../record/recording';
 import { createKeyHelp } from '../ui/key-help';
 import { createLangControl } from '../ui/lang-control';
 import { createLayoutControl } from '../ui/layout';
@@ -84,6 +85,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
     drone: activeDrone(settings), wind: settings.wind, arena: venueOf(choice.skill) ?? ARENAS[prefs.arena], fc: activeFc(settings), skill: choice.skill, mode: choice.mode,
     segment: options.segment, speed: prefs.replaySpeed, startAltitude: options.startAltitude, punchThrottle: null, mistake: choice.mistake, side: choice.side,
   });
+  session.onRecordingFull = (continued) => notice(t(continued ? 'rec.fullContinued' : 'rec.fullEnded', { min: MAX_RECORD_MS / 60_000 }));
   /** Any change of skill/mode/arena/options restarts the attempt; errors are shown, not thrown. */
   function configure(change: Parameters<Session['configure']>[0]): void {
     try { display.live(); session.configure(change); } catch (e) { notice(errorText(e)); }
@@ -132,7 +134,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
     live: () => display.live(),
     replayLast: () => session.log.last && display.replay(session.log.last),
   });
-  const history = createHistoryPanel(session.log, (a) => display.replay(a));
+  const history = createHistoryPanel(session.log, (a) => display.replay(a), () => display.selected && display.live()); // a cleared attempt is not replayed on
   const trail = createTrailMenu(storage, () => (display.trailClearedAt = session.latest.t));
   const inspect = createTrailInspect(scene, (t) => display.seek(t, session));
   wireTabs();

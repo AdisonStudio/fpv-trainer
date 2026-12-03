@@ -36,6 +36,11 @@ export class AttemptLog {
     return this.list[this.list.length - 1] ?? null;
   }
 
+  /** Forgets every attempt; numbering continues, so a new #id never repeats an old one. */
+  clear(): void {
+    this.list = [];
+  }
+
   add(a: AttemptInput, imported = false): Attempt {
     const samples = a.recording.samples;
     const skill = skillById(a.skill?.id);

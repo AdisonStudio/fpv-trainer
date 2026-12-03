@@ -33,6 +33,11 @@ export class Session {
   readonly log = new AttemptLog();
   /** Result of the attempt finished since the last reset (spec: reset clears the metrics). */
   result: Attempt | null = null;
+  /**
+   * Told when a recording reached MAX_RECORD_MS: free flight goes on in a new attempt (`continued`),
+   * a skill attempt just ends there.
+   */
+  onRecordingFull: ((continued: boolean) => void) | null = null;
 
   constructor(private cfg: SessionConfig) {
     this.sim = new FlightSim(cfg, (s) => this.onSample(s));
@@ -155,7 +160,19 @@ export class Session {
       if (v.finished && this.endT === null) this.endT = s.t;
     }
     this.current = { ...s, phase };
+    if (!this.finished && this.releasedT !== null && this.recorder.overflows(s.t)) this.recordingFull(s.t);
     if (!this.finished && this.releasedT !== null) this.recorder.push(this.current);
+  }
+
+  /** Full recording: log it; free flight keeps flying into a new attempt from this sample. */
+  private recordingFull(t: number): void {
+    this.finishAttempt();
+    const continued = !this.tr.skill;
+    if (continued) {
+      this.newRecording();
+      this.releasedT = t;
+    } else this.finished = true; // a skill attempt cut at the limit still stops recording
+    this.onRecordingFull?.(continued);
   }
 
   private finishAttempt(): void {

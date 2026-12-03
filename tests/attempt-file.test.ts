@@ -35,6 +35,18 @@ describe('trajectory files', () => {
     expect(b.demo?.inputs.length).toBe(a.demo?.inputs.length);
   });
 
+  it('clears every attempt and keeps numbering going', () => {
+    const a = demoAttempt();
+    const log = new AttemptLog();
+    log.fc = FC;
+    const [input] = parseAttempts(exportAttempts([a]));
+    log.add(input!, true);
+    log.clear();
+    expect(log.all).toEqual([]);
+    expect(log.last).toBeNull();
+    expect(log.add(input!, true).id).toBe(2); // a new attempt never reuses a cleared #id
+  });
+
   it('keeps the mistake id of a mistake demo', () => {
     const a = demoAttempt();
     const [input] = parseAttempts(exportAttempts([{ ...a, mistake: 'late-brake' }]));

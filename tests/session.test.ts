@@ -8,6 +8,7 @@ import { skillById } from '../src/skills/catalog';
 import { BACKFLIP } from '../src/maneuvers/backflip';
 import { ARENAS } from '../src/physics/arena';
 import { NEUTRAL } from '../src/sim/input-timeline';
+import { MAX_RECORD_MS } from '../src/record/recording';
 import { FC } from './helpers';
 
 const HOVER = hoverStick(FC, DEFAULT_DRONE);
@@ -111,6 +112,23 @@ describe('free flight attempts', () => {
     expect(s.log.last?.metrics.maxAlt).toBeGreaterThan(1);
     expect(s.latest.state.landed).toBe(true);
   });
+
+  it('a flight longer than the recording limit is cut into attempts and goes on without a gap', () => {
+    const s = new Session({ ...base, arena: ARENAS.grass, skill: null });
+    const told: boolean[] = [];
+    s.onRecordingFull = (continued) => told.push(continued);
+    run(s, 50, { throttle: 0 });
+    for (let i = 0; i < Math.round((MAX_RECORD_MS + 5000) / FRAME); i++) {
+      const { pos, vel } = s.latest.state; // hold about 3 m
+      run(s, FRAME, { throttle: HOVER + 0.08 * (3 - pos.y) - 0.08 * vel.y });
+    }
+    expect(told).toEqual([true]);
+    expect(s.log.all.length).toBe(1);
+    const first = s.log.last!.recording.samples;
+    expect(first.at(-1)!.t - first[0]!.t).toBeLessThanOrEqual(MAX_RECORD_MS);
+    expect(s.latest.state.landed).toBe(false); // still flying, now in the next attempt
+    expect(s.recording[0]!.t - first.at(-1)!.t).toBeLessThanOrEqual(10); // no gap between the two
+  }, 30_000);
 });
 
 describe('stick timing finer than the display', () => {

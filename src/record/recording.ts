@@ -3,7 +3,8 @@ import type { FlightSample } from '../sim/sample';
 
 /** Samples kept per recording: every 8 ms (125 Hz) is plenty for display; integrals are exact per sample. */
 export const RECORD_EVERY_MS = 8;
-export const MAX_RECORD_MS = 120_000;
+/** Longest recording; the session cuts a longer flight into several attempts before this is hit. */
+export const MAX_RECORD_MS = 180_000;
 
 export interface Recording {
   samples: FlightSample[]; // time-ordered, sim time
@@ -30,6 +31,12 @@ export class Recorder {
       this.samples.push(s);
       this.pendingTail = null;
     } else this.pendingTail = s;
+  }
+
+  /** True when a sample at time t no longer fits (it would be dropped). */
+  overflows(t: number): boolean {
+    const first = this.samples[0];
+    return first !== undefined && t - first.t > MAX_RECORD_MS;
   }
 
   get length(): number {

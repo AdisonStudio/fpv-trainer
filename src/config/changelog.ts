@@ -1,0 +1,6 @@
+import type { Key } from '../i18n/i18n';
+
+/** What changed on the site, newest first, shown in the help (更新記錄). Each item is a translated text. */
+export const CHANGELOG: readonly { date: string; items: readonly Key[] }[] = [
+  { date: '2026-12-04', items: ['change.recordSplit', 'change.historyClear', 'change.armSkip', 'change.usbTest'] },
+];
