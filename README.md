@@ -170,4 +170,4 @@ Phase 1、2 的實機項目：Pocket 已讀取成功、更新頻率實測移動�
 - `src/record/` 紀錄與播放；`src/app/` session（模擬＋招式＋紀錄）、live／replay 顯示、主迴圈
 - `src/render/` Three.js 場景、相機、軌跡、ghost、推力箭頭；`src/ui/` 面板
 - `src/i18n/` 介面文字：`zh-*.ts` 為原文，`en`／`ja`／`uk` 必須翻譯每個 key（漏翻譯會編譯失敗）
-- `tests/` 行為測試；`docs/spec.md` 規格；`tools/usb-test.html` Pocket USB 測試頁
+- `tests/` 行為測試；`docs/spec.md` 規格；`tools/usb-test.html` 遙控器 USB 測試頁（不分機型；網站上在 `/tools/usb-test.html`）

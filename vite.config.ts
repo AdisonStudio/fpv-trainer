@@ -38,4 +38,10 @@ function appVersion(): string {
 }
 
 // base './': the site works from any sub-path, e.g. https://<user>.github.io/<repo>/
-export default defineConfig({ base: './', plugins: [licenses()], define: { __APP_VERSION__: JSON.stringify(appVersion()) } });
+// Two pages: the app, and the radio USB test page (also served at the same path by the dev server).
+export default defineConfig({
+  base: './',
+  plugins: [licenses()],
+  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
+  build: { rolldownOptions: { input: { main: 'index.html', 'usb-test': 'tools/usb-test.html' } } },
+});
