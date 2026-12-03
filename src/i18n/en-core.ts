@@ -14,7 +14,7 @@ export const EN_CORE: CoreTable = {
   'wizard.prompt.yaw': 'Push Yaw ({stick}) fully right and hold, then return to center.',
   'wizard.prompt.pitch': 'Push Pitch ({stick}) fully up and hold, then return to center.',
   'wizard.prompt.roll': 'Push Roll ({stick}) fully right and hold, then return to center.',
-  'wizard.prompt.arm': 'Make sure the arm switch is OFF, flip it ON, then back OFF (SA recommended on Pocket).',
+  'wizard.prompt.arm': '(Optional: skip it and arm with the keyboard Space bar) Make sure the arm switch is OFF, flip it ON, then back OFF. Nothing happens? In the radio\'s Mixes, put the switch on a channel (e.g. CH5).',
   'wizard.prompt.confirm': 'Move the sticks to check directions and arm state; if correct, press "Save".',
   'wizard.push.idle': 'Waiting for stick push…',
   'wizard.push.holding': 'Detected axis {index}, hold…',

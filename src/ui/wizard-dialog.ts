@@ -65,7 +65,7 @@ export function createWizardDialog(input: InputController, stickMode: () => Stic
       const a = w.assigned[n];
       return `${n}: ${a ? `axis ${a.index}${a.inverted ? t('wiz.inverted') : ''}` : '—'}`;
     });
-    setText(summary, `${parts.join('　')}　arm: ${armText(w.arm)}　${t('ctrl.pause')}: ${armText(w.pause)}　${t('ctrl.reset')}: ${armText(w.reset)}${w.step === 'confirm' ? t('wiz.confirmNote') : ''}`);
+    setText(summary, `${parts.join('　')}　arm: ${!w.arm && w.step === 'confirm' ? t('ctrl.armKeyboard') : armText(w.arm)}　${t('ctrl.pause')}: ${armText(w.pause)}　${t('ctrl.reset')}: ${armText(w.reset)}${w.step === 'confirm' ? t('wiz.confirmNote') : ''}`);
     next.disabled = !w.canAdvance;
     next.hidden = w.step === 'confirm';
     save.hidden = w.step !== 'confirm';

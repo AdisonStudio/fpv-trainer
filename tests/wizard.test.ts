@@ -42,6 +42,31 @@ describe('calibration wizard', () => {
     expect(frame({}).arm).toBe(false);
   });
 
+  it('lets the arm step be skipped; the frame then takes the keyboard arm', () => {
+    const wizard = new CalibrationWizard('test-radio');
+    const driver = new Driver(wizard);
+    for (const s of [{ throttle: 1 }, { throttle: 0 }, { yaw: 1 }, { yaw: -1 }, { pitch: 1 }, { pitch: -1 }, { roll: 1 }, { roll: -1 }]) driver.hold(s, 100);
+    wizard.next();
+    driver.hold({}, 600);
+    wizard.next();
+    for (const s of [{ throttle: 1 }, { yaw: 1 }, { pitch: 1 }, { roll: 1 }]) {
+      driver.hold(s, 500);
+      driver.hold({}, 50);
+      wizard.next();
+    }
+    expect(wizard.step).toBe('arm');
+    driver.hold({}, 100);
+    expect(wizard.view().canAdvance).toBe(true);
+    wizard.next();
+    wizard.next();
+    wizard.next();
+    const profile = wizard.profile();
+    expect(profile.arm).toBeUndefined();
+    const raw = scrambledRadio({ ...REST, arm: true }, 0);
+    expect(toControlFrame(raw, profile).arm).toBe(false);
+    expect(toControlFrame(raw, profile, 0, true).arm).toBe(true);
+  });
+
   it('does not advance before the step is satisfied', () => {
     const wizard = new CalibrationWizard('test-radio');
     const driver = new Driver(wizard);

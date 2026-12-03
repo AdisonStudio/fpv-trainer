@@ -76,6 +76,7 @@ export const EN_UI: UiTable = {
   'ctrl.check3': 'Move a stick first so the browser exposes the device',
   'ctrl.check4': 'Open in a normal tab (not an embedded view or iframe)',
   'ctrl.unbound': 'Unbound',
+  'ctrl.armKeyboard': 'Space bar (keyboard)',
   'ctrl.calibrate': 'Calibrate',
   'ctrl.clear': 'Clear calibration',
   'ctrl.invert': 'Invert',
@@ -97,6 +98,7 @@ export const EN_UI: UiTable = {
   'ctrl.needCal': 'Not calibrated, cannot fly. Press "Calibrate" to start.',
   'ctrl.armed': 'Armed.',
   'ctrl.ready': 'Ready: arm with throttle at minimum.',
+  'ctrl.readyKeyboard': 'Ready: press Space to arm with throttle at minimum.',
 
   'keys.title': 'No radio: keyboard controls',
   'keys.short': '⌨ Keyboard',
@@ -193,6 +195,7 @@ export const EN_UI: UiTable = {
   'disp.replay': 'Replay {label}',
   'disp.replayCurrent': 'Replay current attempt',
   'app.inputKeys': 'Input: keyboard',
+  'app.inputUncal': 'Input: keyboard (radio not calibrated: open the Radio tab and press Calibrate)',
   'app.inputLost': 'Input: radio disconnected (press any control key to use the keyboard)',
   'app.inputRadio': 'Input: radio',
   'app.paused': "Paused (click here, press ▶ or P to start)",

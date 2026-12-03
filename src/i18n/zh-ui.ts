@@ -75,6 +75,7 @@ export const ZH_UI = {
   'ctrl.check3': '先動一下搖桿，瀏覽器才會露出裝置',
   'ctrl.check4': '用一般分頁開啟（不要在嵌入視窗或 iframe）',
   'ctrl.unbound': '未綁定',
+  'ctrl.armKeyboard': '空白鍵（鍵盤）',
   'ctrl.calibrate': '校正',
   'ctrl.clear': '清除校正',
   'ctrl.invert': '反向',
@@ -96,6 +97,7 @@ export const ZH_UI = {
   'ctrl.needCal': '尚未校正，不可飛行。按「校正」開始。',
   'ctrl.armed': '已 arm。',
   'ctrl.ready': '就緒：油門最低時切 arm。',
+  'ctrl.readyKeyboard': '就緒：油門最低時按空白鍵 arm。',
 
   'keys.title': '沒有遙控器：鍵盤操作',
   'keys.short': '⌨ 鍵盤',
@@ -192,6 +194,7 @@ export const ZH_UI = {
   'disp.replay': '回放 {label}',
   'disp.replayCurrent': '回放目前嘗試',
   'app.inputKeys': '輸入：鍵盤',
+  'app.inputUncal': '輸入：鍵盤（遙控器未校正：到「遙控器」分頁按「校正」）',
   'app.inputLost': '輸入：遙控器已斷線（按任一鍵盤操作鍵改用鍵盤）',
   'app.inputRadio': '輸入：遙控器',
   'app.paused': "已暫停（點這裡、按 ▶ 或 P 開始）",

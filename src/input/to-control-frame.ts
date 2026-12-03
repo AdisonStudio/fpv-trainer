@@ -37,8 +37,11 @@ export function armSwitch(raw: RawSample, arm: ArmBinding): boolean {
   return arm.onAbove ? value > arm.threshold : value < arm.threshold;
 }
 
-/** Calibrated frame. `arm` is the raw switch position; the arm gate decides if flight is allowed. */
-export function toControlFrame(raw: RawSample, profile: Profile, t: number = raw.t): ControlFrame {
+/**
+ * Calibrated frame. `arm` is the raw switch position, or `keyArm` (the keyboard's Space toggle) when
+ * the profile has no arm switch; the arm gate decides if flight is allowed.
+ */
+export function toControlFrame(raw: RawSample, profile: Profile, t: number = raw.t, keyArm = false): ControlFrame {
   const { channels, deadzone } = profile;
   return {
     t,
@@ -46,7 +49,7 @@ export function toControlFrame(raw: RawSample, profile: Profile, t: number = raw
     pitch: centredAxis(rawAxis(raw, channels.pitch.index), channels.pitch, deadzone),
     yaw: centredAxis(rawAxis(raw, channels.yaw.index), channels.yaw, deadzone),
     throttle: throttleAxis(rawAxis(raw, channels.throttle.index), channels.throttle),
-    arm: armSwitch(raw, profile.arm),
+    arm: profile.arm ? armSwitch(raw, profile.arm) : keyArm,
     mode: 'acro',
   };
 }

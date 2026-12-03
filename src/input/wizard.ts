@@ -7,8 +7,8 @@ import { STICK_CHANNELS, type RawSample, type StickChannel } from './types';
 import { ArmDetector, PushDetector, StillnessDetector, type PushStatus } from './wizard-detect';
 
 export const WIZARD_STEPS = ['range', 'center', 'throttle', 'yaw', 'pitch', 'roll', 'arm', 'pause', 'reset', 'confirm'] as const;
-/** Steps that may be skipped with "Next" (radio controls for pause / reset). */
-const OPTIONAL: readonly WizardStep[] = ['pause', 'reset'];
+/** Steps that may be skipped with "Next": radio controls for arm (then Space arms), pause and reset. */
+const OPTIONAL: readonly WizardStep[] = ['arm', 'pause', 'reset'];
 export type WizardStep = (typeof WIZARD_STEPS)[number];
 export const FULL_TRAVEL = 1.0; // raw units (of 2.0) counted as "moved through full travel"
 const NEEDED_AXES = 4;
@@ -101,7 +101,6 @@ export class CalibrationWizard {
         : this.armDetector.sawOn ? t('wizard.armSawOn') : t('wizard.bindWait');
     } else if (this.armDetector && !this.arm) {
       this.arm = this.armDetector.feed(sample, now);
-      this.ready = this.arm !== null;
       this.status = this.arm
         ? t('wizard.armBound', { kind: this.arm.kind === 'button' ? 'button' : 'axis', index: this.arm.index })
         : this.armDetector.sawOn ? t('wizard.armSawOn') : t('wizard.armWait');
@@ -141,7 +140,7 @@ export class CalibrationWizard {
   /** The finished profile; throws when calibration is incomplete or inconsistent. */
   profile(): Profile {
     const rest = this.rest;
-    if (!rest || !this.arm || this.step !== 'confirm') throw new Error(t('wizard.notDone'));
+    if (!rest || this.step !== 'confirm') throw new Error(t('wizard.notDone'));
     const ranges = rest.map((center, i) => ({ min: this.min[i]!, center, max: this.max[i]! }));
     const channel = (name: StickChannel) => {
       const a = this.assigned[name];
@@ -153,7 +152,7 @@ export class CalibrationWizard {
       deviceId: this.deviceId,
       axisRanges: ranges,
       channels: Object.fromEntries(STICK_CHANNELS.map((n) => [n, channel(n)])),
-      arm: this.arm,
+      ...(this.arm ? { arm: this.arm } : {}),
       ...(this.extra.pause ? { pause: this.extra.pause } : {}),
       ...(this.extra.reset ? { reset: this.extra.reset } : {}),
       deadzone: 0,
@@ -169,7 +168,7 @@ export class CalibrationWizard {
   private enter(): void {
     const step = this.step;
     this.ready = step === 'confirm' || OPTIONAL.includes(step);
-    this.status = step === 'confirm' ? t('wizard.confirmStatus') : OPTIONAL.includes(step) ? t('wizard.bindWait') : t('wizard.waiting');
+    this.status = step === 'confirm' ? t('wizard.confirmStatus') : step === 'arm' ? t('wizard.armWait') : OPTIONAL.includes(step) ? t('wizard.bindWait') : t('wizard.waiting');
     this.still = new StillnessDetector();
     this.push = null;
     this.armDetector = null;

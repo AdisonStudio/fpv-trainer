@@ -76,6 +76,7 @@ export const JA_UI: UiTable = {
   'ctrl.check3': 'まずスティックを動かすと、ブラウザがデバイスを認識します',
   'ctrl.check4': '通常のタブで開く（埋め込みウィンドウや iframe は不可）',
   'ctrl.unbound': '未割り当て',
+  'ctrl.armKeyboard': 'スペース（キーボード）',
   'ctrl.calibrate': '校正',
   'ctrl.clear': '校正をクリア',
   'ctrl.invert': '反転',
@@ -97,6 +98,7 @@ export const JA_UI: UiTable = {
   'ctrl.needCal': '未キャリブレーションのため飛行できません。「校正」を押して開始。',
   'ctrl.armed': 'arm 済み。',
   'ctrl.ready': '準備完了：スロットル最低で arm。',
+  'ctrl.readyKeyboard': '準備完了：スロットル最低でスペースを押して arm。',
 
   'keys.title': '送信機なし：キーボード操作',
   'keys.short': '⌨ キーボード',
@@ -193,6 +195,7 @@ export const JA_UI: UiTable = {
   'disp.replay': '再生 {label}',
   'disp.replayCurrent': '現在の挑戦を再生',
   'app.inputKeys': '入力：キーボード',
+  'app.inputUncal': '入力：キーボード（送信機が未キャリブレーション：「送信機」タブで「校正」）',
   'app.inputLost': '入力：送信機が切断（キーボード操作キーを押すとキーボードに切替）',
   'app.inputRadio': '入力：送信機',
   'app.paused': "一時停止中（ここをクリック、▶ または P で開始）",

@@ -8,7 +8,7 @@ import { hasCourse, type Skill } from '../skills/types';
 import { SceneView } from '../render/scene-view';
 import { createAltitudeRuler } from '../ui/altitude-ruler';
 import { createControllerPanel } from '../ui/controller-panel';
-import { byId, errorText, setText } from '../ui/dom';
+import { byId, errorText, isTyping, setText } from '../ui/dom';
 import { toast } from '../ui/toast';
 import { createFlightPanels } from '../ui/flight-panels';
 import { createHistoryPanel } from '../ui/history-panel';
@@ -153,6 +153,11 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
   const pause = createPauseControl(display, () => nextAttempt(), !!choice.skill && !startsAtOnce(location.search)); // P key + radio pause / reset; a maneuver waits for ▶
   const sound = createSoundDriver(storage, notice);
   let controllerWasReady = false;
+  window.addEventListener('keydown', (e) => { // a radio calibrated without an arm switch arms with Space
+    if (e.code !== 'Space' || e.repeat || isTyping(e) || !input.armsWithKeyboard) return;
+    e.preventDefault(); // Space would otherwise press the focused button
+    input.toggleKeyArm();
+  });
   let last = performance.now();
   const poller = setInterval(() => {
     try {
@@ -196,7 +201,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
       const flown = f.replaying || f.sticksBy !== 'pilot'; // replay and demo show the inputs they flew with, not the idle pilot's
       const shownArmed = flown ? f.sample.input.arm : live.armed;
       connection(snap.connection, snap.selected);
-      setText(source, keys ? `${t('app.inputKeys')}${keys.gate.message ? ` | ${keys.gate.message}` : ''}` : t(canUseKeys ? 'app.inputLost' : 'app.inputRadio'));
+      setText(source, keys ? `${t(snap.connection === 'Connected' ? 'app.inputUncal' : 'app.inputKeys')}${keys.gate.message ? ` | ${keys.gate.message}` : ''}` : t(canUseKeys ? 'app.inputLost' : 'app.inputRadio'));
       keyHelp(canUseKeys);
       controller(snap, now);
       wizard(snap);

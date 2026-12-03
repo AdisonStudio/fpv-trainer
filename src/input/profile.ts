@@ -27,7 +27,7 @@ export interface Profile {
   deviceId: string;
   axisRanges: AxisRange[]; // every raw axis, so channels can be reassigned without recalibrating
   channels: Record<StickChannel, AxisCal>;
-  arm: ArmBinding;
+  arm?: ArmBinding; // optional: without it the pilot arms with the keyboard (Space)
   pause?: ArmBinding; // optional radio control for pause (switch = hold, button = toggle)
   reset?: ArmBinding; // optional radio control for reset (fires when it turns on)
   deadzone: number; // 0..MAX_DEADZONE, not applied to throttle
@@ -83,7 +83,7 @@ export function validateProfile(value: unknown): Profile | string {
   if (new Set(indices).size !== indices.length) return 'two channels share one axis';
   const bound: [string, ArmBinding][] = [];
   for (const name of ['arm', 'pause', 'reset'] as const) {
-    if (name !== 'arm' && value[name] === undefined) continue; // pause / reset are optional
+    if (value[name] === undefined) continue; // all three are optional (no arm: keyboard Space arms)
     const problem = bindingError(name, value[name]);
     if (problem) return problem;
     const b = value[name] as ArmBinding;

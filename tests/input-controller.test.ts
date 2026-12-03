@@ -38,7 +38,8 @@ class Bench {
     return snap;
   }
 
-  calibrate(c: InputController): void {
+  /** `armSwitch` false: the arm step is skipped, as on a radio whose switch reaches no channel. */
+  calibrate(c: InputController, armSwitch = true): void {
     for (const s of [{ throttle: 1 }, { yaw: 1 }, { yaw: -1 }, { pitch: 1 }, { pitch: -1 }, { roll: 1 }, { roll: -1 }, {}]) this.run(c, s, 60);
     c.wizardNext();
     this.run(c, {}, 600);
@@ -49,8 +50,10 @@ class Bench {
       c.wizardNext();
     }
     this.run(c, {}, 40);
-    this.run(c, { arm: true }, 350);
-    this.run(c, {}, 350);
+    if (armSwitch) {
+      this.run(c, { arm: true }, 350);
+      this.run(c, {}, 350);
+    }
     c.wizardNext();
     c.wizardNext(); // pause control skipped
     c.wizardNext(); // reset control skipped
@@ -92,6 +95,32 @@ describe('InputController', () => {
     expect(snap).toMatchObject({ connection: 'Disconnected', flight: null, gate: { armed: false, paused: true } });
     bench.plugged = true;
     expect(bench.run(c, { arm: true }, 20).gate.armed).toBe(false); // needs a fresh flip
+  });
+
+  it('without an arm switch, Space arms the radio under the same gate rules', () => {
+    const bench = new Bench();
+    const c = bench.controller();
+    bench.run(c, {}, 10);
+    c.startCalibration();
+    expect(c.armsWithKeyboard).toBe(false); // not while calibrating
+    bench.calibrate(c, false);
+    const ready = bench.run(c, { arm: true }, 20); // the unbound switch does nothing
+    expect(ready).toMatchObject({ connection: 'Ready', gate: { armed: false } });
+    expect(ready.profile?.arm).toBeUndefined();
+    expect(c.armsWithKeyboard).toBe(true);
+
+    c.toggleKeyArm();
+    expect(bench.run(c, { throttle: 0.5 }, 20).gate.armed).toBe(false); // throttle must be low to arm
+    c.toggleKeyArm();
+    bench.run(c, {}, 20);
+    c.toggleKeyArm();
+    expect(bench.run(c, {}, 20).gate.armed).toBe(true);
+    expect(bench.run(c, { throttle: 0.5 }, 20).flight?.throttle).toBeCloseTo(0.5);
+
+    bench.run(c, {}, 20, false); // blur disarms and clears the key arm
+    expect(bench.run(c, {}, 20).gate.armed).toBe(false);
+    c.toggleKeyArm();
+    expect(bench.run(c, {}, 20).gate.armed).toBe(true);
   });
 
   it('reports a corrupt profile as an error and keeps the original', () => {

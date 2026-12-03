@@ -66,7 +66,7 @@ export function createControllerPanel(input: InputController) {
     setText(conn, snap.connection);
     setText(rate, !snap.rate ? (snap.raw ? t('ctrl.measuring') : '—') : `${t('ctrl.hz', { hz: snap.rate.hz.toFixed(0), ms: snap.rate.meanIntervalMs.toFixed(1) })}${snap.rate.slow ? t('ctrl.slow', { ms: SLOW_INTERVAL_MS }) : ''}`);
     rate.classList.toggle('err', !!snap.rate?.slow);
-    setText(armInfo, armText(snap.profile?.arm));
+    setText(armInfo, snap.profile && !snap.profile.arm ? t('ctrl.armKeyboard') : armText(snap.profile?.arm));
     setText(bindInfo, `${t('ctrl.pause')} ${armText(snap.profile?.pause)}　${t('ctrl.reset')} ${armText(snap.profile?.reset)}`);
     calibrate.disabled = !snap.raw || !!snap.wizard;
     clear.disabled = !snap.profile || !snap.selected;
@@ -96,6 +96,6 @@ export function createControllerPanel(input: InputController) {
       msg.replaceChildren(h('h2', {}, t(snap.everConnected ? 'ctrl.gone' : 'ctrl.notFound')), h('ul', { class: 'checklist' }, ...CHECKLIST.map((c) => h('li', {}, t(c)))));
     } else if (snap.connection === 'Connected') {
       msg.replaceChildren(h('h2', {}, t('ctrl.next')), h('div', {}, t('ctrl.needCal')));
-    } else msg.replaceChildren(h('h2', {}, t('ctrl.message')), h('div', { class: 'muted' }, t(snap.gate.armed ? 'ctrl.armed' : 'ctrl.ready')));
+    } else msg.replaceChildren(h('h2', {}, t('ctrl.message')), h('div', { class: 'muted' }, t(snap.gate.armed ? 'ctrl.armed' : snap.profile && !snap.profile.arm ? 'ctrl.readyKeyboard' : 'ctrl.ready')));
   };
 }

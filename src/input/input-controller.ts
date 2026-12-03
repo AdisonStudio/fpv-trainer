@@ -36,6 +36,7 @@ export class InputController {
   private readonly rate = new RateMeter();
   private readonly gate = new ArmGate();
   private lastGate: GateState = { armed: false, message: null, paused: true };
+  private keyArm = false; // Space toggle, used when the profile has no arm switch
   private frameOk = false; // last tick converted the raw sample with the profile
   private recent: { now: number; raw: RawSample }[] = []; // polls since takeFlightFrames()
   /** Told when a calibration is saved or cancelled, with the device id (usage statistics). */
@@ -47,8 +48,19 @@ export class InputController {
     private readonly fixedProfile: Profile | null = null,
   ) {}
 
+  /** True when this radio has no arm switch bound, so Space arms it. */
+  get armsWithKeyboard(): boolean {
+    return this.profile !== null && !this.profile.arm && !this.wizard;
+  }
+
+  /** Space pressed: flips the keyboard arm of a radio without an arm switch (the arm gate still applies). */
+  toggleKeyArm(): void {
+    if (this.armsWithKeyboard) this.keyArm = !this.keyArm;
+  }
+
   selectDevice(id: string | null): void {
     this.selected = id;
+    this.keyArm = false;
     this.source.select(id);
     this.wizard = null;
     this.error = null;
@@ -132,7 +144,7 @@ export class InputController {
     if (!this.profile || this.wizard || !this.frameOk) return [];
     const profile = this.profile;
     return polled.map(({ now, raw }) => {
-      const f = toControlFrame(raw, profile, now);
+      const f = toControlFrame(raw, profile, now, this.keyArm);
       return { now, frame: this.lastGate.armed && f.arm ? { ...f, arm: true } : { ...f, arm: false, throttle: 0 } };
     });
   }
@@ -157,7 +169,7 @@ export class InputController {
     }
     if (raw && active) {
       try {
-        frame = toControlFrame(raw, active, now);
+        frame = toControlFrame(raw, active, now, this.keyArm);
       } catch (e) {
         frameError = t('input.frameFailed', { reason: message(e) });
       }
@@ -169,6 +181,7 @@ export class InputController {
       : frame ? 'Ready' : 'Connected';
     const gate = this.gate.update({ frame, connected: raw !== null, calibrated: frame !== null && !this.wizard, pageActive });
     this.lastGate = gate;
+    if (gate.paused) this.keyArm = false; // like a switch: after a disconnect / blur, arm again from OFF
     this.frameOk = frame !== null && !frameError && !this.wizard;
     return {
       connection, devices, raw, frame, gate,

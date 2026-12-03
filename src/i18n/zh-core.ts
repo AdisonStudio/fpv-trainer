@@ -13,7 +13,7 @@ export const ZH_CORE = {
   'wizard.prompt.yaw': 'Yaw（{stick}）往右推到底並維持，再放回中間。',
   'wizard.prompt.pitch': 'Pitch（{stick}）往上推到底並維持，再放回中間。',
   'wizard.prompt.roll': 'Roll（{stick}）往右推到底並維持，再放回中間。',
-  'wizard.prompt.arm': '確認 arm 開關在 OFF，切到 ON，再切回 OFF（Pocket 建議用 SA）。',
+  'wizard.prompt.arm': '（可略過，之後用鍵盤空白鍵 arm）確認 arm 開關在 OFF，切到 ON，再切回 OFF。撥了沒反應：到遙控器的 Mixes 把這個開關設到一個通道（例如 CH5）。',
   'wizard.prompt.confirm': '動搖桿確認方向與 arm 狀態，正確就按「保存」。',
   'wizard.push.idle': '等待推桿…',
   'wizard.push.holding': '偵測到 axis {index}，請維持…',

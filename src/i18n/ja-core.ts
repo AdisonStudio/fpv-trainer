@@ -14,7 +14,7 @@ export const JA_CORE: CoreTable = {
   'wizard.prompt.yaw': 'Yaw（{stick}）を右端まで倒して保持し、中央に戻してください。',
   'wizard.prompt.pitch': 'Pitch（{stick}）を上端まで倒して保持し、中央に戻してください。',
   'wizard.prompt.roll': 'Roll（{stick}）を右端まで倒して保持し、中央に戻してください。',
-  'wizard.prompt.arm': 'arm スイッチが OFF であることを確認し、ON にしてから OFF に戻してください（Pocket は SA 推奨）。',
+  'wizard.prompt.arm': '（省略可：省略するとキーボードのスペースで arm）arm スイッチが OFF であることを確認し、ON にしてから OFF に戻してください。反応しない場合は、送信機の Mixes でそのスイッチをチャンネル（例：CH5）に割り当ててください。',
   'wizard.prompt.confirm': 'スティックを動かして方向と arm 状態を確認し、正しければ「保存」を押してください。',
   'wizard.push.idle': 'スティック操作を待っています…',
   'wizard.push.holding': 'axis {index} を検出。そのまま保持…',
