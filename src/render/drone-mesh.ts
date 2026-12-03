@@ -32,6 +32,9 @@ export function buildDrone(): THREE.Group {
     prop.position.set(x, 0.024, z);
     group.add(arm, motor, prop);
   }
-  group.traverse((o) => o.layers.set(DRONE_LAYER));
+  group.traverse((o) => {
+    o.layers.set(DRONE_LAYER);
+    if (o instanceof THREE.Mesh && !o.material.transparent) o.castShadow = true; // frame, motors, camera; not the prop discs
+  });
   return group;
 }

@@ -84,6 +84,7 @@ function ceiling(): THREE.Group {
     new THREE.MeshLambertMaterial({ color: '#c9ccd1' }),
   );
   plane.rotation.x = Math.PI / 2; // faces down
+  plane.userData.shadow = 'none'; // above every lamp: nothing to cast or receive
   plane.position.y = GYM.height;
   group.add(plane);
   const lampMat = new THREE.MeshBasicMaterial({ color: '#fffbe8' });

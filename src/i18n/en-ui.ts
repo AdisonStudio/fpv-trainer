@@ -288,6 +288,8 @@ export const EN_UI: UiTable = {
   'phase.join': "; ",
   'help.list.title': "Link list",
   'help.changes.title': "Changes",
+  'change.lights': "Lights and shadows: 6 lamps in the gym (corners and the middle of the long walls), 36 roof lamps in the dome (the 4 nearest the craft cast shadows), and a sun over the field; the craft, trees and drums cast shadows.",
+  'change.fieldScenery': "Open field: apart from the five centre trees, trees now have random heights (0.8–5× the old height) and random greens, and weeds of random green and size (0.6–1.5×) dot the grass.",
   'change.recordSplit': "Each recorded attempt now holds up to 3 minutes (was 2); a longer free flight is saved and continues in a new attempt (with a notice) instead of silently dropping the rest.",
   'change.historyClear': "History tab: a Clear button removes every attempt at once (asks first).",
   'change.armSkip': "Radio calibration may skip the arm switch; then arm with the Space bar (throttle at minimum as usual). A connected but uncalibrated radio is now pointed out at the top.",

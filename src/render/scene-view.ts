@@ -7,6 +7,7 @@ import type { FlightSample } from '../sim/sample';
 import { buildGrass } from './arena-grass';
 import { buildDome } from './arena-dome';
 import { buildGym } from './arena-gym';
+import { ArenaLighting, enableShadows } from './lighting';
 import { externalPose, gogglePose, HeadingTracker, verticalFov, type RigSettings } from './camera-rig';
 import { buildDrone, DRONE_LAYER } from './drone-mesh';
 import { GhostView } from './ghosts';
@@ -58,6 +59,8 @@ function renderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
   }
   r.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   r.outputColorSpace = THREE.SRGBColorSpace;
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = THREE.PCFShadowMap;
   return r;
 }
 
@@ -91,16 +94,15 @@ export class SceneView {
   private readonly thrust = new ThrustArrow(DEFAULT_DRONE);
   private readonly nose = new NoseArrow();
   private droneScale = 1;
+  private readonly lighting = new ArenaLighting();
 
   constructor(extCanvas: HTMLCanvasElement, goggleCanvas: HTMLCanvasElement) {
     this.ext = renderer(extCanvas);
     this.goggle = renderer(goggleCanvas);
     this.arenas = { gym: buildGym(), dome: buildDome(), grass: buildGrass() };
     this.scene.add(this.arenas.gym, this.arenas.dome, this.arenas.grass, this.drone, this.trail.group, this.motors.group, this.headingTicks.lines, this.ticks.lines, this.strobe.group, this.ghosts.group, this.reference.group, this.course.group, this.thrust.arrow, this.nose.arrow);
-    this.scene.add(new THREE.HemisphereLight('#ffffff', '#9a9a9a', 1.6), new THREE.AmbientLight('#ffffff', 0.9));
-    const sun = new THREE.DirectionalLight('#ffffff', 1.4);
-    sun.position.set(30, 80, 20);
-    this.scene.add(sun);
+    for (const a of Object.values(this.arenas)) enableShadows(a);
+    this.scene.add(this.lighting.group);
     this.extCam.layers.enable(DRONE_LAYER);
     this.gogCam.layers.disable(DRONE_LAYER);
     this.setArena('gym');
@@ -108,6 +110,7 @@ export class SceneView {
 
   setArena(id: ArenaId): void {
     for (const [key, group] of Object.entries(this.arenas)) group.visible = key === id;
+    this.lighting.setArena(id);
     this.scene.background = new THREE.Color(BACKGROUND[id]);
     this.scene.fog = id === 'grass' ? new THREE.Fog(BACKGROUND.grass, 250, 700) : null;
     this.heading.reset();
@@ -123,6 +126,7 @@ export class SceneView {
     const { pos, q } = sample.state;
     this.drone.position.set(pos.x, pos.y, pos.z);
     this.drone.quaternion.set(q.x, q.y, q.z, q.w);
+    this.lighting.follow(pos);
     const heading = this.heading.update(q);
     const along = new THREE.Vector3(-Math.sin(heading), 0, -Math.cos(heading));
     this.trail.group.visible = o.showTrail;

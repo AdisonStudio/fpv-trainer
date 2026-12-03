@@ -8,6 +8,13 @@ const FRONT_WALL = 1.2; // m, wall in front of the first row
 const ROW_DEPTH = 1.1;
 const SCREEN_Z = -(DOME.flyRadius + 3); // big screen at the −Z end: direction landmark
 
+/** 36 roof lamps spread over the roof: 12 on a 25 m ring and 24 on a 55 m ring, 1.5 m under the roof. */
+export const DOME_LAMPS: readonly THREE.Vector3[] = ([[25, 12], [55, 24]] as const).flatMap(([radius, count]) =>
+  Array.from({ length: count }, (_, k) => {
+    const a = (k / count) * Math.PI * 2;
+    return new THREE.Vector3(Math.sin(a) * radius, domeRoof(DOME, radius) - 1.5, Math.cos(a) * radius);
+  }));
+
 /** Artificial turf: 5 m mowing stripes (motion cue), boundary and centre circle. */
 function turfTexture(): THREE.CanvasTexture {
   const size = 1024;
@@ -76,8 +83,10 @@ function roof(): THREE.Group {
   const theta = Math.asin(DOME.outerRadius / sphere);
   const shell = new THREE.Mesh(
     new THREE.SphereGeometry(sphere, 96, 24, 0, Math.PI * 2, 0, theta),
-    new THREE.MeshLambertMaterial({ color: '#d4d7db', side: THREE.BackSide }),
+    // The lamps hang below the roof and shine down: a little self-light stands in for the bounce off the floor.
+    new THREE.MeshLambertMaterial({ color: '#d4d7db', emissive: '#6e7074', side: THREE.BackSide }),
   );
+  shell.userData.shadow = 'none';
   const ribs = new THREE.Mesh(
     new THREE.SphereGeometry(sphere - 0.3, 24, 8, 0, Math.PI * 2, 0, theta),
     new THREE.MeshBasicMaterial({ color: '#8d939b', wireframe: true }),
@@ -90,13 +99,10 @@ function roof(): THREE.Group {
   wall.position.y = DOME.edgeHeight / 2;
   group.add(shell, ribs, wall);
   const lamp = new THREE.MeshBasicMaterial({ color: '#fffbe8' });
-  for (const [radius, count] of [[25, 12], [55, 24]] as const) {
-    for (let k = 0; k < count; k++) {
-      const a = (k / count) * Math.PI * 2;
-      const box = new THREE.Mesh(new THREE.BoxGeometry(2, 0.3, 2), lamp);
-      box.position.set(Math.sin(a) * radius, domeRoof(DOME, radius) - 1.5, Math.cos(a) * radius);
-      group.add(box);
-    }
+  for (const p of DOME_LAMPS) {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(2, 0.3, 2), lamp);
+    box.position.copy(p);
+    group.add(box);
   }
   return group;
 }
