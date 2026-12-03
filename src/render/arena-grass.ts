@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { BALLOONS, CROSS_TREES, FIELD_TREES, GRASS_START } from '../physics/obstacles';
+import { BALLOONS, CROSS_TREES, FIELD_TREES, GRASS_START, randomGreen, seeded, TREE_HEIGHT_RANGE } from '../physics/obstacles';
 import { buildBalloon, buildTree } from './obstacle-meshes';
 import { grassTexture, padTexture } from './textures';
+import { buildWeeds } from './weeds';
 
 export const GRASS = { flyable: 200, ground: 800, pad: 2 } as const;
 
@@ -10,19 +11,24 @@ function trees(): THREE.InstancedMesh {
   const count = 90;
   const mesh = new THREE.InstancedMesh(
     new THREE.ConeGeometry(2.5, 9, 7),
-    new THREE.MeshLambertMaterial({ color: '#2f5a2a' }),
+    new THREE.MeshLambertMaterial(),
     count,
   );
   const m = new THREE.Matrix4();
-  let seed = 11;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rand = seeded(11);
+  const look = seeded(12); // height and colour, apart from the layout
+  const [lo, hi] = TREE_HEIGHT_RANGE;
+  const color = new THREE.Color();
   for (let i = 0; i < count; i++) {
     const angle = (i / count) * Math.PI * 2 + rand() * 0.05;
     const r = 140 + rand() * 120;
     const s = 0.7 + rand() * 0.8;
-    m.makeScale(s, s, s).setPosition(Math.cos(angle) * r, 4.5 * s, Math.sin(angle) * r);
+    const tall = s * (lo + look() * (hi - lo));
+    m.makeScale(s, tall, s).setPosition(Math.cos(angle) * r, 4.5 * tall, Math.sin(angle) * r);
     mesh.setMatrixAt(i, m);
+    mesh.setColorAt(i, color.set(randomGreen(look)));
   }
+  mesh.userData.shadow = 'receive'; // far outside the sun's shadow area
   return mesh;
 }
 
@@ -40,7 +46,7 @@ function boundary(): THREE.Group {
   return group;
 }
 
-/** Open grass field: 200 × 200 m flyable; a cross of coloured trees in the middle, scattered trees, balloons. */
+/** Open grass field: 200 × 200 m flyable; a cross of coloured trees in the middle, scattered trees of random height and green, weeds, balloons. */
 export function buildGrass(): THREE.Group {
   const group = new THREE.Group();
   const ground = new THREE.Mesh(
@@ -54,6 +60,6 @@ export function buildGrass(): THREE.Group {
   );
   pad.rotation.x = -Math.PI / 2;
   pad.position.set(GRASS_START.x, 0.01, GRASS_START.z);
-  group.add(ground, pad, boundary(), trees(), ...[...CROSS_TREES, ...FIELD_TREES].map(buildTree), ...BALLOONS.map(buildBalloon));
+  group.add(ground, pad, boundary(), trees(), buildWeeds(GRASS_START), ...[...CROSS_TREES, ...FIELD_TREES].map(buildTree), ...BALLOONS.map(buildBalloon));
   return group;
 }

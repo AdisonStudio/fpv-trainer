@@ -28,16 +28,37 @@ export const GRASS_START = vec3(15, 0, 45); // behind the cross, facing the 30 m
 const CLEAR_RADIUS = 50; // no random trees inside the central 100 m circle
 const FIELD_HALF = 100;
 
-/** Seeded scatter of green trees in the field, outside the central circle and clear of the pad. */
-function scatteredTrees(count: number, seed: number): Tree[] {
+/** Seeded generator in [0, 1). */
+export function seeded(seed: number): () => number {
   let s = seed;
-  const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+}
+
+/** Tree heights vary 0.8–5× their base height (the canopy keeps its width). */
+export const TREE_HEIGHT_RANGE = [0.8, 5] as const;
+
+/** A random green: hue 85–145°, never yellow or teal, mid-dark so the trees stay trees. */
+export function randomGreen(rand: () => number): string {
+  const hue = 85 + rand() * 60;
+  return `hsl(${hue.toFixed(0)}, ${(35 + rand() * 30).toFixed(0)}%, ${(20 + rand() * 18).toFixed(0)}%)`;
+}
+
+const heightFactor = (rand: () => number) => TREE_HEIGHT_RANGE[0] + rand() * (TREE_HEIGHT_RANGE[1] - TREE_HEIGHT_RANGE[0]);
+
+/**
+ * Seeded scatter of green trees in the field, outside the central circle and clear of the pad.
+ * Positions come from `seed`; height and colour from a second sequence, so the layout stays put.
+ */
+function scatteredTrees(count: number, seed: number): Tree[] {
+  const rand = seeded(seed);
+  const look = seeded(seed + 7919);
   const out: Tree[] = [];
   for (let tries = 0; out.length < count && tries < count * 40; tries++) {
     const x = (rand() * 2 - 1) * (FIELD_HALF - 4);
     const z = (rand() * 2 - 1) * (FIELD_HALF - 4);
-    const height = 6 + rand() * 7;
-    const tree = { x, z, height, canopy: height * 0.28, color: rand() > 0.5 ? '#2f5a2a' : '#3d6e33' };
+    const base = 6 + rand() * 7;
+    rand(); // was the two-colour pick; kept so the positions do not move
+    const tree = { x, z, height: base * heightFactor(look), canopy: base * 0.28, color: randomGreen(look) };
     if (Math.hypot(x, z) < CLEAR_RADIUS) continue;
     if (Math.hypot(x - GRASS_START.x, z - GRASS_START.z) < 20) continue; // keep the pad and LOS spot open
     if (out.some((t) => Math.hypot(t.x - x, t.z - z) < 8)) continue;

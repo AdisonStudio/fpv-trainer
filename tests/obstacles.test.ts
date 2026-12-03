@@ -33,6 +33,22 @@ describe('field layout (as requested)', () => {
     }
   });
 
+  it('field trees vary in height (0.8–5× a 6–13 m base) and colour, all green; the cross keeps its own', () => {
+    const heights = FIELD_TREES.map((t) => t.height);
+    for (const h of heights) {
+      expect(h).toBeGreaterThanOrEqual(6 * 0.8);
+      expect(h).toBeLessThanOrEqual(13 * 5);
+    }
+    expect(Math.max(...heights) / Math.min(...heights)).toBeGreaterThan(3);
+    for (const t of FIELD_TREES) {
+      const hue = Number(/^hsl\((\d+),/.exec(t.color)?.[1]);
+      expect(hue).toBeGreaterThanOrEqual(85);
+      expect(hue).toBeLessThanOrEqual(145);
+    }
+    expect(new Set(FIELD_TREES.map((t) => t.color)).size).toBeGreaterThan(FIELD_TREES.length / 2);
+    expect(CROSS_TREES.every((t) => t.height === 12)).toBe(true);
+  });
+
   it('hot-air balloons: radius ≥ 10 m, over 20 m tall, bottom more than 50 m up', () => {
     for (const b of BALLOONS) {
       expect(b.radius).toBeGreaterThanOrEqual(10);
