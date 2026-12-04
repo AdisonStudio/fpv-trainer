@@ -53,6 +53,7 @@ export class ArenaLighting {
   private readonly sun = new THREE.DirectionalLight('#fff8ec', 2.6);
   private readonly domePlain: THREE.SpotLight[];
   private readonly domeShadow: THREE.SpotLight[];
+  private readonly casters: THREE.Light[] = [];
   private arena: ArenaId = 'gym';
 
   constructor() {
@@ -78,6 +79,7 @@ export class ArenaLighting {
     disc.position.copy(SUN_DIR).multiplyScalar(1500);
     this.sets.grass.add(this.sun, this.sun.target, disc);
 
+    this.casters.push(...this.sets.gym.children.filter((o): o is THREE.SpotLight => o instanceof THREE.SpotLight), ...this.domeShadow, this.sun);
     this.group.add(this.hemi, this.ambient, ...Object.values(this.sets));
     this.setArena('gym');
     this.follow({ x: 0, y: 0, z: 0 });
@@ -88,6 +90,11 @@ export class ArenaLighting {
     for (const [key, set] of Object.entries(this.sets)) set.visible = key === id;
     this.hemi.intensity = FILL[id].hemi;
     this.ambient.intensity = FILL[id].ambient;
+  }
+
+  /** Shadows on or off (off skips every shadow pass: for slow GPUs). */
+  setShadows(on: boolean): void {
+    for (const l of this.casters) l.castShadow = on;
   }
 
   /** Keeps the shadows where the craft is: the sun's shadow box, or the dome's nearest shadow lamps. */

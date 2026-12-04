@@ -13,11 +13,12 @@ export interface ViewPrefs {
   flightMode: FlightMode;
   arena: ArenaId;
   replaySpeed: number;
+  shadows: boolean; // lamp/sun shadows (off for slow GPUs)
 }
 
 export const VIEW_PREFS_KEY = 'fpv-trainer.view';
 export const DEFAULT_VIEW_PREFS: ViewPrefs = {
-  view: 'top-side', chaseDistance: 5, chaseHeight: 1, droneScale: 2, flightMode: 'angle', arena: 'dome', replaySpeed: 1,
+  view: 'top-side', chaseDistance: 5, chaseHeight: 1, droneScale: 2, flightMode: 'angle', arena: 'dome', replaySpeed: 1, shadows: true,
 };
 export const CHASE_DISTANCE_RANGE = [0.5, 20] as const;
 export const CHASE_HEIGHT_RANGE = [-2, 10] as const;
@@ -38,6 +39,7 @@ function fromStored(raw: unknown): ViewPrefs {
     flightMode: oneOf(o.flightMode, FLIGHT_MODES) ? o.flightMode : d.flightMode,
     arena: typeof o.arena === 'string' && o.arena in ARENAS ? (o.arena as ArenaId) : d.arena,
     replaySpeed: oneOf(o.replaySpeed, PLAYBACK_SPEEDS) ? o.replaySpeed : d.replaySpeed,
+    shadows: typeof o.shadows === 'boolean' ? o.shadows : d.shadows,
   };
 }
 

@@ -105,6 +105,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
   const view = createViewControls(settings.camera, venueOf(choice.skill) ? { ...prefs, arena: venueOf(choice.skill)!.id } : prefs, savePrefs, {
     onArena: (id: ArenaId) => configure({ arena: ARENAS[id] }),
     onDroneScale: (s) => scene.setDroneScale(s),
+    onShadows: (on) => scene.setShadows(on),
     onReset: () => nextAttempt(),
     onCamera: (camera) => {
       save({ ...settings, camera });
@@ -112,6 +113,7 @@ export function startApp(input: InputController, storage: KeyValueStore | null, 
     },
   });
   scene.setDroneScale(view.droneScale);
+  scene.setShadows(prefs.shadows);
   const renderSettings = createSettingsPanel(settings, (next) => {
     const craftOrWind = JSON.stringify([settings.drone, settings.wind]) !== JSON.stringify([next.drone, next.wind]);
     save(next);

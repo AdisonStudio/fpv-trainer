@@ -15,7 +15,7 @@ const memory = () => {
 
 describe('remembered view choices', () => {
   it('defaults: chase view 5 m behind, Angle mode, dome, 1× replay', () => {
-    expect(loadViewPrefs(null, '')).toEqual({ view: 'top-side', chaseDistance: 5, chaseHeight: 1, droneScale: 2, flightMode: 'angle', arena: 'dome', replaySpeed: 1 });
+    expect(loadViewPrefs(null, '')).toEqual({ view: 'top-side', chaseDistance: 5, chaseHeight: 1, droneScale: 2, flightMode: 'angle', arena: 'dome', replaySpeed: 1, shadows: true });
   });
 
   it('a change is stored and comes back on the next load', () => {
@@ -31,6 +31,14 @@ describe('remembered view choices', () => {
     expect(loadViewPrefs(store, '')).toEqual({ ...DEFAULT_VIEW_PREFS, flightMode: 'horizon', arena: 'gym' });
     map.set(VIEW_PREFS_KEY, '{oops');
     expect(loadViewPrefs(store, '')).toEqual(DEFAULT_VIEW_PREFS);
+  });
+
+  it('shadows are on by default and a switched-off choice is remembered', () => {
+    const { map, store } = memory();
+    viewPrefsSaver(store, loadViewPrefs(store, ''))({ shadows: false });
+    expect(loadViewPrefs(store, '').shadows).toBe(false);
+    map.set(VIEW_PREFS_KEY, JSON.stringify({ shadows: 'no' }));
+    expect(loadViewPrefs(store, '').shadows).toBe(true);
   });
 
   it('URL parameters override the stored choices', () => {

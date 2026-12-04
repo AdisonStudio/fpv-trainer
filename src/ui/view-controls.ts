@@ -14,6 +14,7 @@ export interface ViewSettings {
 export interface ViewCallbacks {
   onArena(id: ArenaId): void;
   onDroneScale(scale: number): void;
+  onShadows(on: boolean): void;
   onReset(): void;
   onCamera(c: CameraSettings): void; // goggle uptilt/FOV changed (saved with the settings)
 }
@@ -90,6 +91,12 @@ export function createViewControls(camera: CameraSettings, prefs: ViewPrefs, sav
     settings.droneScale = Number(scale.value);
     savePrefs({ droneScale: settings.droneScale });
     cb.onDroneScale(settings.droneScale);
+  });
+  const shadows = byId<HTMLInputElement>('shadows');
+  shadows.checked = prefs.shadows;
+  shadows.addEventListener('change', () => {
+    savePrefs({ shadows: shadows.checked });
+    cb.onShadows(shadows.checked);
   });
   const arena = byId<HTMLSelectElement>('arena-select');
   arena.value = prefs.arena; // the session already starts there

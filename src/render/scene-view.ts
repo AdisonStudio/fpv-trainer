@@ -116,6 +116,10 @@ export class SceneView {
     this.heading.reset();
   }
 
+  setShadows(on: boolean): void {
+    this.lighting.setShadows(on);
+  }
+
   /** Display-only scale (1–4×); collision and physics are unchanged. */
   setDroneScale(scale: number): void {
     this.drone.scale.setScalar(scale);
