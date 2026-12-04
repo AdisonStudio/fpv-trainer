@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { BALLOONS, CROSS_TREES, FIELD_TREES, GRASS_START, randomGreen, seeded, TREE_HEIGHT_RANGE } from '../physics/obstacles';
 import { buildBalloon, buildTree } from './obstacle-meshes';
 import { grassTexture, padTexture } from './textures';
-import { buildWeeds } from './weeds';
 
 export const GRASS = { flyable: 200, ground: 800, pad: 2 } as const;
 
@@ -46,7 +45,7 @@ function boundary(): THREE.Group {
   return group;
 }
 
-/** Open grass field: 200 × 200 m flyable; a cross of coloured trees in the middle, scattered trees of random height and green, weeds, balloons. */
+/** Open grass field: 200 × 200 m flyable; a cross of coloured trees in the middle, scattered trees of random height and green, balloons (weeds: `WeedField`, they follow the craft). */
 export function buildGrass(): THREE.Group {
   const group = new THREE.Group();
   const ground = new THREE.Mesh(
@@ -60,6 +59,6 @@ export function buildGrass(): THREE.Group {
   );
   pad.rotation.x = -Math.PI / 2;
   pad.position.set(GRASS_START.x, 0.01, GRASS_START.z);
-  group.add(ground, pad, boundary(), trees(), buildWeeds(GRASS_START), ...[...CROSS_TREES, ...FIELD_TREES].map(buildTree), ...BALLOONS.map(buildBalloon));
+  group.add(ground, pad, boundary(), trees(), ...[...CROSS_TREES, ...FIELD_TREES].map(buildTree), ...BALLOONS.map(buildBalloon));
   return group;
 }

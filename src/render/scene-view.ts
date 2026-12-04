@@ -8,6 +8,8 @@ import { buildGrass } from './arena-grass';
 import { buildDome } from './arena-dome';
 import { buildGym } from './arena-gym';
 import { ArenaLighting, enableShadows } from './lighting';
+import { WeedField } from './weeds';
+import { GRASS_START } from '../physics/obstacles';
 import { externalPose, gogglePose, HeadingTracker, verticalFov, type RigSettings } from './camera-rig';
 import { buildDrone, DRONE_LAYER } from './drone-mesh';
 import { GhostView } from './ghosts';
@@ -95,11 +97,13 @@ export class SceneView {
   private readonly nose = new NoseArrow();
   private droneScale = 1;
   private readonly lighting = new ArenaLighting();
+  private readonly weeds = new WeedField(GRASS_START);
 
   constructor(extCanvas: HTMLCanvasElement, goggleCanvas: HTMLCanvasElement) {
     this.ext = renderer(extCanvas);
     this.goggle = renderer(goggleCanvas);
     this.arenas = { gym: buildGym(), dome: buildDome(), grass: buildGrass() };
+    this.arenas.grass.add(this.weeds.mesh);
     this.scene.add(this.arenas.gym, this.arenas.dome, this.arenas.grass, this.drone, this.trail.group, this.motors.group, this.headingTicks.lines, this.ticks.lines, this.strobe.group, this.ghosts.group, this.reference.group, this.course.group, this.thrust.arrow, this.nose.arrow);
     for (const a of Object.values(this.arenas)) enableShadows(a);
     this.scene.add(this.lighting.group);
@@ -131,6 +135,7 @@ export class SceneView {
     this.drone.position.set(pos.x, pos.y, pos.z);
     this.drone.quaternion.set(q.x, q.y, q.z, q.w);
     this.lighting.follow(pos);
+    if (this.arenas.grass.visible) this.weeds.follow(pos);
     const heading = this.heading.update(q);
     const along = new THREE.Vector3(-Math.sin(heading), 0, -Math.cos(heading));
     this.trail.group.visible = o.showTrail;

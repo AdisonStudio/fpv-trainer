@@ -1,14 +1,26 @@
 import * as THREE from 'three';
 import { seeded } from '../physics/obstacles';
 
-/** Random weed clumps on the open field (scenery only, no collision). */
+/**
+ * Weed clumps on the open field (scenery only, no collision), drawn only within `radius` of the craft:
+ * one `tile`-sized pattern repeats over the field, so a weed keeps its place on the ground as the craft moves.
+ * 1 400 clumps per 100 m tile keeps the earlier density (8 000 over 240 m square).
+ */
 export const WEEDS = {
-  count: 8000,
-  half: 120, // m, scattered over ±half in X and Z
+  count: 1400,
+  tile: 100, // m, side of the repeating pattern
+  radius: 50, // m around the craft
   clear: 2.5, // m kept clear around the launch pad
   height: 0.3, // m, a clump at size 1
   sizeRange: [0.6, 1.5] as const,
+  minMove: 0.5, // m the craft moves before the weeds are rearranged
 } as const;
+
+/** Where a pattern point lands in the tile copy around `centre` (within ±tile/2 on each axis). */
+export function nearestCopy(base: number, centre: number, tile: number = WEEDS.tile): number {
+  const d = (((base - centre) % tile) + tile * 1.5) % tile - tile / 2;
+  return centre + d;
+}
 
 /** Three thin blades crossed at 60°; normals point up so the clump shades like the ground around it. */
 function clumpGeometry(): THREE.BufferGeometry {
@@ -26,27 +38,42 @@ function clumpGeometry(): THREE.BufferGeometry {
   return g;
 }
 
-/** Weed clumps of random green (hue 75–140°) and size 0.6–1.5×, seeded so every load looks the same. */
-export function buildWeeds(pad: { x: number; z: number }): THREE.InstancedMesh {
-  const mesh = new THREE.InstancedMesh(clumpGeometry(), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), WEEDS.count);
-  const rand = seeded(20261204);
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const up = new THREE.Vector3(0, 1, 0);
-  const color = new THREE.Color();
-  const [lo, hi] = WEEDS.sizeRange;
-  for (let i = 0; i < WEEDS.count; i++) {
-    let x = 0;
-    let z = 0;
-    do {
-      x = (rand() * 2 - 1) * WEEDS.half;
-      z = (rand() * 2 - 1) * WEEDS.half;
-    } while (Math.hypot(x - pad.x, z - pad.z) < WEEDS.clear);
-    const s = lo + rand() * (hi - lo);
-    q.setFromAxisAngle(up, rand() * Math.PI * 2);
-    mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s, s)));
-    mesh.setColorAt(i, color.setHSL((75 + rand() * 65) / 360, 0.35 + rand() * 0.3, 0.3 + rand() * 0.2, THREE.SRGBColorSpace));
+interface Clump { x: number; z: number; size: number; turn: THREE.Quaternion }
+
+/** Weeds of random green (hue 75–140°) and size 0.6–1.5×, seeded so every load looks the same. */
+export class WeedField {
+  readonly mesh: THREE.InstancedMesh;
+  private readonly clumps: Clump[] = [];
+  private last: { x: number; z: number } | null = null;
+  private readonly m = new THREE.Matrix4();
+  private readonly at = new THREE.Vector3();
+  private readonly scale = new THREE.Vector3();
+
+  constructor(private readonly pad: { x: number; z: number }) {
+    this.mesh = new THREE.InstancedMesh(clumpGeometry(), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), WEEDS.count);
+    const rand = seeded(20261204);
+    const up = new THREE.Vector3(0, 1, 0);
+    const color = new THREE.Color();
+    const [lo, hi] = WEEDS.sizeRange;
+    for (let i = 0; i < WEEDS.count; i++) {
+      this.clumps.push({ x: rand() * WEEDS.tile, z: rand() * WEEDS.tile, size: lo + rand() * (hi - lo), turn: new THREE.Quaternion().setFromAxisAngle(up, rand() * Math.PI * 2) });
+      this.mesh.setColorAt(i, color.setHSL((75 + rand() * 65) / 360, 0.35 + rand() * 0.3, 0.3 + rand() * 0.2, THREE.SRGBColorSpace));
+    }
+    this.mesh.userData.shadow = 'receive'; // thousands of tiny clumps: not worth a shadow each
+    this.follow({ x: 0, z: 0 });
   }
-  mesh.userData.shadow = 'receive'; // thousands of tiny clumps: not worth a shadow each
-  return mesh;
+
+  /** Lays the weeds out around the craft (horizontal position); small moves are skipped. */
+  follow(p: { x: number; z: number }): void {
+    if (this.last && Math.hypot(p.x - this.last.x, p.z - this.last.z) < WEEDS.minMove) return;
+    this.last = { x: p.x, z: p.z };
+    this.clumps.forEach((c, i) => {
+      const x = nearestCopy(c.x, p.x);
+      const z = nearestCopy(c.z, p.z);
+      const shown = Math.hypot(x - p.x, z - p.z) <= WEEDS.radius && Math.hypot(x - this.pad.x, z - this.pad.z) >= WEEDS.clear;
+      this.mesh.setMatrixAt(i, this.m.compose(this.at.set(x, 0, z), c.turn, this.scale.setScalar(shown ? c.size : 0)));
+    });
+    this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.computeBoundingSphere(); // culling follows the moved clumps
+  }
 }

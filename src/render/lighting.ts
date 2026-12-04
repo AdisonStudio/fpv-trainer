@@ -62,14 +62,14 @@ export class ArenaLighting {
       this.sets.gym.add(l, l.target);
     }
     // 36 lamps: DOME_SHADOW_LAMPS of them cast shadows and are moved to the lamps nearest the craft.
-    const lamps = DOME_LAMPS.map((at, i) => spot(at, new THREE.Vector3(at.x, 0, at.z), 400, 1.05, i < DOME_SHADOW_LAMPS ? { size: 2048, focus: 0.5 } : null));
+    const lamps = DOME_LAMPS.map((at, i) => spot(at, new THREE.Vector3(at.x, 0, at.z), 400, 1.05, i < DOME_SHADOW_LAMPS ? { size: 1024, focus: 0.5 } : null));
     this.domeShadow = lamps.slice(0, DOME_SHADOW_LAMPS);
     this.domePlain = lamps.slice(DOME_SHADOW_LAMPS);
     for (const l of lamps) this.sets.dome.add(l, l.target);
 
     const s = this.sun.shadow;
     this.sun.castShadow = true;
-    s.mapSize.set(2048, 2048);
+    s.mapSize.set(1024, 1024); // ~7 cm per texel over the 70 m box
     Object.assign(s.camera, { left: -SUN_BOX, right: SUN_BOX, top: SUN_BOX, bottom: -SUN_BOX, near: 1, far: 400 });
     s.camera.updateProjectionMatrix();
     s.bias = -0.0005;
