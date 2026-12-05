@@ -4,7 +4,7 @@ import { DEFAULT_THROTTLE } from '../src/fc/throttle';
 import type { ControlFrame } from '../src/input/types';
 import { BACKFLIP } from '../src/maneuvers/backflip';
 import { maneuverStart } from '../src/maneuvers/demo';
-import { ManeuverTracker } from '../src/maneuvers/tracker';
+import { ManeuverTracker } from '../src/maneuvers/phases';
 import type { ManeuverDef } from '../src/maneuvers/types';
 import { ARENAS } from '../src/physics/arena';
 import { FlightSim, type SimConfig } from '../src/sim/flight-sim';

@@ -3,7 +3,7 @@ import type { FcSettings } from '../fc/command';
 import { airborneAt, type DroneState } from '../physics/state';
 import type { SimConfig } from '../sim/flight-sim';
 import { generateDemo, type DemoRun } from './demo';
-import { ManeuverTracker } from './tracker';
+import { ManeuverTracker } from './phases';
 import type { ManeuverDef, MistakeDef, PhaseId } from './types';
 
 // Setting up a maneuver for one run: options applied, mistakes, demo runs, segment starts.

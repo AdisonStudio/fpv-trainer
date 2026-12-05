@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { attemptEvents, calibrationEvent, errorEvent, skillSelectEvent } from '../src/analytics/events';
-import { CONSENT_KEY, createTracking, type Loader } from '../src/analytics/consent';
+import { attemptEvents, calibrationEvent, errorEvent, skillSelectEvent } from '../src/usage/events';
+import { CONSENT_KEY, createTracking, type Loader } from '../src/usage/consent';
 import { skillById } from '../src/skills/catalog';
 import type { Attempt } from '../src/training/attempt-types';
 

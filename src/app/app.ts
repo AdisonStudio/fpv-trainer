@@ -37,7 +37,7 @@ import { createTrainingControls } from '../ui/training-controls';
 import { createViewControls, syncCamera } from '../ui/view-controls';
 import { loadViewPrefs, viewPrefsSaver } from '../ui/view-prefs';
 import { Progress, progressKey, progressKeyOf } from '../training/progress';
-import { attemptEvents, calibrationEvent, errorEvent, NO_ANALYTICS, skillSelectEvent, type Analytics, type AnalyticsEvent, type EventContext } from '../analytics/events';
+import { attemptEvents, calibrationEvent, errorEvent, NO_ANALYTICS, skillSelectEvent, type Analytics, type AnalyticsEvent, type EventContext } from '../usage/events';
 import { sideAfter, sideRate } from '../training/side-rotation';
 import type { Attempt } from '../training/attempt-types';
 

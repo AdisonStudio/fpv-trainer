@@ -8,7 +8,7 @@ import type { FlightSample } from '../sim/sample';
 import { evaluate, type Evaluation } from '../maneuvers/evaluate';
 import { DemoRuns, effectiveManeuver, segmentStart } from '../maneuvers/setup';
 import { maneuverDescription, maneuverName, mistakeHint, mistakeName, phaseText } from '../maneuvers/text';
-import { ManeuverTracker, type TrackerView } from '../maneuvers/tracker';
+import { ManeuverTracker, type TrackerView } from '../maneuvers/phases';
 import type { ManeuverDef, PhaseId } from '../maneuvers/types';
 import type { HasLiveTracking, HasPhases, HasSegments, Insight, Level, Skill, SkillKind, SkillResult, SkillRun } from './types';
 

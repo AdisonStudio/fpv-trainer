@@ -1,5 +1,5 @@
 import { t } from '../i18n/i18n';
-import type { Tracking } from '../analytics/consent';
+import type { Tracking } from '../usage/consent';
 import { h } from './dom';
 
 /**

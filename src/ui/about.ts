@@ -2,7 +2,7 @@ import { getLang, t, type Key } from '../i18n/i18n';
 import { CHANGELOG } from '../config/changelog';
 import { PLAYBACK_SPEEDS } from '../record/player';
 import { filterLinks, linksText, skillLinks, type LinkOptions } from './skill-links';
-import type { Tracking } from '../analytics/consent';
+import type { Tracking } from '../usage/consent';
 import type { KeyValueStore } from '../input/profile-store';
 import { byId, h, setText } from './dom';
 
