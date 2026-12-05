@@ -154,6 +154,9 @@ dialog { background: var(--panel); color: var(--text); border: 1px solid var(--l
 #about .help-body { min-height: 220px; max-height: 60vh; overflow-y: auto; }
 #about .help-body ul { margin: 0; padding-left: 20px; line-height: 1.6; }
 #about .help-body li { margin: 3px 0; }
+#about .help-body table.modes { border-collapse: collapse; width: 100%; margin: 6px 0; }
+#about .help-body table.modes th, #about .help-body table.modes td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+#about .help-body table.modes .stars { white-space: nowrap; color: #f5c542; }
 #about .link-opts input[type=search] { width: 220px; }
 #about .link-opts { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 6px; }
 #about .link-list h3 { margin: 10px 0 4px; font-size: 13px; }

@@ -1,4 +1,5 @@
-import { FLIGHT_MODE_LABEL, FLIGHT_MODES, type FlightMode } from '../fc/level';
+import { FLIGHT_MODES, type FlightMode } from '../fc/level';
+import { modeOption } from './mode-difficulty';
 import { byId, h, isTyping, setText } from './dom';
 
 /** Frames-per-second readout in the title bar (spec: 60 fps target). Call once per frame. */
@@ -16,12 +17,12 @@ export function createFpsCounter(): (now: number) => void {
 }
 
 /**
- * Flight-mode picker (Acro / Angle / Horizon / DJI P / DJI A) in the title bar; M cycles. Starts in `initial`;
+ * Flight-mode picker (Acro / Angle / Horizon / DJI P / DJI S / DJI A, each with its difficulty stars) in the title bar; M cycles. Starts in `initial`;
  * `onChange` stores the pilot's own choices. `.set()` switches without storing (e.g. Acro for a flip).
  */
 export function createFlightModeControl(initial: FlightMode, onChange: (m: FlightMode) => void): { (): FlightMode; set(m: FlightMode): void } {
   const select = byId<HTMLSelectElement>('flight-mode');
-  select.append(...FLIGHT_MODES.map((m) => h('option', { value: m }, FLIGHT_MODE_LABEL[m])));
+  select.append(...FLIGHT_MODES.map((m) => h('option', { value: m }, modeOption(m))));
   let mode = initial;
   select.value = mode;
   select.addEventListener('change', () => onChange((mode = select.value as FlightMode)));

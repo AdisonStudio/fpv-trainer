@@ -5,13 +5,14 @@ import { filterLinks, linksText, skillLinks, type LinkOptions } from './skill-li
 import type { Tracking } from '../usage/consent';
 import type { KeyValueStore } from '../input/profile-store';
 import { byId, h, setText } from './dom';
+import { modesHelp } from './mode-difficulty';
 
 /**
- * The help (opened from the bottom-right "!" card) — quick start, how practice works, tips, shareable links — and the
+ * The help (opened from the bottom-right "!" card) — quick start, how practice works, flight modes by difficulty, tips, shareable links — and the
  * disclaimer (spec: 頁面明示模擬限制), local-only data and licences, a link to every demo, and the change log. Opens
  * on Quick Start at the first visit (not when a link starts a demo at once).
  */
-export const SECTIONS = ['start', 'practice', 'tips', 'links', 'list', 'changes', 'about'] as const;
+export const SECTIONS = ['start', 'practice', 'modes', 'tips', 'links', 'list', 'changes', 'about'] as const;
 export type Section = (typeof SECTIONS)[number];
 export const HELP_SEEN_KEY = 'fpv-trainer.helpSeen';
 
@@ -27,6 +28,7 @@ const lines = (key: Key) => h('ul', {}, ...t(key, labels()).split('\n').map((lin
 
 function body(section: Section, tracking: Tracking | null): Node[] {
   if (section === 'list') return linkList();
+  if (section === 'modes') return modesHelp();
   if (section === 'changes') return CHANGELOG.flatMap((c) => [h('h3', {}, c.date), h('ul', {}, ...c.items.map((k) => h('li', {}, t(k))))]);
   if (section !== 'about') return [lines(`help.${section}.body` as Key)];
   return [
