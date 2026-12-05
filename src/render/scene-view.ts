@@ -9,6 +9,7 @@ import { buildDome } from './arena-dome';
 import { buildGym } from './arena-gym';
 import { ArenaLighting, enableShadows } from './lighting';
 import { WeedField } from './weeds';
+import { fieldGround } from './weed-ground';
 import { TruckView } from './truck-view';
 import { GRASS_START } from '../physics/obstacles';
 import { externalPose, gogglePose, HeadingTracker, verticalFov, type RigSettings } from './camera-rig';
@@ -98,7 +99,7 @@ export class SceneView {
   private readonly nose = new NoseArrow();
   private droneScale = 1;
   private readonly lighting = new ArenaLighting();
-  private readonly weeds = new WeedField(GRASS_START);
+  private readonly weeds = new WeedField(GRASS_START, fieldGround());
   private readonly truck = new TruckView();
 
   constructor(extCanvas: HTMLCanvasElement, goggleCanvas: HTMLCanvasElement) {
