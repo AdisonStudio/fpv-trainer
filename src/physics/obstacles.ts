@@ -81,7 +81,7 @@ const BALLOON_COLORS: readonly (readonly string[])[] = [
   ['#e53935', '#fdd835'], ['#2f7de1', '#ffffff'], ['#8e3fc0', '#ff9800'], ['#00a86b', '#ffffff', '#e53935'],
   ['#ff7a1a', '#1e4fb4'], ['#f06292', '#ffffff'], ['#fdd835', '#00897b'], ['#3949ab', '#ffca28', '#ffffff'],
 ];
-/** 20 more balloons over the whole field, seeded, apart from each other; bottom still above 50 m. */
+/** More balloons over the whole field, seeded, apart from each other; bottom still above 50 m. */
 function moreBalloons(count: number, seed: number, avoid: readonly Balloon[]): Balloon[] {
   const rand = seeded(seed);
   const out: Balloon[] = [];
@@ -95,14 +95,14 @@ function moreBalloons(count: number, seed: number, avoid: readonly Balloon[]): B
   return out;
 }
 
-/** Hot-air balloons: envelope radius ≥ 10 m, total height > 20 m, bottom more than 50 m up. 4 first ones + 20. */
+/** Hot-air balloons: envelope radius ≥ 10 m, total height > 20 m, bottom more than 50 m up. 4 first ones + 8. */
 const FIRST_BALLOONS: readonly Balloon[] = [
   { center: vec3(-60, 72, -45), radius: 12, colors: ['#e53935', '#fdd835'] },
   { center: vec3(55, 88, -70), radius: 11, colors: ['#2f7de1', '#ffffff'] },
   { center: vec3(70, 70, 35), radius: 10, colors: ['#8e3fc0', '#ff9800'] },
   { center: vec3(-45, 100, 65), radius: 14, colors: ['#00a86b', '#ffffff', '#e53935'] },
 ];
-export const BALLOONS: readonly Balloon[] = [...FIRST_BALLOONS, ...moreBalloons(20, 20261205, FIRST_BALLOONS)];
+export const BALLOONS: readonly Balloon[] = [...FIRST_BALLOONS, ...moreBalloons(8, 20261205, FIRST_BALLOONS)];
 export const BASKET = { size: 2.2, drop: 4 } as const; // m below the envelope
 
 /** Dome stadium drums: radius 5 m, 3 m tall, 20 m in from the stands; one standing, one lying. */

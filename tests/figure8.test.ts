@@ -13,10 +13,10 @@ import { CONFIG } from './helpers';
 const C = FIGURE8.crossing;
 
 describe('open field', () => {
-  it('is 400 × 400 m with 24 balloons, all with their bottom above 50 m', () => {
+  it('is 400 × 400 m with 12 balloons, all with their bottom above 50 m', () => {
     expect(ARENAS.grass.halfX).toBe(200);
     expect(ARENAS.grass.halfZ).toBe(200);
-    expect(BALLOONS).toHaveLength(24);
+    expect(BALLOONS).toHaveLength(12);
     for (const b of BALLOONS) {
       expect(b.center.y - b.radius).toBeGreaterThan(50);
       expect(Math.max(Math.abs(b.center.x), Math.abs(b.center.z))).toBeLessThan(FIELD_HALF);
