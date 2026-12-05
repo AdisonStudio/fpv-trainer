@@ -1,35 +1,28 @@
 import * as THREE from 'three';
-import { BALLOONS, CROSS_TREES, FIELD_HALF, FIELD_TREES, GRASS_START, randomGreen, seeded, TREE_HEIGHT_RANGE } from '../physics/obstacles';
+import { BALLOONS, CROSS_TREES, FIELD_HALF, FIELD_TREES, GRASS_START, randomGreen, seeded, TREE_HEIGHT_RANGE, type Tree } from '../physics/obstacles';
 import { buildFigure8 } from './figure8-mesh';
-import { buildBalloon, buildTree } from './obstacle-meshes';
+import { buildBalloon } from './obstacle-meshes';
+import { buildTrees } from './tree-meshes';
 import { grassTexture, padTexture } from './textures';
 
 export const GRASS = { flyable: 2 * FIELD_HALF, ground: 1600, pad: 2 } as const;
 
-function trees(): THREE.InstancedMesh {
-  // Far ring of simple trees outside the flyable area (scenery only, no collision), for depth cues.
+/** Far ring of trees outside the flyable area (scenery only, no collision), for depth cues. */
+function farTrees(): THREE.Group {
   const count = 180;
-  const mesh = new THREE.InstancedMesh(
-    new THREE.ConeGeometry(2.5, 9, 7),
-    new THREE.MeshLambertMaterial(),
-    count,
-  );
-  const m = new THREE.Matrix4();
   const rand = seeded(11);
   const look = seeded(12); // height and colour, apart from the layout
   const [lo, hi] = TREE_HEIGHT_RANGE;
-  const color = new THREE.Color();
-  for (let i = 0; i < count; i++) {
+  const ring: Tree[] = Array.from({ length: count }, (_, i) => {
     const angle = (i / count) * Math.PI * 2 + rand() * 0.05;
     const r = 2 * (140 + rand() * 120); // 280–520 m, outside the 400 m field
     const s = 0.7 + rand() * 0.8;
-    const tall = s * (lo + look() * (hi - lo));
-    m.makeScale(s, tall, s).setPosition(Math.cos(angle) * r, 4.5 * tall, Math.sin(angle) * r);
-    mesh.setMatrixAt(i, m);
-    mesh.setColorAt(i, color.set(randomGreen(look)));
-  }
-  mesh.userData.shadow = 'receive'; // far outside the sun's shadow area
-  return mesh;
+    const height = 9 * s * (lo + look() * (hi - lo));
+    return { x: Math.cos(angle) * r, z: Math.sin(angle) * r, height, canopy: 2.5 * s, color: randomGreen(look) };
+  });
+  const group = buildTrees(ring);
+  group.traverse((o) => { o.userData.shadow = 'receive'; }); // far outside the sun's shadow area
+  return group;
 }
 
 function boundary(): THREE.Group {
@@ -46,7 +39,7 @@ function boundary(): THREE.Group {
   return group;
 }
 
-/** Open grass field: 200 × 200 m flyable; a cross of coloured trees in the middle, scattered trees of random height and green, balloons (weeds: `WeedField`, they follow the craft). */
+/** Open grass field: 400 × 400 m flyable; a cross of coloured conifers in the middle, scattered conifers and broadleaf trees of random height and green, balloons (weeds: `WeedField`, they follow the craft). */
 export function buildGrass(): THREE.Group {
   const group = new THREE.Group();
   const ground = new THREE.Mesh(
@@ -60,6 +53,6 @@ export function buildGrass(): THREE.Group {
   );
   pad.rotation.x = -Math.PI / 2;
   pad.position.set(GRASS_START.x, 0.01, GRASS_START.z);
-  group.add(ground, pad, boundary(), trees(), buildFigure8(), ...[...CROSS_TREES, ...FIELD_TREES].map(buildTree), ...BALLOONS.map(buildBalloon));
+  group.add(ground, pad, boundary(), farTrees(), buildFigure8(), buildTrees(CROSS_TREES, () => 'conifer'), buildTrees(FIELD_TREES), ...BALLOONS.map(buildBalloon));
   return group;
 }

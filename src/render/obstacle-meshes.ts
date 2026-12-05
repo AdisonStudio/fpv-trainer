@@ -1,19 +1,5 @@
 import * as THREE from 'three';
-import { BASKET, type Balloon, type Drum, type Tree } from '../physics/obstacles';
-
-const trunkMat = new THREE.MeshLambertMaterial({ color: '#6b4a2b' });
-
-/** Trunk + cone canopy; collision uses a trunk cylinder and a canopy cylinder of the same size. */
-export function buildTree(t: Tree): THREE.Group {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, t.height * 0.3, 8), trunkMat);
-  trunk.position.y = t.height * 0.15;
-  const canopy = new THREE.Mesh(new THREE.ConeGeometry(t.canopy, t.height * 0.8, 10), new THREE.MeshLambertMaterial({ color: t.color }));
-  canopy.position.y = t.height * 0.6;
-  g.add(trunk, canopy);
-  g.position.set(t.x, 0, t.z);
-  return g;
-}
+import { BASKET, type Balloon, type Drum } from '../physics/obstacles';
 
 function stripes(colors: readonly string[]): THREE.CanvasTexture {
   const c = document.createElement('canvas');
