@@ -100,7 +100,7 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
     if (s.skill && s.held && s.armed) hint = t('phase.release', { p: (s.releaseAt * 100).toFixed(0) });
     if (s.skill && s.mode === 'demo' && !r?.done) hint = s.mistake ? t('phase.mistakeDemo', { name: s.mistake.name }) : t('phase.demo');
     if (tr?.failReason) hint = t('phase.failHint', { reason: tr.failReason });
-    if (s.skill && s.skill.skill.level >= 2 && s.mode !== 'demo' && !s.replaying && ['angle', 'dji-p', 'dji-a'].includes(s.flightMode)) hint = t('phase.angle');
+    if (s.skill && s.skill.skill.level >= 2 && s.mode !== 'demo' && !s.replaying && ['angle', 'dji-p', 'dji-s', 'dji-a'].includes(s.flightMode)) hint = t('phase.angle');
     setText(statusHint, hint);
     const show = (row: HTMLElement[], on: boolean) => row.forEach((el) => (el.hidden = !on));
     show(rows.segment, !!phases && s.mode === 'segment');

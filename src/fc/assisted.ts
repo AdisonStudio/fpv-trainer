@@ -8,18 +8,28 @@ import { attitudeDeg, LEVEL_GAIN } from './level';
 import { maxRate, type RateProfile } from './rates';
 
 /**
- * Camera-drone style assisted modes (own simplified design in the spirit of DJI's P and A modes, not DJI code):
- * - P (positioning): roll/pitch stick = ground speed along / across the nose; centred sticks brake and hold the spot.
+ * Camera-drone style assisted modes (own simplified design in the spirit of DJI's modes, not DJI code):
+ * - P (positioning) and S (sport): roll/pitch stick = ground speed along / across the nose; centred sticks brake
+ *   and hold the spot. S is P with a higher top speed and a steeper tilt.
  * - A (attitude): roll/pitch stick = tilt angle, no position hold, so the craft coasts and drifts with the wind.
- * Both: throttle stick centre = hold altitude, up / down = climb / sink rate; yaw stick = yaw rate. Neither can flip.
+ * All: throttle stick centre = hold altitude, up / down = climb / sink rate; yaw stick = yaw rate. None can flip.
  */
-export type AssistedMode = 'dji-p' | 'dji-a';
-export const ASSISTED_MODES: readonly AssistedMode[] = ['dji-p', 'dji-a'];
+export type AssistedMode = 'dji-p' | 'dji-s' | 'dji-a';
+export const ASSISTED_MODES: readonly AssistedMode[] = ['dji-p', 'dji-s', 'dji-a'];
 export const isAssisted = (mode: ControlFrame['mode']): mode is AssistedMode => (ASSISTED_MODES as readonly string[]).includes(mode);
 
+/**
+ * Per mode: top ground speed at full stick (m/s; A has none) and the total tilt limit in any direction.
+ * Speeds follow DJI FPV's N (54 km/h) and S (97 km/h) modes [UNVERIFIED: recalled, not checked]. This FPV
+ * airframe has more drag than DJI's, so it tilts further for the same speed: ~59° for 54 km/h, ~77° for 97 km/h.
+ */
+export const MODE_LIMITS: Record<AssistedMode, { speed: number | null; tiltDeg: number }> = {
+  'dji-p': { speed: 54 / 3.6, tiltDeg: 65 },
+  'dji-s': { speed: 97 / 3.6, tiltDeg: 82 },
+  'dji-a': { speed: null, tiltDeg: 65 }, // same tilt as P
+};
+
 export const ASSIST = {
-  maxSpeed: 6, // m/s, P full stick [GUESS: this FPV airframe's drag allows ~6.5 m/s at 35°; camera drones do ~10]
-  maxTiltDeg: 35, // P and A, total tilt in any direction [GUESS]
   climb: 4, // m/s full throttle up [GUESS]
   sink: 3, // m/s full throttle down [GUESS]
   sinkPerMetre: 1, // sink limited to this × height near the ground (soft landing under the 3 m/s crash speed)
@@ -65,11 +75,12 @@ function vertical(frame: ControlFrame, s: DroneState, held: number | null): { vy
  * P mode: ground-speed target from the sticks, or back to the held spot; returns the wanted acceleration:
  * the speed error plus the push that cancels the craft's own drag at the target speed (feed-forward).
  */
-function positioning(frame: ControlFrame, s: DroneState, drone: DroneSpec, held: AssistMemory['spot']): { ax: number; az: number; spot: AssistMemory['spot'] } {
+function positioning(frame: ControlFrame, s: DroneState, drone: DroneSpec, held: AssistMemory['spot'], top: number): { ax: number; az: number; spot: AssistMemory['spot'] } {
   const h = heading(s);
   const [fwd, right] = [live(frame.pitch), live(frame.roll)];
-  let vx = (h.fx * fwd + h.rx * right) * ASSIST.maxSpeed;
-  let vz = (h.fz * fwd + h.rz * right) * ASSIST.maxSpeed;
+  const corner = top / Math.max(1, Math.hypot(fwd, right)); // a stick corner gives the same top speed as full stick
+  let vx = (h.fx * fwd + h.rx * right) * corner;
+  let vz = (h.fz * fwd + h.rz * right) * corner;
   let spot: AssistMemory['spot'] = null;
   if (fwd === 0 && right === 0) {
     spot = held ?? (Math.hypot(s.vel.x, s.vel.z) < ASSIST.captureSpeed ? { x: s.pos.x, z: s.pos.z } : null);
@@ -77,21 +88,29 @@ function positioning(frame: ControlFrame, s: DroneState, drone: DroneSpec, held:
       vx = ASSIST.holdGain * (spot.x - s.pos.x);
       vz = ASSIST.holdGain * (spot.z - s.pos.z);
       const n = Math.hypot(vx, vz);
-      if (n > ASSIST.maxSpeed) [vx, vz] = [(vx / n) * ASSIST.maxSpeed, (vz / n) * ASSIST.maxSpeed];
+      if (n > top) [vx, vz] = [(vx / n) * top, (vz / n) * top];
     }
   }
   const drag = (drone.linearDrag + drone.dragCoeff * Math.hypot(vx, vz)) / drone.massKg; // per m/s, still air
   return { ax: ASSIST.speedGain * (vx - s.vel.x) + drag * vx, az: ASSIST.speedGain * (vz - s.vel.z) + drag * vz, spot };
 }
 
-/** P / A mode → body rate target and thrust (N), plus the hold memory for the next step. */
+const HEIGHT_MARGIN = 1.15; // thrust kept over the weight at the steepest tilt, so the height still holds
+
+/** Steepest tilt (deg) at which full thrust still holds the height with a margin. */
+export function holdableTiltDeg(drone: DroneSpec): number {
+  return Math.acos(Math.min(1, (HEIGHT_MARGIN * drone.massKg * GRAVITY) / maxThrustN(drone))) / DEG;
+}
+
+/** P / S / A mode → body rate target and thrust (N), plus the hold memory for the next step. */
 export function assistedCommand(frame: ControlFrame, mode: AssistedMode, s: DroneState, drone: DroneSpec, rates: RateProfile, memory: AssistMemory): Command & { memory: AssistMemory } {
-  const lim = ASSIST.maxTiltDeg;
+  const { speed: top, tiltDeg } = MODE_LIMITS[mode];
+  const lim = Math.min(tiltDeg, holdableTiltDeg(drone)); // a weak craft tilts less (and so flies slower)
   let rollDeg: number;
   let pitchDeg: number;
   let spot: AssistMemory['spot'] = null;
-  if (mode === 'dji-p') {
-    const p = positioning(frame, s, drone, memory.spot);
+  if (top !== null) {
+    const p = positioning(frame, s, drone, memory.spot, top);
     const h = heading(s);
     const most = GRAVITY * Math.tan(lim * DEG); // the steepest tilt's horizontal acceleration
     const k = Math.min(1, most / (Math.hypot(p.ax, p.az) || 1));
@@ -113,7 +132,8 @@ export function assistedCommand(frame: ControlFrame, mode: AssistedMode, s: Dron
   const yaw = live(frame.yaw) * ASSIST.yawDegS;
   const up = rotate(s.q, vec3(0, 1, 0)).y; // cos(tilt): thrust is raised so the vertical part still holds the height
   const ay = ASSIST.climbGain * (v.vy - s.vel.y);
-  const thrust = frame.arm ? clamp((drone.massKg * (GRAVITY + ay)) / Math.max(up, 0.5), 0, maxThrustN(drone)) : 0;
+  const steepest = Math.cos(Math.min(lim + 5, 85) * DEG); // past the limit (a gust, a hit) do not chase the height with ever more thrust
+  const thrust = frame.arm ? clamp((drone.massKg * (GRAVITY + ay)) / Math.max(up, steepest), 0, maxThrustN(drone)) : 0;
   return {
     rateTarget: { x: -pitch * DEG, y: -yaw * DEG, z: -roll * DEG },
     thrust,
