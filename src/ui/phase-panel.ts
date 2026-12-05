@@ -1,3 +1,4 @@
+import type { FlightMode } from '../fc/level';
 import { t, tOr, type UiKey } from '../i18n/i18n';
 import { sideName } from '../drills/text';
 import { hasPhases, type LiveView, type MistakeInfo, type PhaseGuideItem, type Side, type Skill, type SkillResult, type SkillRun } from '../skills/types';
@@ -21,7 +22,7 @@ export interface PhasePanelState {
   armed: boolean;
   releaseAt: number; // throttle that releases the craft
   replaying: boolean;
-  flightMode: 'acro' | 'angle' | 'horizon';
+  flightMode: FlightMode;
   options: PhaseOptions;
   mistake: MistakeInfo | null; // a mistake demo: its phase (or the skill card) says what goes wrong
   stickMode: StickMode; // where the hints go: which hand has the throttle and each axis
@@ -99,7 +100,7 @@ export function createPhasePanel(onOptions: (o: Partial<PhaseOptions>) => void):
     if (s.skill && s.held && s.armed) hint = t('phase.release', { p: (s.releaseAt * 100).toFixed(0) });
     if (s.skill && s.mode === 'demo' && !r?.done) hint = s.mistake ? t('phase.mistakeDemo', { name: s.mistake.name }) : t('phase.demo');
     if (tr?.failReason) hint = t('phase.failHint', { reason: tr.failReason });
-    if (s.skill && s.skill.skill.level >= 2 && s.mode !== 'demo' && !s.replaying && s.flightMode === 'angle') hint = t('phase.angle');
+    if (s.skill && s.skill.skill.level >= 2 && s.mode !== 'demo' && !s.replaying && ['angle', 'dji-p', 'dji-a'].includes(s.flightMode)) hint = t('phase.angle');
     setText(statusHint, hint);
     const show = (row: HTMLElement[], on: boolean) => row.forEach((el) => (el.hidden = !on));
     show(rows.segment, !!phases && s.mode === 'segment');

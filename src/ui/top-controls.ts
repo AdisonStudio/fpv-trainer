@@ -16,7 +16,7 @@ export function createFpsCounter(): (now: number) => void {
 }
 
 /**
- * Flight-mode picker (Acro / Angle / Horizon) in the title bar; M cycles. Starts in `initial`;
+ * Flight-mode picker (Acro / Angle / Horizon / DJI P / DJI A) in the title bar; M cycles. Starts in `initial`;
  * `onChange` stores the pilot's own choices. `.set()` switches without storing (e.g. Acro for a flip).
  */
 export function createFlightModeControl(initial: FlightMode, onChange: (m: FlightMode) => void): { (): FlightMode; set(m: FlightMode): void } {

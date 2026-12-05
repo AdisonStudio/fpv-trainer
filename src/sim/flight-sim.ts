@@ -1,6 +1,7 @@
 import { windAt, type Wind } from '../physics/wind';
 import { collisionRadiusM, type DroneSpec } from '../config/drone';
 import { command, type FcSettings } from '../fc/command';
+import { NO_HOLD, type AssistMemory } from '../fc/assisted';
 import { pilotRates, type PilotAxes } from '../fc/rates';
 import type { ControlFrame } from '../input/types';
 import { DEG, scale } from '../math/vec3';
@@ -25,6 +26,7 @@ export class FlightSim {
   private state: DroneState;
   private rotation: PilotAxes = ZERO_ROTATION;
   private sample: FlightSample;
+  private memory: AssistMemory = NO_HOLD; // P / A modes: the spot and height being held
   /** While held the craft stays where it is (mid-air start); time and inputs still advance. */
   held = false;
 
@@ -54,7 +56,9 @@ export class FlightSim {
       const input = inputs.at(this.time);
       if (!this.held) {
         const air = this.config.wind ? windAt(this.config.wind, this.time) : undefined;
-        this.state = step(this.state, command(input, this.config.fc, this.config.drone, this.state.q), this.config.drone, this.config.arena, undefined, air);
+        const cmd = command(input, this.config.fc, this.config.drone, this.state, this.memory);
+        this.memory = cmd.memory;
+        this.state = step(this.state, cmd, this.config.drone, this.config.arena, undefined, air);
         const r = pilotRates(this.state.omega);
         const dt = STEP_MS / 1000;
         this.rotation = { roll: this.rotation.roll + r.roll * dt, pitch: this.rotation.pitch + r.pitch * dt, yaw: this.rotation.yaw + r.yaw * dt };
@@ -74,6 +78,7 @@ export class FlightSim {
     this.time = 0;
     this.state = start ?? this.padState();
     this.rotation = ZERO_ROTATION;
+    this.memory = NO_HOLD;
     this.sample = this.makeSample({ ...input, t: 0 });
   }
 
@@ -86,7 +91,7 @@ export class FlightSim {
   }
 
   private makeSample(input: ControlFrame): FlightSample {
-    const cmd = command(input, this.config.fc, this.config.drone, this.state.q);
+    const cmd = command(input, this.config.fc, this.config.drone, this.state, this.memory);
     return {
       t: this.time,
       input,

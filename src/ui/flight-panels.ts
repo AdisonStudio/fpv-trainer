@@ -1,3 +1,4 @@
+import { FLIGHT_MODE_LABEL } from '../fc/level';
 import { t } from '../i18n/i18n';
 import { collisionRadiusM, DEFAULT_DRONE, GRAVITY, type DroneSpec } from '../config/drone';
 import { ceilingAt, type Arena } from '../physics/arena';
@@ -80,7 +81,7 @@ export function createFlightPanels() {
 
     setText(osd.throttle, `THR ${fmt(s.input.throttle * 100)}%`);
     setText(osd.alt, `ALT ${fmt(r.altitude, 1)} m`);
-    setText(osd.arm, `${armed ? 'ARMED' : 'DISARMED'} · ${s.input.mode.toUpperCase()}`);
+    setText(osd.arm, `${armed ? 'ARMED' : 'DISARMED'} · ${FLIGHT_MODE_LABEL[s.input.mode].toUpperCase()}`);
     setText(osd.rot, `ROT ${fmt(Math.abs(s.rotation.pitch - rotation0))}°  TILT ${fmt(r.tilt)}°`);
     setText(osd.time, `${(s.t / 1000).toFixed(1)} s`);
 

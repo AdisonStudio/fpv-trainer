@@ -3,9 +3,9 @@ import { rotate, tiltDeg, type Quat } from '../math/quat';
 import { DEG, vec3, type Vec3 } from '../math/vec3';
 import { axisRate, maxRate, type RateProfile } from './rates';
 
-export const FLIGHT_MODES = ['acro', 'angle', 'horizon'] as const;
+export const FLIGHT_MODES = ['acro', 'angle', 'horizon', 'dji-p', 'dji-a'] as const;
 export type FlightMode = (typeof FLIGHT_MODES)[number];
-export const FLIGHT_MODE_LABEL: Record<FlightMode, string> = { acro: 'Acro', angle: 'Angle', horizon: 'Horizon' };
+export const FLIGHT_MODE_LABEL: Record<FlightMode, string> = { acro: 'Acro', angle: 'Angle', horizon: 'Horizon', 'dji-p': 'DJI P', 'dji-a': 'DJI A' };
 
 export const ANGLE_LIMIT_DEG = 60; // full stick tilt in Angle mode (Betaflight default angle_limit 60)
 export const LEVEL_GAIN = 10; // deg/s of correction per deg of attitude error [GUESS: settles in ~0.1 s]

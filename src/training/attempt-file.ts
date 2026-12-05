@@ -1,3 +1,4 @@
+import { FLIGHT_MODES } from '../fc/level';
 import type { Attempt, AttemptInput, AttemptSkill } from './attempt-types';
 import { t } from '../i18n/i18n';
 import type { ControlFrame } from '../input/types';
@@ -69,7 +70,7 @@ function checkSample(s: unknown, path: string): void {
   const o = s as unknown as FlightSample;
   need(isNum(o.t) && isNum(o.thrust) && typeof o.phase === 'string', path);
   nums(o.input, ['t', 'roll', 'pitch', 'yaw', 'throttle'], `${path}.input`);
-  need(typeof o.input.arm === 'boolean' && ['acro', 'angle', 'horizon'].includes(o.input.mode), `${path}.input`);
+  need(typeof o.input.arm === 'boolean' && (FLIGHT_MODES as readonly string[]).includes(o.input.mode), `${path}.input`);
   nums(o.rateTarget, XYZ, `${path}.rateTarget`);
   nums(o.rotation, ['roll', 'pitch', 'yaw'], `${path}.rotation`);
   nums(o.state, [], `${path}.state`);
