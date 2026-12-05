@@ -293,6 +293,7 @@ export const EN_UI: UiTable = {
   'change.shadowToggle': "Shadow switch in the external view's top-left toolbar: turn shadows off if an older computer or integrated graphics stutters (remembered).",
   'change.perf': "Performance: weeds are drawn only within 50 m of the craft (they follow it) and shadow maps are half the resolution, for a smoother picture.",
   'change.djiModes': "DJI-style P and A flight modes: in P the sticks set speed and releasing them brakes and holds the spot; in A the sticks set tilt with no position hold, so it drifts. In both, throttle centre holds the height.",
+  'change.fieldRoad': "Open field doubled to 400 × 400 m with 24 balloons; a two-lane figure-8 road to the north-west, with a hill and a 114 m tunnel at the crossing and a truck driving on the right at 60 km/h (hitting it crashes).",
   'change.fieldScenery': "Open field: apart from the five centre trees, trees now have random heights (0.8–5× the old height) and random greens, and weeds of random green and size (0.6–1.5×) dot the grass.",
   'change.recordSplit': "Each recorded attempt now holds up to 3 minutes (was 2); a longer free flight is saved and continues in a new attempt (with a notice) instead of silently dropping the rest.",
   'change.historyClear': "History tab: a Clear button removes every attempt at once (asks first).",

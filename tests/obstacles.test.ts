@@ -25,11 +25,11 @@ describe('field layout (as requested)', () => {
     for (const a of arms) expect(Math.hypot(a.x - centre!.x, a.z - centre!.z)).toBeCloseTo(30);
   });
 
-  it('other trees stay outside the central 100 m circle and inside the field', () => {
-    expect(FIELD_TREES.length).toBeGreaterThan(30);
+  it('other trees stay outside the central 100 m circle and inside the 400 m field', () => {
+    expect(FIELD_TREES.length).toBeGreaterThan(120);
     for (const t of FIELD_TREES) {
       expect(Math.hypot(t.x, t.z)).toBeGreaterThanOrEqual(50);
-      expect(Math.max(Math.abs(t.x), Math.abs(t.z))).toBeLessThan(100);
+      expect(Math.max(Math.abs(t.x), Math.abs(t.z))).toBeLessThan(200);
     }
   });
 

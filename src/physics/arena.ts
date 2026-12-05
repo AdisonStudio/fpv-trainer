@@ -1,5 +1,8 @@
 import type { Vec3 } from '../math/vec3';
-import { DOME_OBSTACLES, GRASS_OBSTACLES, GRASS_START, type Obstacle } from './obstacles';
+import { DOME_OBSTACLES, FIELD_HALF, GRASS_OBSTACLES, GRASS_START, type Obstacle } from './obstacles';
+import type { Contact } from './obstacle-collision';
+import { terrainContact } from './figure8';
+import { truckObstacles } from './truck';
 
 export type ArenaId = 'gym' | 'dome' | 'grass';
 
@@ -24,6 +27,10 @@ export interface Arena {
   start: Vec3; // takeoff point on the floor (y = 0)
   dome?: DomeShape;
   obstacles: readonly Obstacle[]; // trees, balloons, drums (collide like walls)
+  /** Moving obstacles (the field's truck) at sim time `tMs`. */
+  movers?: (tMs: number) => readonly Obstacle[];
+  /** Ground that is not flat (the field's hill, cuts and tunnel): contact for a sphere of `r`, or null. */
+  terrain?: (pos: Vec3, r: number) => (Contact & { what: 'hill' | 'tunnel' }) | null;
 }
 
 /** Generic dome stadium (no real venue). 156 m flyable circle, roof 65 m high at the centre. [GUESS] */
@@ -35,8 +42,8 @@ export const ARENAS: Record<ArenaId, Arena> = {
   gym: { id: 'gym', name: 'Indoor gym', halfX: 21.5, halfZ: 50, ceiling: 15, start: { x: 0, y: 0, z: 30 }, obstacles: [] },
   // Start 20 m behind the centre, facing the big screen at the −Z end.
   dome: { id: 'dome', name: 'Dome stadium', halfX: DOME.flyRadius, halfZ: DOME.flyRadius, ceiling: DOME.roofHeight, start: { x: 0, y: 0, z: 20 }, dome: DOME, obstacles: DOME_OBSTACLES },
-  // 200 × 200 m flyable [GUESS]; a cross of coloured trees in the middle, pad 45 m behind it.
-  grass: { id: 'grass', name: 'Open field', halfX: 100, halfZ: 100, ceiling: null, start: GRASS_START, obstacles: GRASS_OBSTACLES },
+  // 400 × 400 m flyable [GUESS]; a cross of coloured trees in the middle, pad 45 m behind it; a figure-8 road with a hill, tunnel and truck NW of centre.
+  grass: { id: 'grass', name: 'Open field', halfX: FIELD_HALF, halfZ: FIELD_HALF, ceiling: null, start: GRASS_START, obstacles: GRASS_OBSTACLES, movers: truckObstacles, terrain: terrainContact },
 };
 
 /** Roof height of a dome at distance r from the centre (spherical cap through both heights). */

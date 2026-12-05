@@ -56,6 +56,9 @@ export const UK_CORE: CoreTable = {
   'crash.tree': "дерево",
   'crash.balloon': "повітряну кулю",
   'crash.drum': "барабан",
+  'crash.truck': "вантажівку",
+  'crash.hill': "пагорб",
+  'crash.tunnel': "тунель",
   'crash.ground': 'Удар об землю ({speed} m/s)',
   'crash.landTilt': 'Нахил при посадці {tilt}°',
 

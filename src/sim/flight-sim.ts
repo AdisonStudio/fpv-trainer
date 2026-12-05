@@ -58,7 +58,7 @@ export class FlightSim {
         const air = this.config.wind ? windAt(this.config.wind, this.time) : undefined;
         const cmd = command(input, this.config.fc, this.config.drone, this.state, this.memory);
         this.memory = cmd.memory;
-        this.state = step(this.state, cmd, this.config.drone, this.config.arena, undefined, air);
+        this.state = step(this.state, cmd, this.config.drone, this.config.arena, undefined, air, this.time);
         const r = pilotRates(this.state.omega);
         const dt = STEP_MS / 1000;
         this.rotation = { roll: this.rotation.roll + r.roll * dt, pitch: this.rotation.pitch + r.pitch * dt, yaw: this.rotation.yaw + r.yaw * dt };

@@ -55,6 +55,9 @@ export const ZH_CORE = {
   'crash.tree': "樹",
   'crash.balloon': "熱氣球",
   'crash.drum': "大鼓",
+  'crash.truck': "卡車",
+  'crash.hill': "山坡",
+  'crash.tunnel': "隧道",
   'crash.ground': '撞擊地面（{speed} m/s）',
   'crash.landTilt': '落地時傾角 {tilt}°',
 

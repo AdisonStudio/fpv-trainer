@@ -56,6 +56,9 @@ export const JA_CORE: CoreTable = {
   'crash.tree': "木",
   'crash.balloon': "熱気球",
   'crash.drum': "ドラム",
+  'crash.truck': "トラック",
+  'crash.hill': "丘",
+  'crash.tunnel': "トンネル",
   'crash.ground': '地面に衝突（{speed} m/s）',
   'crash.landTilt': '着地時の傾き {tilt}°',
 

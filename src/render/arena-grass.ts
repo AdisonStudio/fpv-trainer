@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import { BALLOONS, CROSS_TREES, FIELD_TREES, GRASS_START, randomGreen, seeded, TREE_HEIGHT_RANGE } from '../physics/obstacles';
+import { BALLOONS, CROSS_TREES, FIELD_HALF, FIELD_TREES, GRASS_START, randomGreen, seeded, TREE_HEIGHT_RANGE } from '../physics/obstacles';
+import { buildFigure8 } from './figure8-mesh';
 import { buildBalloon, buildTree } from './obstacle-meshes';
 import { grassTexture, padTexture } from './textures';
 
-export const GRASS = { flyable: 200, ground: 800, pad: 2 } as const;
+export const GRASS = { flyable: 2 * FIELD_HALF, ground: 1600, pad: 2 } as const;
 
 function trees(): THREE.InstancedMesh {
   // Far ring of simple trees outside the flyable area (scenery only, no collision), for depth cues.
-  const count = 90;
+  const count = 180;
   const mesh = new THREE.InstancedMesh(
     new THREE.ConeGeometry(2.5, 9, 7),
     new THREE.MeshLambertMaterial(),
@@ -20,7 +21,7 @@ function trees(): THREE.InstancedMesh {
   const color = new THREE.Color();
   for (let i = 0; i < count; i++) {
     const angle = (i / count) * Math.PI * 2 + rand() * 0.05;
-    const r = 140 + rand() * 120;
+    const r = 2 * (140 + rand() * 120); // 280–520 m, outside the 400 m field
     const s = 0.7 + rand() * 0.8;
     const tall = s * (lo + look() * (hi - lo));
     m.makeScale(s, tall, s).setPosition(Math.cos(angle) * r, 4.5 * tall, Math.sin(angle) * r);
@@ -59,6 +60,6 @@ export function buildGrass(): THREE.Group {
   );
   pad.rotation.x = -Math.PI / 2;
   pad.position.set(GRASS_START.x, 0.01, GRASS_START.z);
-  group.add(ground, pad, boundary(), trees(), ...[...CROSS_TREES, ...FIELD_TREES].map(buildTree), ...BALLOONS.map(buildBalloon));
+  group.add(ground, pad, boundary(), trees(), buildFigure8(), ...[...CROSS_TREES, ...FIELD_TREES].map(buildTree), ...BALLOONS.map(buildBalloon));
   return group;
 }

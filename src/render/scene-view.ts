@@ -9,6 +9,7 @@ import { buildDome } from './arena-dome';
 import { buildGym } from './arena-gym';
 import { ArenaLighting, enableShadows } from './lighting';
 import { WeedField } from './weeds';
+import { TruckView } from './truck-view';
 import { GRASS_START } from '../physics/obstacles';
 import { externalPose, gogglePose, HeadingTracker, verticalFov, type RigSettings } from './camera-rig';
 import { buildDrone, DRONE_LAYER } from './drone-mesh';
@@ -98,12 +99,13 @@ export class SceneView {
   private droneScale = 1;
   private readonly lighting = new ArenaLighting();
   private readonly weeds = new WeedField(GRASS_START);
+  private readonly truck = new TruckView();
 
   constructor(extCanvas: HTMLCanvasElement, goggleCanvas: HTMLCanvasElement) {
     this.ext = renderer(extCanvas);
     this.goggle = renderer(goggleCanvas);
     this.arenas = { gym: buildGym(), dome: buildDome(), grass: buildGrass() };
-    this.arenas.grass.add(this.weeds.mesh);
+    this.arenas.grass.add(this.weeds.mesh, this.truck.group);
     this.scene.add(this.arenas.gym, this.arenas.dome, this.arenas.grass, this.drone, this.trail.group, this.motors.group, this.headingTicks.lines, this.ticks.lines, this.strobe.group, this.ghosts.group, this.reference.group, this.course.group, this.thrust.arrow, this.nose.arrow);
     for (const a of Object.values(this.arenas)) enableShadows(a);
     this.scene.add(this.lighting.group);
@@ -116,7 +118,7 @@ export class SceneView {
     for (const [key, group] of Object.entries(this.arenas)) group.visible = key === id;
     this.lighting.setArena(id);
     this.scene.background = new THREE.Color(BACKGROUND[id]);
-    this.scene.fog = id === 'grass' ? new THREE.Fog(BACKGROUND.grass, 250, 700) : null;
+    this.scene.fog = id === 'grass' ? new THREE.Fog(BACKGROUND.grass, 450, 1300) : null;
     this.heading.reset();
   }
 
@@ -135,7 +137,10 @@ export class SceneView {
     this.drone.position.set(pos.x, pos.y, pos.z);
     this.drone.quaternion.set(q.x, q.y, q.z, q.w);
     this.lighting.follow(pos);
-    if (this.arenas.grass.visible) this.weeds.follow(pos);
+    if (this.arenas.grass.visible) {
+      this.weeds.follow(pos);
+      this.truck.update(sample.t); // sim time: replays show the truck where it was
+    }
     const heading = this.heading.update(q);
     const along = new THREE.Vector3(-Math.sin(heading), 0, -Math.cos(heading));
     this.trail.group.visible = o.showTrail;
