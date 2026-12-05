@@ -3,7 +3,8 @@ import { rotate, tiltDeg, type Quat } from '../math/quat';
 import { DEG, vec3, type Vec3 } from '../math/vec3';
 import { axisRate, maxRate, type RateProfile } from './rates';
 
-export const FLIGHT_MODES = ['acro', 'angle', 'horizon', 'dji-p', 'dji-s', 'dji-a'] as const;
+/** Easiest first (the difficulty stars), so the menu and the M key step up in difficulty. */
+export const FLIGHT_MODES = ['dji-p', 'dji-s', 'dji-a', 'angle', 'horizon', 'acro'] as const;
 export type FlightMode = (typeof FLIGHT_MODES)[number];
 export const FLIGHT_MODE_LABEL: Record<FlightMode, string> = { acro: 'Acro', angle: 'Angle', horizon: 'Horizon', 'dji-p': 'DJI P', 'dji-s': 'DJI S', 'dji-a': 'DJI A' };
 

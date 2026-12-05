@@ -17,4 +17,9 @@ describe('flight mode difficulty', () => {
     expect(modeOption('acro')).toBe('Acro ★★★★');
     for (const m of FLIGHT_MODES) expect(modeOption(m)).toMatch(/★/);
   });
+
+  it('the menu (and the M key) goes from fewest to most stars', () => {
+    const n = FLIGHT_MODES.map((m) => MODE_STARS[m]);
+    for (let i = 1; i < n.length; i++) expect(n[i]!).toBeGreaterThan(n[i - 1]!);
+  });
 });
